@@ -1,0 +1,642 @@
+{
+ "decode": [
+  {
+   "in": "a+b",
+   "units": [
+    97,
+    32,
+    98
+   ]
+  },
+  {
+   "in": "a%20b",
+   "units": [
+    97,
+    32,
+    98
+   ]
+  },
+  {
+   "in": "%41%42",
+   "units": [
+    65,
+    66
+   ]
+  },
+  {
+   "in": "%e9",
+   "units": [
+    233
+   ]
+  },
+  {
+   "in": "%E2%82%AC",
+   "units": [
+    226,
+    8218,
+    172
+   ]
+  },
+  {
+   "in": "%c3%a9",
+   "units": [
+    195,
+    169
+   ]
+  },
+  {
+   "in": "%+1",
+   "units": [
+    1
+   ]
+  },
+  {
+   "in": "%-1",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Illegal hex characters in escape (%) pattern - negative value"
+  },
+  {
+   "in": "%1",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Incomplete trailing escape (%) pattern"
+  },
+  {
+   "in": "%",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Incomplete trailing escape (%) pattern"
+  },
+  {
+   "in": "a%2",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Incomplete trailing escape (%) pattern"
+  },
+  {
+   "in": "%zz",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Illegal hex characters in escape (%) pattern - For input string: \"zz\""
+  },
+  {
+   "in": "%1g",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Illegal hex characters in escape (%) pattern - For input string: \"1g\""
+  },
+  {
+   "in": "100%",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Incomplete trailing escape (%) pattern"
+  },
+  {
+   "in": "%%41",
+   "error": "java.lang.IllegalArgumentException: URLDecoder: Illegal hex characters in escape (%) pattern - For input string: \"%4\""
+  },
+  {
+   "in": "%81",
+   "units": [
+    65533
+   ]
+  },
+  {
+   "in": "%2B+%2b",
+   "units": [
+    43,
+    32,
+    43
+   ]
+  },
+  {
+   "in": "sco%201.htm",
+   "units": [
+    115,
+    99,
+    111,
+    32,
+    49,
+    46,
+    104,
+    116,
+    109
+   ]
+  },
+  {
+   "in": "x%3Fy%23z",
+   "units": [
+    120,
+    63,
+    121,
+    35,
+    122
+   ]
+  }
+ ],
+ "url": [
+  {
+   "in": "http://x/a",
+   "protocol": "http"
+  },
+  {
+   "in": "HTTP://x",
+   "protocol": "http"
+  },
+  {
+   "in": " http://x ",
+   "protocol": "http"
+  },
+  {
+   "in": "url:http://x",
+   "protocol": "http"
+  },
+  {
+   "in": "file:///c:/a",
+   "protocol": "file"
+  },
+  {
+   "in": "mailto:a@b",
+   "protocol": "mailto"
+  },
+  {
+   "in": "ftp://h/p",
+   "protocol": "ftp"
+  },
+  {
+   "in": "jar:http://x/a.jar!/b",
+   "protocol": "jar"
+  },
+  {
+   "in": "jar:http://x/a.jar",
+   "error": "java.net.MalformedURLException: no !/ in spec"
+  },
+  {
+   "in": "jar:nope!/b",
+   "error": "java.net.MalformedURLException: invalid url: nope!/b (java.net.MalformedURLException: no protocol: nope)"
+  },
+  {
+   "in": "gopher://x",
+   "error": "java.net.MalformedURLException: unknown protocol: gopher"
+  },
+  {
+   "in": "foo:bar",
+   "error": "java.net.MalformedURLException: unknown protocol: foo"
+  },
+  {
+   "in": "sco.htm",
+   "error": "java.net.MalformedURLException: no protocol: sco.htm"
+  },
+  {
+   "in": "/abs",
+   "error": "java.net.MalformedURLException: no protocol: /abs"
+  },
+  {
+   "in": "c:/dir/a.htm",
+   "error": "java.net.MalformedURLException: unknown protocol: c"
+  },
+  {
+   "in": "http://h:80/",
+   "protocol": "http"
+  },
+  {
+   "in": "http://h:x/",
+   "error": "java.net.MalformedURLException: For input string: \"x\""
+  },
+  {
+   "in": "http://h:-5/",
+   "error": "java.net.MalformedURLException: Invalid port number :-5"
+  },
+  {
+   "in": "http://h:/",
+   "protocol": "http"
+  },
+  {
+   "in": "http://[::1]/",
+   "protocol": "http"
+  },
+  {
+   "in": "http://[zz]/",
+   "error": "java.net.MalformedURLException: Invalid host: [zz]"
+  },
+  {
+   "in": "http://[::1]x/",
+   "error": "java.net.MalformedURLException: Invalid authority field: [::1]x"
+  },
+  {
+   "in": "https://a@b:8/",
+   "protocol": "https"
+  },
+  {
+   "in": "netdoc:x",
+   "protocol": "netdoc"
+  },
+  {
+   "in": "#frag",
+   "error": "java.net.MalformedURLException: no protocol: #frag"
+  },
+  {
+   "in": "http://h:99999999999/",
+   "error": "java.net.MalformedURLException: For input string: \"99999999999\""
+  },
+  {
+   "in": "1http://x",
+   "error": "java.net.MalformedURLException: no protocol: 1http://x"
+  },
+  {
+   "in": "h+t.p-x://y",
+   "error": "java.net.MalformedURLException: unknown protocol: h+t.p-x"
+  },
+  {
+   "in": "http:",
+   "protocol": "http"
+  },
+  {
+   "in": "a/b:c",
+   "error": "java.net.MalformedURLException: no protocol: a/b:c"
+  },
+  {
+   "in": "http://[1:2:3:4:5:6:7:8]/",
+   "protocol": "http"
+  },
+  {
+   "in": "http://[1::2::3]/",
+   "error": "java.net.MalformedURLException: Invalid host: [1::2::3]"
+  },
+  {
+   "in": "http://[::ffff:1.2.3.4]/",
+   "protocol": "http"
+  },
+  {
+   "in": "http://[1:2:3:4:5:6:7]/",
+   "error": "java.net.MalformedURLException: Invalid host: [1:2:3:4:5:6:7]"
+  },
+  {
+   "in": "https://example.com/sco.htm?x=1#y",
+   "protocol": "https"
+  }
+ ],
+ "isFile": [
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "A.HTM",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm.",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm..",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm ",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm. .",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "./a.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub/../a.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "../a.htm",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub/b.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "sub/B.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub\\b.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub//b.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub/b.htm/",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub/",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "sub dir/c.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "sub dir /c.htm",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "sub dir./c.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "d.e.htm",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "x/y/z.js",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "x/y/../y/z.js",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a?.htm",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a*.htm",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a<b",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a|b",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a\"b",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a:b",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "nope.htm",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "x",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "x/y",
+   "isFile": false
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "a.htm/.",
+   "isFile": true
+  },
+  {
+   "files": [
+    "a.htm",
+    "Sub/b.htm",
+    "sub dir/c.htm",
+    "d.e.htm",
+    "x/y/z.js"
+   ],
+   "path": "Sub/./b.htm",
+   "isFile": true
+  }
+ ]
+}

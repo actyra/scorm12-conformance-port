@@ -52,14 +52,21 @@ test("anchor cases: what the original says about them", () => {
 });
 
 test("CP_Log.htm: every log file the original wrote re-renders byte for byte", () => {
-  let checked = 0;
+  const raw: string[] = [];
   for (const g of golden) {
-    if (g.log === null) continue;
+    if (g.log === null) {
+      raw.push(g.id);
+      continue;
+    }
     const text = renderCpLog(g.log, g.logFinished ?? true);
     assert.deepEqual(parseCpLog(text), { lines: g.log, finished: g.logFinished }, g.id);
-    checked++;
   }
-  assert.ok(checked >= golden.length - 1, `${checked} of ${golden.length} logs checked`);
+  // the only logs kept raw: the run the oracle had to stop, and the runs the original aborted, whose
+  // log is left empty (an exception swallowed in run() before FileWriter flushed anything)
+  const aborted = golden.filter((g) => g.thr === null && g.logRaw === "").map((g) => g.id);
+  assert.deepEqual(raw.sort(), ["wf-whitespace-only", ...aborted].sort());
+  assert.ok(aborted.length > 0);
+  for (const id of aborted) assert.deepEqual(byId.get(id)!.applet.map(([, m]) => m), ["", "*".repeat(51), "Manifest Test Conformance Summary"], id);
 });
 
 test("CP_Log.htm: structure and the parser's refusals", () => {

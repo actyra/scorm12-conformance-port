@@ -21,7 +21,7 @@ The original suite has four conformance tests. One is ported so far.
 |---|---|---|
 | Sharable Content Object (SCO) Run-Time Environment Conformance Test | Whether a course calls the SCORM 1.2 run-time API correctly: order of calls, valid values, read-only and write-only elements, `LMSFinish` | **Ported and verified** against the original (117 scenarios, 9,092 validator cases, a 4,340-call live run). Usable in the course checker web page, and through the MCP server and its browser harness |
 | Learning Management System (LMS) Run-Time Environment Conformance Test | Whether an LMS provides the run-time API correctly | Not ported |
-| Content Package Conformance Test | Whether a course's zip and `imsmanifest.xml` are valid | Not ported. The MCP server and the checker only find the launch file the way an LMS would and flag a missing or misplaced manifest; that is not this test |
+| Content Package Conformance Test | Whether a course's zip and `imsmanifest.xml` are valid | **In progress, not usable yet.** The "manifest" option is ported except for its two Xerces steps (well-formedness messages and the schema validator). Around them it matches the original: the SCORM application-profile checks and both logs on all 259 schema-valid corpus cases, and the reading, pruning and log structure on the 106 schema-invalid ones. Until the Xerces steps are done, the MCP server and the checker do not run it; they only find the launch file the way an LMS would and flag a missing or misplaced manifest |
 | Meta-data Conformance Test | Whether the course's metadata XML is valid | Not ported |
 
 The supporting code the SCO test needs (the SCORM 1.2 data model, its validators and error codes) is ported and verified with it.
@@ -70,6 +70,8 @@ Every claim below can be re-run.
 | The same 4,340 calls through the course checker web page, built and served as on GitHub Pages, in headless Chrome (`npm run verify:web`) | 0 divergent calls, 16,924 log entries; test courses (finish on click, finish on unload, never finish, manifest in a subfolder, awkward file names, byte ranges, missing files) all as expected; no request to any other site |
 | The packed Claude Desktop extension, unpacked with the official `mcpb` tool and started as its manifest says, driven in headless Chrome (`npm run verify:mcpb`) | tools match the manifest; compiled modules load; the 4,340 calls: 0 divergent from the live record and the engine; click, unload and never-ended courses as expected |
 | Regenerating the golden records from `legacy/testsuite.jar` (`npm run oracle:sco`, `npm run oracle:validator` with Java 8 `jjs` on the PATH) | byte-identical to the committed `port/oracle/*-golden.json` |
+| Content Package test, "manifest" option: 400 corpus cases run through the original `ContentPackageDriver` (`npm run oracle:cp`) and through the port, with the original's own schema verdict and messages standing in for the validator not yet ported | identical on-screen log and `CP_Log.htm` for the 259 schema-valid cases (full application-profile checks) and the 106 schema-invalid ones (no profile checks run); the 5 runs the original aborts abort the same way; the 30 not well-formed cases are refused by the port rather than reported on. Rules and exceptions: `port/oracle/cp-expectations.json` |
+| Java's `URLDecoder`, `java.net.URL` and Windows `File.isFile` as the Content Package checks use them, against a Java 8 JRE (`port/oracle/cp-platform-oracle.js`) | identical on all 88 recorded inputs |
 | Comparison tools given planted differences | caught every one |
 
 Details: [port/oracle/live/README.md](port/oracle/live/README.md) for the live run, and [port/mcp/README.md](port/mcp/README.md) for the
@@ -79,7 +81,7 @@ MCP server and harness.
 
 | Path | What it is |
 |---|---|
-| `port/src/` | The ported test logic: data model, validators and SCO Run-Time Environment driver |
+| `port/src/` | The ported test logic: data model, validators and SCO Run-Time Environment driver; `port/src/cp/` holds the Content Package test (in progress) |
 | `port/test/` | Tests against the golden records, plus MCP protocol and session tests |
 | `port/oracle/` | Scenario definitions, the `jjs` scripts that run the original jar, and the recorded golden output |
 | `port/oracle/live/` | Tools and the record of the live comparison against the original running in Edge IE mode |
