@@ -1,0 +1,33 @@
+# Allowlist: this folder also holds working material that must never be published
+# (session notes, browser logs, reverse-engineering workspace, decompiled code, machine state).
+# Everything is ignored unless listed below.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/NOTICE
+!/docs/
+!/legacy/
+!/tools/
+!/port/
+
+# re/: only the IE-mode helper scripts, never the extracted/decompiled material or machine state
+!/re/
+/re/*
+!/re/live/
+/re/live/*
+!/re/live/*.ps1
+
+# port/: dependencies, build output and generated verification output
+/port/node_modules/
+/port/dist/
+/port/mcp/verify/out/
+*.tsbuildinfo
+
+# anywhere
+.playwright-mcp/
+.remember/
+.claude/
+.env
+.env.*
+*.log

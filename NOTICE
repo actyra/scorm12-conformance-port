@@ -1,0 +1,104 @@
+NOTICE
+
+This repository contains two kinds of material under different terms.
+
+1. Material written for this project: everything outside legacy/, including the TypeScript port in
+   port/, the MCP server, the tests, the oracle scripts and the documentation. Copyright (c) 2026 Actyra.
+   Released under the MIT License (see LICENSE).
+
+   The port reproduces the behavior and the log messages of the ADL SCORM Version 1.2 Conformance Test
+   Suite 1.2.7 (Self Test). It was written by reading the original's Java code, recovered from
+   testsuite.jar, and is checked against that code by the oracle scripts in port/oracle/. The message
+   texts it reproduces, and the recorded outputs in port/oracle/ (golden JSON and the live record), come
+   from the original software.
+
+2. The original ADL software in legacy/: the installer CTS1_2_7STSetup.exe, testsuite.jar and
+   SCORM1_2_TestSuite1_2_7ST_ReadMe.htm. These are unmodified copies, redistributed under the ADL
+   license reproduced below (its redistribution condition requires this notice and license to appear on
+   all copies). testsuite.jar also contains Apache Xerces, under the Apache Software License 1.1, also
+   reproduced below. Both texts are copied verbatim from the original ReadMe, section VI.
+
+The ADL Initiative has been formally sunset ("The ADL Initiative has been formally sunset.",
+https://adlnet.github.io/dodireference/, checked 2026-11-30). These files are kept so the original
+remains available for verification and preservation. See legacy/README.md.
+
+----------------------------------------------------------------------------------------------------
+ADL license (verbatim from SCORM1_2_TestSuite1_2_7ST_ReadMe.htm, section VI)
+----------------------------------------------------------------------------------------------------
+
+VI. License The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you ("Licensee") a
+non-exclusive, royalty free, license to use and redistribute this software, provided that i) this
+copyright notice and license appear on all copies of the software; and ii) Licensee does not utilize
+the software in a manner which is disparaging to ADL Co-Lab. and Licensee agrees not to
+reverse-engineer any of the software, orject code or source code for this software. This software is
+provided "AS IS," without a warranty of any kind. ALL EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS
+AND WARRANTIES, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED. ADL Co-Lab AND ITS LICENSORS SHALL NOT BE LIABLE FOR ANY
+DAMAGES SUFFERED BY LICENSEE AS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS
+DERIVATIVES. IN NO EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR
+DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER
+CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+----------------------------------------------------------------------------------------------------
+Apache Software License 1.1 for the Apache Xerces code in testsuite.jar (verbatim from the same section)
+----------------------------------------------------------------------------------------------------
+
+This product includes software developed by the Apache Software Foundation ( http://www.apache.org ) Please read the Apache License Agreement below or view it at http://xml.apache.org/LICENSE
+
+/*
+* The Apache Software License, Version 1.1
+*
+*
+* Copyright (c) 1999 The Apache Software Foundation.  All rights
+* reserved.
+*
+* Redistribution and use in source and binary forms, with or without
+* modification, are permitted provided that the following conditions
+* are met:
+*
+* 1. Redistributions of source code must retain the above copyright
+*   notice, this list of conditions and the following disclaimer.
+*
+* 2. Redistributions in binary form must reproduce the above copyright
+*    notice, this list of conditions and the following disclaimer in
+*    the documentation and/or other materials provided with the
+*    distribution.
+*
+* 3. The end-user documentation included with the redistribution,
+*    if any, must include the following acknowledgment:
+*       "This product includes software developed by the
+*        Apache Software Foundation (http://www.apache.org/)."
+*    Alternately, this acknowledgment may appear in the software itself,
+*    if and wherever such third-party acknowledgments normally appear.
+*
+* 4. The names "Xerces" and "Apache Software Foundation" must
+*    not be used to endorse or promote products derived from this
+*    software without prior written permission. For written
+*    permission, please contact apache@apache.org.
+*
+* 5. Products derived from this software may not be called "Apache",
+*    nor may "Apache" appear in their name, without prior written
+*    permission of the Apache Software Foundation.
+*
+* THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+* WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+* OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+* DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+* ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+* SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+* LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+* USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+* ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+* OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+* OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+* SUCH DAMAGE.
+* ====================================================================
+*
+* This software consists of voluntary contributions made by many
+* individuals on behalf of the Apache Software Foundation and was
+* originally based on software copyright (c) 1999, International
+* Business Machines, Inc., http://www.ibm.com.  For more
+* information on the Apache Software Foundation, please see
+* http://www.apache.org/
+*/

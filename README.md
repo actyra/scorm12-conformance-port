@@ -1,0 +1,78 @@
+# SCORM 1.2 Conformance Test Suite: TypeScript port and preservation
+
+This repository keeps the ADL **SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)** usable today. It does
+that in two ways:
+
+1. **A modern port** (`port/`). The suite's test logic is rewritten in TypeScript and runs on Node or in any
+   modern browser, with no Java, no Internet Explorer and no runtime dependencies. It follows the original Java
+   code statement by statement, quirks included, so it gives the same verdicts and writes the same log messages.
+   It also includes an **MCP server**, so AI coding tools can check the SCORM courses they write.
+2. **A preserved copy of the original** (`legacy/`). It holds ADL's installer and the suite's `testsuite.jar`. The
+   ADL Initiative has been formally sunset and its website no longer answers, so the original has no maintainer
+   and no official download. The port's equivalence to the original can only be re-checked against the original,
+   so the original is kept here. See [legacy/README.md](legacy/README.md).
+
+## Quick start
+
+Requires Node 22 (tested on 22.16.0).
+
+```
+cd port
+npm install
+npm run check        # typecheck + 157 tests (golden records from the original, MCP protocol, session lifecycle)
+```
+
+To use the MCP server with Claude Code (or any MCP client), see [port/mcp/README.md](port/mcp/README.md):
+
+```
+claude mcp add scorm12 -- node --experimental-strip-types --no-warnings /path/to/scorm12-conformance-port/port/mcp/server.ts
+```
+
+## How the port is known to match the original
+
+Every claim below can be re-run.
+
+| Check | Result |
+|---|---|
+| 117 run-time API scenarios run through ADL's original Java classes (`legacy/testsuite.jar` under Java 8 `jjs`) and through the port | every call identical: return value, exception, every log line, error code |
+| 9,092 data-validation cases (time formats, scores, vocabularies, ...) | identical |
+| Live run of the original suite in Edge IE mode, with a test course making 4,340 API calls | the port matched every call and all 16,924 log messages |
+| The same 4,340 calls through the MCP server's browser harness in Chromium | 0 divergent calls |
+| Regenerating the golden records from `legacy/testsuite.jar` (`npm run oracle:sco`, `npm run oracle:validator` with Java 8 `jjs` on the PATH) | byte-identical to the committed `port/oracle/*-golden.json` |
+| Comparison tools given planted differences | caught every one |
+
+Details: [port/oracle/live/README.md](port/oracle/live/README.md) for the live run, and [port/mcp/README.md](port/mcp/README.md) for the
+MCP server and harness.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `port/src/` | The ported test logic: data model, validators and SCO Run-Time Environment driver |
+| `port/test/` | Tests against the golden records, plus MCP protocol and session tests |
+| `port/oracle/` | Scenario definitions, the `jjs` scripts that run the original jar, and the recorded golden output |
+| `port/oracle/live/` | Tools and the record of the live comparison against the original running in Edge IE mode |
+| `port/mcp/` | The MCP server, the browser harness and the verification scripts |
+| `docs/` | Plain-language guides (Markdown and HTML): what the suite is, how to run the original in Edge IE mode, and how to check AI-written courses |
+| `legacy/` | The original ADL installer, `testsuite.jar`, ADL's ReadMe (with its license), and checksums |
+| `re/live/` | PowerShell scripts that apply and revert the Windows, Edge and Java settings the original suite needs in Edge IE mode |
+| `tools/make_notice.py` | Rebuilds `NOTICE`, copying ADL's license text verbatim from the original ReadMe |
+
+## What is ported
+
+| Part of the suite | Status |
+|---|---|
+| Data model and SCO Run-Time Environment test | Ported and verified |
+| Browser harness and MCP server | Built and verified |
+| LMS Run-Time Environment test | Not yet |
+| Content Package test | Not yet |
+| Metadata test | Not yet |
+
+## License
+
+The port, the MCP server, the documentation and the test tooling written for this project are released under the
+[MIT License](LICENSE). The files in `legacy/` are ADL's original software and remain under ADL's own license,
+which is reproduced in [NOTICE](NOTICE) and in `legacy/SCORM1_2_TestSuite1_2_7ST_ReadMe.htm`. Read NOTICE before
+reusing anything here.
+
+Contact: hello@actyra.com · +1 (407) 222-5432 · https://actyra.com
