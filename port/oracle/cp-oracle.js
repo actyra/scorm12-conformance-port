@@ -28,6 +28,9 @@ var Paths = Java.type("java.nio.file.Paths");
 var JString = Java.type("java.lang.String");
 var Class = Java.type("java.lang.Class");
 var File = Java.type("java.io.File");
+var Thread = Java.type("java.lang.Thread");
+var Runnable = Java.type("java.lang.Runnable");
+var CASE_TIMEOUT_MS = 20000;
 
 var Driver = Java.type("org.adl.testsuite.contentpackage.ContentPackageDriver");
 var Tester = Java.type("org.adl.testsuite.contentpackage.ContentPackageTester");
@@ -114,10 +117,24 @@ for (var c = 0; c < cases.length; c++) {
   F.testType.set(d, new JString(""));
   F.pifType.set(d, new JString(""));
   var rec = { id: k.id, ret: null, thr: null, applet: null, cpLog: null };
-  try {
-    rec.ret = d.startValidateTest(new JString(k.manifestPath), new JString(k.testType), new JString(k.pifType)) ? "true" : "false";
-  } catch (e) {
-    rec.thr = String(e);
+  // Some inputs make the original loop forever (Xerces with continue-after-fatal-error). Each case runs
+  // on its own thread; one that has not returned after CASE_TIMEOUT_MS is stopped and recorded as
+  // thr "TIMEOUT", with whatever it had logged by then.
+  var worker = new Thread(new Runnable(function () {
+    try {
+      rec.ret = d.startValidateTest(new JString(k.manifestPath), new JString(k.testType), new JString(k.pifType)) ? "true" : "false";
+    } catch (e) {
+      rec.thr = String(e);
+    }
+  }));
+  worker.setDaemon(true);
+  worker.start();
+  worker.join(CASE_TIMEOUT_MS);
+  if (worker.isAlive()) {
+    worker.stop();
+    worker.join(5000);
+    rec.ret = null;
+    rec.thr = "TIMEOUT";
   }
   rec.applet = sink.map(function (m) { return [m[0], normalize(m[1], k.tsDir, k.pkgDir)]; });
   var logPath = findLog(k.tsDir);

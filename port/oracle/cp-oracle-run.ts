@@ -75,7 +75,8 @@ export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false
       log: parsed?.lines ?? null, logFinished: parsed?.finished ?? null, logRaw: parsed === null ? r.cpLog : null,
     };
   });
-  writeFileSync(goldenOut, JSON.stringify(golden, null, 1) + "\n", "utf8");
+  // one case per line: small, and a re-run that changes one case changes one line of the diff
+  writeFileSync(goldenOut, "[\n" + golden.map((g) => JSON.stringify(g)).join(",\n") + "\n]\n", "utf8");
   rmSync(work, { recursive: true, force: true });
   console.log(`cp-oracle: ${golden.length} cases; ${kept} log files kept raw (did not round-trip)`);
 }
