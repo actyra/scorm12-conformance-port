@@ -5,7 +5,16 @@ ADL SCORM 1.2 Conformance Test Suite 1.2.7 (SCO Run-Time Environment test). It h
 uses only Node built-ins: stdio JSON-RPC, `node:http` on 127.0.0.1, and `node:module` type stripping for the
 browser harness.
 
-Tested on Node 22.16.0. It needs `--experimental-strip-types` and `node:module`'s `stripTypeScriptTypes`.
+Tested on Node 22.16.0. Run from source it needs `--experimental-strip-types` and `node:module`'s
+`stripTypeScriptTypes`. The Claude Desktop extension runs a compiled copy and needs neither.
+
+## Claude Desktop
+
+Download `scorm12-conformance-<version>.mcpb` from the [latest release](https://github.com/actyra/scorm12-conformance-port/releases/latest) and double-click it. The extension
+is this server compiled to JavaScript (`npm run build:mcpb` builds it into `port/dist/`), with
+`SCORM12_OPEN_BROWSER=1` set: `start_sco_session` then opens the test page in the user's default browser and tells
+Claude to ask the user to go through the course and press End SCO. Only URLs of the harness's own form
+(`http://127.0.0.1:<port>/s/<32 hex>/`) are ever passed to the browser launcher.
 
 ## Register it
 
@@ -90,6 +99,7 @@ Each result below can be reproduced with the command shown. All results are from
 | A course that finishes when a button is clicked | `npm run verify:mcp-e2e -- good`, open, click "Complete lesson", press End SCO | verdict SCO-RTE1+Mandatory = engine; 11/11 calls equal; 0 failures |
 | A course that calls `LMSFinish` only from `pagehide`/`unload` | `npm run verify:mcp-e2e -- unload`, open, press End SCO | verdict SCO-RTE1+Mandatory = engine; 9/9 calls equal; finish waited 1,315 ms for the late `LMSFinish` |
 | Control: the same course with End SCO not pressed | `npm run verify:mcp-e2e -- unload-noend`, open only | NON-CONFORMANT ("LMSFinish() was never called") plus the End SCO note; 8/8 calls equal |
+| The packed Claude Desktop extension: unpacked with `mcpb unpack`, started with the manifest's command, args and env, all four cases above driven in headless Chrome | `npm run build:mcpb`, then `npm run verify:mcpb` | tools/list equals the manifest; harness loads compiled `.js` only; replay 0 divergent from the live record and the engine, 3 planted differences caught; good, unload, unload-noend as above; no request off the local server. Serving `.ts` from the compiled server, or a tool missing from the manifest, each made the check fail |
 
 The e2e script calls `finish_sco_session` as soon as it sees End SCO, without knowing how many calls to expect, so
 the in-flight race is real in those runs.
@@ -117,8 +127,11 @@ that the check catches real differences, not only planted ones.
 - `tools.ts`: tool schemas and handlers, failure grouping, and paging
 - `engine.ts`: stateless checks on a fresh `SCORTEDriver` (shared static state reset, Java 8 profile)
 - `sessions.ts`: the loopback web server (harness page, package files, event stream, type-stripped port modules), plus run ids and quiet-wait
-- `package.ts`: opening a folder or zip (with zip-slip and size limits), and finding the launch file in the manifest
+- `package.ts`: opening a folder or zip (with zip-slip and size limits), and finding the launch file
+- `manifest.ts`: reading `imsmanifest.xml` (no Node imports; the course checker web page uses it too)
+- `report.ts`: the verdict when `LMSFinish` never succeeded, and failure grouping (shared with the web page)
+- `open.ts`: opening a harness URL in the user's browser (Claude Desktop extension only)
 - `harness/harness.ts`: the in-browser LMS page (`window.API`, recording, streaming, End SCO)
-- `verify/`: the verification scripts above
+- `verify/`: the verification scripts above (`cdp.ts` drives headless Chrome for `bundle-e2e.ts`)
 
 Contact: hello@actyra.com · +1 (407) 222-5432 · https://actyra.com

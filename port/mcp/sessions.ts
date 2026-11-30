@@ -12,12 +12,19 @@ import { join, resolve, sep, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
-import { stripTypeScriptTypes } from "node:module";
+import * as nodeModule from "node:module";
 import { openPackage, type OpenedPackage } from "./package.ts";
 import { learnerValues, type Learner, type LogLine, LOG_KIND } from "./engine.ts";
 
 const PORT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MODULE_ROOTS = [join(PORT_ROOT, "src"), join(PORT_ROOT, "mcp", "harness")];
+/**
+ * Run from source (.ts, Node strips the types) or compiled (.js, the Claude Desktop bundle). The
+ * harness modules are served in the same form: compiled files as they are, sources with their types
+ * stripped by node:module, which only Node 22.13+ has (hence the namespace import).
+ */
+const COMPILED = fileURLToPath(import.meta.url).endsWith(".js");
+const MODULE_EXT = COMPILED ? ".js" : ".ts";
 const MAX_EVENT_BODY = 16 * 1024 * 1024;
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -129,7 +136,7 @@ function harnessHtml(s: Session, launchUrl: string): string {
 <div id="bar"><strong>SCORM 1.2 SCO Run-Time Environment test (TypeScript port of ADL Test Suite 1.2.7)</strong><span id="status">loading</span><button id="end-sco" type="button" title="Unloads the SCO, like the original suite's Complete Test button. Courses that call LMSFinish when unloaded need this before the verdict.">End SCO</button></div>
 <iframe id="sco" name="sco" title="SCO under test" src="about:blank"></iframe>
 <script type="application/json" id="harness-config">${json}</script>
-<script type="module" src="/m/mcp/harness/harness.ts"></script>
+<script type="module" src="/m/mcp/harness/harness${MODULE_EXT}"></script>
 </body>
 </html>`;
 }
@@ -241,13 +248,19 @@ export class SessionServer {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const path = url.pathname;
 
-    if (req.method === "GET" && path.startsWith("/m/") && path.endsWith(".ts")) {
+    if (req.method === "GET" && path.startsWith("/m/") && path.endsWith(MODULE_EXT)) {
       const rel = decodeURIComponent(path.slice(3));
       const file = resolve(PORT_ROOT, rel);
       if (!MODULE_ROOTS.some((r) => inside(r, file)) || !existsSync(file)) return send(res, 404, "text/plain", "not found");
       let js = this.moduleCache.get(file);
       if (js === undefined) {
-        js = stripTypeScriptTypes(readFileSync(file, "utf8"), { mode: "strip" });
+        const source = readFileSync(file, "utf8");
+        if (COMPILED) js = source;
+        else {
+          const strip = (nodeModule as { stripTypeScriptTypes?: (code: string, o: { mode: "strip" }) => string }).stripTypeScriptTypes;
+          if (!strip) return send(res, 500, "text/plain", "this Node has no stripTypeScriptTypes: run the compiled server (npm run build:mcpb) or Node 22.13+");
+          js = strip(source, { mode: "strip" });
+        }
         this.moduleCache.set(file, js);
       }
       return send(res, 200, "text/javascript; charset=utf-8", js);

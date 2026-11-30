@@ -17,6 +17,7 @@ import {
 } from "./engine.ts";
 import { SessionServer, logLine, type Session, type CallEvent } from "./sessions.ts";
 import { NOTABLE, FAILING, notable, failed, groupFailures, finishVerdict, type Item, type FailureGroup } from "./report.ts";
+import { openInBrowser, shouldOpenBrowser } from "./open.ts";
 
 export { groupFailures, type FailureGroup };
 
@@ -290,14 +291,20 @@ export async function callTool(server: SessionServer, name: string, rawArgs: unk
       );
       const p = session.pkg;
       const ready = p.launch !== null;
-      const summary = ready
-        ? `Session ${session.id} ready. Open ${harnessUrl} once in a browser tool, go through the course, press End SCO in the harness bar (or call window.scormHarness.endSco()), then call finish_sco_session. Launch file: ${p.launch}.`
-        : `Session ${session.id} created but no launch file was found; pass launch_href. Notes: ${p.notes.join("; ")}`;
+      // In Claude Desktop there is usually no browser tool: the page opens in the person's own browser
+      // and the person goes through the course.
+      const opened = ready && shouldOpenBrowser() && openInBrowser(harnessUrl);
+      const summary = !ready
+        ? `Session ${session.id} created but no launch file was found; pass launch_href. Notes: ${p.notes.join("; ")}`
+        : opened
+          ? `Session ${session.id} ready and the test page is open in the user's browser (${harnessUrl}). Ask the user to go through the course there, press End SCO in the bar at the top, and tell you when that is done; then call finish_sco_session. Launch file: ${p.launch}.`
+          : `Session ${session.id} ready. Open ${harnessUrl} once in a browser tool, go through the course, press End SCO in the harness bar (or call window.scormHarness.endSco()), then call finish_sco_session. Launch file: ${p.launch}.`;
       return {
         summary,
         data: {
           session_id: session.id,
           harness_url: ready ? harnessUrl : null,
+          opened_in_browser: opened,
           package_root: p.root,
           extracted_from_zip: p.extracted,
           manifest_found: p.manifestFound,
