@@ -7,10 +7,12 @@
     "aborted": "exact: an exception from the ADL layer (a bad % escape in <adlcp:location>, a seconds field of only dots in <adlcp:maxtimeallowed>) that the original's run() swallows; the screen stops after three lines and CP_Log.htm is left empty"
   },
   "refusedAsNotModeled": {
-    "wf-doctype-external-missing": "The DOCTYPE names an external DTD; the original fails to fetch it. The port does not read external DTDs and refuses the construct instead of judging it."
+    "wf-doctype-external-missing": "The DOCTYPE names an external DTD; the original fails to fetch it. The port does not read external DTDs and refuses the construct instead of judging it.",
+    "wfr-subset-unknown-declaration": "An unknown declaration in the internal subset; stage 1's parser models ENTITY declarations only."
   },
   "originalNeverFinishes": {
-    "wf-whitespace-only": "The original does not return on a whitespace-only manifest (the oracle stops it, thr TIMEOUT). The port refuses it as not well-formed; what to show in its place is a stage 2 decision."
+    "wf-whitespace-only": "The original does not return on a whitespace-only manifest (the oracle stops it, thr TIMEOUT): XMLDocumentScanner.parseSome keeps dispatching without consuming input. The port refuses it rather than hang.",
+    "wfr-subset-unterminated-value": "The original does not return when an entity value in the internal subset is never closed (thr TIMEOUT). The port refuses it rather than hang."
   },
   "knownDifferences": {}
 }
