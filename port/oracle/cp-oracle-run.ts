@@ -20,6 +20,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, copyFileSync, rmSy
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { parseCpLog, type LogLine } from "../src/cp/log.ts";
 
 export interface CpCase {
   id: string;
@@ -40,8 +41,8 @@ const port = join(here, "..");
 /** withoutXsd: start jjs in an empty folder instead (only to show that the working directory matters). */
 export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false): void {
   const jjs = process.env.JJS ?? "C:/Program Files/Java/jre1.8.0_491/bin/jjs.exe";
-  const xsdDir = process.env.SCORM12_XSD_DIR;
-  if (!xsdDir || !XSD_FILES.every((f) => existsSync(join(xsdDir, f)))) throw new Error("set SCORM12_XSD_DIR to the folder holding the four XSDs");
+  const xsdDir = process.env.SCORM12_XSD_DIR ?? join(port, "cp", "xsd");
+  if (!XSD_FILES.every((f) => existsSync(join(xsdDir, f)))) throw new Error(`${xsdDir} does not hold the four XSDs`);
   const work = mkdtempSync(join(tmpdir(), "scorm12-cp-oracle-"));
   const cwd = join(work, "desktop");
   mkdirSync(cwd);
@@ -56,14 +57,40 @@ export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false
       mkdirSync(dirname(join(dir, p)), { recursive: true });
       writeFileSync(join(dir, p), Buffer.from(b64, "base64"));
     }
-    return { id: k.id, manifestPath: resolve(dir, k.manifest), testType: k.testType, pifType: k.pifType, tsDir: join(work, "ts", k.id, "tempdir") };
+    return { id: k.id, manifestPath: resolve(dir, k.manifest), pkgDir: dir, testType: k.testType, pifType: k.pifType, tsDir: join(work, "ts", k.id, "tempdir") };
   });
   writeFileSync(join(work, "cases.json"), JSON.stringify(spec), "utf8");
+  const raw = join(work, "raw.json");
   execFileSync(jjs, [
     "-J-Dfile.encoding=Cp1252", "-J-Dhttp.proxyHost=127.0.0.1", "-J-Dhttp.proxyPort=9",
-    "-cp", join(port, "..", "legacy", "testsuite.jar"), join(here, "cp-oracle.js"), "--", join(work, "cases.json"), resolve(goldenOut),
-  ], { cwd, stdio: "inherit" });
+    "-cp", join(port, "..", "legacy", "testsuite.jar"), join(here, "cp-oracle.js"), "--", join(work, "cases.json"), raw,
+  ], { cwd, stdio: ["ignore", "inherit", "pipe"], maxBuffer: 256 * 1024 * 1024 }); // stderr (Xerces stack traces) is shown only if jjs fails
+  // Keep each CP_Log.htm as its lines; parseCpLog only accepts text it re-renders byte for byte.
+  let kept = 0;
+  const golden: CpGolden[] = (JSON.parse(readFileSync(raw, "utf8")) as RawRecord[]).map((r) => {
+    const parsed = r.cpLog === null ? null : parseCpLog(r.cpLog);
+    if (r.cpLog !== null && parsed === null) kept++;
+    return {
+      id: r.id, ret: r.ret, thr: r.thr, applet: r.applet.map(([t, m]) => [Number(t), m] as LogLine),
+      log: parsed?.lines ?? null, logFinished: parsed?.finished ?? null, logRaw: parsed === null ? r.cpLog : null,
+    };
+  });
+  writeFileSync(goldenOut, JSON.stringify(golden, null, 1) + "\n", "utf8");
   rmSync(work, { recursive: true, force: true });
+  console.log(`cp-oracle: ${golden.length} cases; ${kept} log files kept raw (did not round-trip)`);
+}
+
+interface RawRecord { id: string; ret: string | null; thr: string | null; applet: [string, string][]; cpLog: string | null }
+
+/** One case of golden output: the on-screen log, and the CP_Log.htm file as lines (or raw text). */
+export interface CpGolden {
+  id: string;
+  ret: string | null;
+  thr: string | null;
+  applet: LogLine[];
+  log: LogLine[] | null;
+  logFinished: boolean | null;
+  logRaw: string | null;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

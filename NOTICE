@@ -1,10 +1,10 @@
 NOTICE
 
-This repository contains two kinds of material under different terms.
+This repository contains three kinds of material under different terms.
 
-1. Material written for this project: everything outside legacy/, including the TypeScript port in
-   port/, the MCP server, the tests, the oracle scripts and the documentation. Copyright (c) 2026 Actyra.
-   Released under the MIT License (see LICENSE).
+1. Material written for this project: everything outside legacy/ except the files listed in 3,
+   including the TypeScript port in port/, the MCP server, the tests, the oracle scripts and the
+   documentation. Copyright (c) 2026 Actyra. Released under the MIT License (see LICENSE).
 
    The port reproduces the behavior and the log messages of the ADL SCORM Version 1.2 Conformance Test
    Suite 1.2.7 (Self Test). It was written by reading the original's Java code, recovered from
@@ -17,6 +17,17 @@ This repository contains two kinds of material under different terms.
    license reproduced below (its redistribution condition requires this notice and license to appear on
    all copies). testsuite.jar also contains Apache Xerces, under the Apache Software License 1.1, also
    reproduced below. Both texts are copied verbatim from the original ReadMe, section VI.
+
+3. Files from the original installer kept outside legacy/ because the Content Package port and its
+   oracle use them directly. Unmodified copies, each folder with a SHA256SUMS list:
+   - port/cp/xsd/: the SCORM 1.2 schema files installed in the suite's xml/xsd folder (and on the
+     Desktop). Three are IMS Global Learning Consortium files: imscp_rootv1p1p2.xsd ("Copyright (c) 2001
+     IMS GLC, Inc."), imsmd_rootv1p2p1.xsd (IMS meta-data 1.2, "edited by Thomas Wason") and ims_xml.xsd
+     ("edited by Thomas Wason IMS Global Learning Consortium, Inc."). They carry no license terms of
+     their own. They are the standard schema files that SCORM 1.2 content packages include.
+     adlcp_rootv1p2.xsd is ADL's, under the ADL license below.
+   - port/oracle/cp/seeds/: ADL's sample courses LMSTestCourse01.zip and LMSTestCourse02.zip, installed
+     in the suite's TestSuite/LMSRTE/Courses folder, under the ADL license below.
 
 The ADL Initiative has been formally sunset ("The ADL Initiative has been formally sunset.",
 https://adlnet.github.io/dodireference/, checked 2026-11-30). These files are kept so the original

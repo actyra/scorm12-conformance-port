@@ -20,7 +20,8 @@
  *           raw, before the page's own escaping
  *   cpLog   the text of the CP_Log.htm file the driver wrote
  *   ret     startValidateTest's return value
- * The timestamped log folder is normalized to Log_<time> and the per-case temp path to <ts>.
+ * The timestamped log folder is normalized to Log_<time>, the per-case temp path to <ts> and the
+ * package folder to <pkg> (so golden output does not depend on where the run happened).
  */
 var Files = Java.type("java.nio.file.Files");
 var Paths = Java.type("java.nio.file.Paths");
@@ -82,11 +83,19 @@ function findLog(dir) {
   return null;
 }
 
-function normalize(s, tsPath) {
+function swap(t, from, to) {
+  return t.split(from).join(to);
+}
+
+/* The package folder appears plain, with doubled backslashes, and with forward slashes. */
+function normalize(s, tsPath, pkgDir) {
   var t = String(s);
   var a = String(tsPath);
-  var b = a.replace(/\\/g, "/");
-  t = t.split(a).join("<ts>\\").split(b).join("<ts>/");
+  t = swap(swap(t, a, "<ts>\\"), a.replace(/\\/g, "/"), "<ts>/");
+  var p = String(pkgDir);
+  t = swap(t, p.replace(/\\/g, "\\\\"), "<pkg>");
+  t = swap(t, p, "<pkg>");
+  t = swap(t, p.replace(/\\/g, "/"), "<pkg>");
   return t.replace(/Log_\d{14}/g, "Log_<time>");
 }
 
@@ -110,9 +119,9 @@ for (var c = 0; c < cases.length; c++) {
   } catch (e) {
     rec.thr = String(e);
   }
-  rec.applet = sink.map(function (m) { return [m[0], normalize(m[1], k.tsDir)]; });
+  rec.applet = sink.map(function (m) { return [m[0], normalize(m[1], k.tsDir, k.pkgDir)]; });
   var logPath = findLog(k.tsDir);
-  rec.cpLog = logPath === null ? null : normalize(readAll(logPath), k.tsDir);
+  rec.cpLog = logPath === null ? null : normalize(readAll(logPath), k.tsDir, k.pkgDir);
   out.push(rec);
 }
 Files.write(Paths.get(args[1]), new JString(JSON.stringify(out, null, 1)).getBytes("UTF-8"));
