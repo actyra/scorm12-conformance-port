@@ -1,0 +1,124 @@
+# SCORM 1.2 conformance MCP server
+
+An MCP server that lets an AI agent check its own SCORM 1.2 course code against the TypeScript port of the
+ADL SCORM 1.2 Conformance Test Suite 1.2.7 (SCO Run-Time Environment test). It has no runtime dependencies. It
+uses only Node built-ins: stdio JSON-RPC, `node:http` on 127.0.0.1, and `node:module` type stripping for the
+browser harness.
+
+Tested on Node 22.16.0. It needs `--experimental-strip-types` and `node:module`'s `stripTypeScriptTypes`.
+
+## Register it
+
+The server is a stdio process. Use the absolute path of `port/mcp/server.ts` in your clone.
+
+Claude Code:
+
+```
+claude mcp add scorm12 -- node --experimental-strip-types --no-warnings /path/to/scorm12-conformance-port/port/mcp/server.ts
+```
+
+Or a project `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "scorm12": {
+      "command": "node",
+      "args": ["--experimental-strip-types", "--no-warnings", "/path/to/scorm12-conformance-port/port/mcp/server.ts"]
+    }
+  }
+}
+```
+
+`SCORM12_MCP_PORT` fixes the harness web server's port. Without it, a free port is chosen.
+
+## Tools
+
+| Tool | Needs a browser | What it does |
+|---|---|---|
+| `check_value` | no | Runs `LMSInitialize`, `LMSSetValue(element, value)` and `LMSGetValue(element)` in a fresh session. Says whether the value is accepted and what error code results |
+| `explain_error` | no | Returns the suite's own description and diagnostic text for an error code |
+| `run_api_script` | no | Runs an exact call sequence. Returns, per call, the return value, exception, error code, and warnings/failures. Also returns failures grouped by message, and the suite's verdict if `LMSFinish` succeeded |
+| `start_sco_session` | yes | Serves a course folder or `.zip` and returns `harness_url`. The harness page is the LMS: `window.API` is the conformance engine, and the SCO named in `imsmanifest.xml` is launched in a frame |
+| `get_sco_log` | yes | Lists the calls the course has made so far. It is paged, and `only_failures` lists just the failing calls |
+| `finish_sco_session` | yes | Waits until every recorded call has arrived, then closes the session. Returns the verdict and the failures grouped by message |
+
+### How an agent tests a course
+
+1. Call `start_sco_session` with the course folder or zip.
+2. Open `harness_url` **once** in a browser tool (for example Playwright).
+3. Go through the course along every path that matters. The test sees only the calls the course actually makes.
+4. Press **End SCO** in the harness bar, or run `window.scormHarness.endSco()` in the page. This unloads the SCO the
+   way the original suite's Complete Test button does (`endTest()` calls `scoWin.close()` while the API stays
+   alive; see `SCORTEInstructions.htm:517-520`). Many courses call `LMSFinish` only when unloaded, so without this
+   step they are reported as never finishing.
+5. Call `finish_sco_session`. If the course never called `LMSFinish("")`, the verdict is NON-CONFORMANT with "LMSFinish() was never called", which is exactly what the original reports. The result then also notes whether End SCO was pressed.
+
+### Session rules
+
+- **One page load per session.** Loading the harness URL a second time (reload, revisit, or a course navigating the
+  top window) shows a "session already opened" page and records nothing. Each page load has a run id, and
+  batches from any other run are refused. This keeps the first run's record intact. To test again, start a new
+  session.
+- **finish waits for in-flight calls.** The harness streams calls on `setTimeout(0)` + `fetch`, so a call made right before
+  finish may not have arrived yet. `finish_sco_session` waits until there are no sequence gaps and no new batch
+  for 1.5 s, up to 10 s. It reports `settled` and `waited_ms`, and adds a note if it gave up waiting.
+- **Results are size-limited.** Lists are paged against a character budget, and the result includes `next_offset`
+  when there is more. Failures are grouped by message with the first five call indexes per group. On the
+  4,340-call replay, 1,721 failing calls fold into 46 groups, and the finish result stays a few thousand
+  characters instead of about 850,000.
+
+### Chrome and the `unload` event
+
+During verification Chrome reported "Permissions policy violation: unload is not allowed in this document" for a
+course that registered an `unload` handler. Current Chrome no longer runs `unload` handlers in this context.
+A course that calls `LMSFinish` only from `unload` will therefore never finish in Chrome, whatever the LMS. A
+`pagehide` handler still runs. Use `pagehide` (or an explicit exit button) in course code.
+
+## How it was verified
+
+Each result below can be reproduced with the command shown. All results are from 2026-11-30.
+
+| Check | Command | Result |
+|---|---|---|
+| Engine against the original jar's golden records (117 scenarios, call by call: return, exception, log lines, error code) | `npm test` (`test/mcp-engine.test.ts`) | identical |
+| Same 117 scenarios through the real server process over stdio (`run_api_script`, paged), plus protocol lifecycle, error handling, the harness page, type-stripped modules, path confinement | `npm test` (`test/mcp-protocol.test.ts`) | identical; all pass |
+| Session lifecycle: finish waits for a batch not yet sent; finish waits for an out-of-order batch; a second page load and a foreign run are refused; 3,000 failing calls stay under budget, and paging reaches every one | `npm test` (`test/mcp-protocol.test.ts`) | all pass. Each of the four mechanisms was removed in turn, and exactly its own test failed |
+| Browser harness against the ORIGINAL applet's live record (4,340 calls replayed by a SCO inside the harness, in Chromium via Playwright) | `npm run verify:harness`, then open the printed URL | 4,340/4,340 calls; 16,924 = 16,924 log entries; 54 = 54 exceptions; 0 divergent |
+| Discrimination for the above: 3 planted changes in a copy of the live record (one log line, one return, one exception flag) | same run | exactly those 3 flagged |
+| Whole chain through MCP on the 4,340-call replay | `npm run verify:mcp-e2e -- replay`, open the URL, press End SCO | every call's return, exception and error code equal the engine's; verdict NON-CONFORMANT = engine; 1,721 = 1,721 failing calls |
+| A course that finishes when a button is clicked | `npm run verify:mcp-e2e -- good`, open, click "Complete lesson", press End SCO | verdict SCO-RTE1+Mandatory = engine; 11/11 calls equal; 0 failures |
+| A course that calls `LMSFinish` only from `pagehide`/`unload` | `npm run verify:mcp-e2e -- unload`, open, press End SCO | verdict SCO-RTE1+Mandatory = engine; 9/9 calls equal; finish waited 1,315 ms for the late `LMSFinish` |
+| Control: the same course with End SCO not pressed | `npm run verify:mcp-e2e -- unload-noend`, open only | NON-CONFORMANT ("LMSFinish() was never called") plus the End SCO note; 8/8 calls equal |
+
+The e2e script calls `finish_sco_session` as soon as it sees End SCO, without knowing how many calls to expect, so
+the in-flight race is real in those runs.
+
+The first browser run of the harness check failed on 11 calls (values `"+3"` and `"0x10p0"`). The harness had used
+the port's default Java 1.4 number-parsing profile. The original runs on a Java 8 plug-in, and every oracle record
+was taken under Java 8. The fix is `setJavaProfile("8")` in `harness/harness.ts`. That failed run is also evidence
+that the check catches real differences, not only planted ones.
+
+## What it does not cover
+
+- **Content Package and Metadata conformance.** These parts of the suite are not ported yet. `start_sco_session`
+  reads `imsmanifest.xml` only to find the launch file, and says so in its result.
+- **Paths through the course that were not taken.**
+- **Multi-SCO packages.** A session launches one SCO: the default organization's first item, or `launch_href` if
+  given. Start one session per SCO.
+- **Courses that open their content in a popup** and look for the API through `window.opener`. The lookup should
+  succeed, but this has not been tested.
+- **Log text containing `href` or U+2028/U+2029.** The live comparison cannot check these, because the original's
+  page-side escaping differs for them. The 4,340-call run contained none.
+
+## Files
+
+- `server.ts`: the MCP stdio protocol (`initialize`, `ping`, `tools/list`, `tools/call`; protocol versions 2025-06-18, 2025-03-26 and 2024-11-05)
+- `tools.ts`: tool schemas and handlers, failure grouping, and paging
+- `engine.ts`: stateless checks on a fresh `SCORTEDriver` (shared static state reset, Java 8 profile)
+- `sessions.ts`: the loopback web server (harness page, package files, event stream, type-stripped port modules), plus run ids and quiet-wait
+- `package.ts`: opening a folder or zip (with zip-slip and size limits), and finding the launch file in the manifest
+- `harness/harness.ts`: the in-browser LMS page (`window.API`, recording, streaming, End SCO)
+- `verify/`: the verification scripts above
+
+Contact: hello@actyra.com · +1 (407) 222-5432 · https://actyra.com

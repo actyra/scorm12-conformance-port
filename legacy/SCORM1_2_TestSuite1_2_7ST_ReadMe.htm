@@ -1,0 +1,2998 @@
+<!--
+/*******************************************************************************
+**
+** Filename:  readme.htm
+**
+** File Description:
+**
+** Author: ADL Technical Team
+**
+** Contract Number:
+** Company Name: CTC
+**
+** Module/Package Name:
+** Module/Package Description:
+**
+**
+** Design Issues:
+**
+** Implementation Issues:
+** Known Problems:
+** Side Effects:
+**
+** References:
+**
+/*******************************************************************************
+**
+** The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+** redistribute this software in source and binary code form, provided that
+** i) this copyright notice and license appear on all copies of the software;
+** and ii) Licensee does not utilize the software in a manner which is
+** disparaging to ADL Co-Lab.
+**
+** This software is provided "AS IS," without a warranty of any kind.  ALL
+** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+** SOFTWARE, EVEN IF ADL Co-Lab  HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+** DAMAGES.
+**
+********************************************************************************
+-->
+<html>
+<head>
+   <meta name="Keywords" content="" />
+   <meta name="Description" content="" />
+
+   <title>Conformance Test Suite 1.2.7 (Self Test) Readme</title>
+
+   <style type="text/css">
+
+      /* Blue shade  Hexadecimal - 352889*/
+
+      body
+      {
+         margin-left: 15;
+         background-color: white;
+         background-image: url(../images/globeback.gif);
+         font-family: arial;
+         font-size: 10pt;
+         background-repeat: repeat-y;
+      }
+
+      body, .reset
+      {
+         font-family: Arial;
+         font-size: 10pt;
+         margin-left: 10px
+      }
+
+      th
+      {
+         color: #352889;
+         font-family: arial;
+         font-size: 18pt;
+      }
+
+      /*this td is affecting the text on the page*/
+      td
+      {
+         color: #000000;
+         font-family: arial;
+         font-size: 10pt;
+         text-align: left;
+      }
+
+      /*this td is affecting the major heading on the page*/
+      td.majorHead
+      {
+         color: #000000;
+         font-family: arial;
+         font-size: 10pt;
+         text-align: left;
+         background-color: dedcec;
+      }
+
+
+      td.outlineHead
+      {
+         color: #000000;
+         font-family: arial;
+         font-size: 10pt;
+         text-align: left;
+         min-width: 20px;
+      }
+
+      /*this ul is affecting the bulleted text and bullet color, but not
+        bullet size on the page*/
+      ol
+      {
+         font-weight: normal;
+         color: #000000;
+         font-family: arial;
+         font-size: 10pt;
+         margin-bottom: 0;
+      }
+
+      ul
+      {
+         font-weight: normal;
+         color: #000000;
+         font-family: arial;
+         font-size: 10pt;
+         margin-bottom: 0;
+      }
+
+      /*this li is affecting the bullets size on the page*/
+      li
+      {
+         font-weight: normal;
+         color: #000000;
+         font-weight: normal;
+         font-size: 10pt;
+      }
+
+      a
+      {
+         color: #352889;
+         font-family: arial, helvetica;
+         font-size: 10pt;
+         font-weight: bold;
+      }
+
+      /* visited link*/
+      a:visited
+      {
+         color: #7E2C7E;
+      }
+
+      /* unvisited link*/
+      a:link
+      {
+         color: #352889;
+      }
+
+      /* active link*/
+      a:active
+      {
+         color: #7E2C7E;
+      }
+
+      strong
+      {
+         font-weight: bold;
+      }
+
+      p
+      {
+         font-family: arial;
+         font-size: 10pt;
+      }
+
+      /* Main Title on Page */
+      .MT
+      {
+         color: #352889;
+         font-family: arial;
+         font-size: 18pt;
+         font-weight: bold;
+         text-align : left;
+      }
+
+      /* Sub-Title on Page */
+      .ST
+      {
+         color: #352889;
+         font-family: arial;
+         font-size: 12pt;
+         font-weight: bold;
+      }
+
+   </style>
+</head>
+
+
+<body>
+
+<table width="550" cellspacing="2" cellpadding="2" border="0">
+   <!-- CLASS="MT" Formatting for Main Title text -->
+   <tr>
+      <th colspan="2" class="MT">
+         Sharable Content Object Reference Model (SCORM&reg;) Version 1.2
+      </th>
+   </tr>
+   <!-- CLASS="ST" Formatting for Sub-Title text -->
+   <tr>
+      <td colspan="2" class="ST">
+         Conformance Test Suite Version 1.2.7 (Self Test)
+      </td>
+   </tr>
+   <!-- Begin Additional Info Row -->
+   <tr class="trSubTitle">
+      <td class="tdSubTitle">
+         <!-- Example: April 1, 2099 -->Last updated: May 26, 2004
+      </td>
+   </tr>
+   <tr class="trSubTitle">
+      <td class="tdSubTitle">
+         Please direct all questions regarding the following to the ADL Help
+         and Info Center,
+         <br />
+         located at
+         <a href="http://www.adlnet.org/" target="_blank">www.adlnet.org</a>
+      </td>
+   </tr>
+   <!-- End Additional Info Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Heading Row -->
+   <tr>
+      <td class="majorHead"><strong>Table of Contents</strong></td>
+   </tr>
+   <!-- End Heading Row -->
+   <!-- Begin TOC Row -->
+   <tr>
+      <td>
+         <!-- Begin TOC Table -->
+         <table>
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>I.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#REVISIONS">Revisions</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>II.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#INTRODUCTION">Introduction</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>A.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#LMSRTEINTRO">
+                     LMS Run-Time Environment Conformance Test
+                  </a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead"><strong>B.</strong></td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#SCORTEINTRO">
+                     Sharable Content Object Run-Time Environment Conformance
+                     Test
+                  </a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>C.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#MDINTRO">Meta-Data Conformance Test</a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>D.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#CPINTRO">Packaging Conformance Test</a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>III.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#INSTALLATION">Installation Instructions</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>IV.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#RUNNING">Running the Test Suite</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>A.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#LMSRTERUN">
+                     Running the LMS Run-Time Environment Conformance Test
+                  </a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>B.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#SCORTERUN">
+                     Running the Sharable Content Object (SCO) Run-Time
+                     Environment Conformance Test
+                  </a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>C.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#MDRUN">Running the Meta-Data Conformance Test</a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Sub Heading Row -->
+            <tr>
+               <td class="outlineHead">&nbsp;</td>
+               <!-- Capital Letter for Section -->
+               <td class="outlineHead">
+                  <strong>D.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td>
+                  <a href="#CPRUN">Running the Packaging Conformance Test</a>
+               </td>
+            </tr>
+            <!-- End TOC Sub Heading Row -->
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>V.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#ADDITIONAL">Additional Information</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+            <!-- Begin TOC Major Heading Row -->
+            <tr>
+               <!-- Roman Numeral for Section -->
+               <td class="outlineHead">
+                  <strong>VI.</strong>
+               </td>
+               <!-- Title of Section -->
+               <td colspan="2">
+                  <a href="#LICENSE">Licenses and Copyrights</a>
+               </td>
+            </tr>
+            <!-- End TOC Major Heading Row -->
+         </table>
+         <!-- End TOC Table -->
+      </td>
+   </tr>
+   <!-- End TOC Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="REVISIONS" />
+         <strong>I. Revisions</strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         <table width="650" border="1">
+            <thead>
+               <tr>
+                  <td colspan="2" style="text-align: center; font-size: 11pt;
+                      background-color: dedcec; color: #352889;">
+                     <strong>
+                        Revisions since ADL SCORM Version 1.2 Conformance Test
+                        Suite Version 1.2.6 (Self Test)
+                     </strong>
+                  </td>
+               </tr>
+               <tr>
+                  <td style="text-align: center">
+                     <strong>
+                        Test Suite Component Affected
+                     </strong>
+                  </td>
+                  <td style="text-align: center">
+                     <strong>
+                        Revision Description
+                     </strong>
+                  </td>
+               </tr>
+            </thead>
+            <tbody>
+               <tr>
+                  <td>All</td>
+                  <td>
+                     Updated to run in the Sun Java 2 Standard Edition Runtime
+                     Environment Version 1.4.2_02.  This update allows users to
+                     install this software, as well as the SCORM 2004 family of
+                     software to the same machine simultaniously without the
+                     need to change Java versions to run them.  Information
+                     regarding the use of other Java versions are listed in the
+                     <a href="#ADDITIONAL">Additional Information</a>
+                     section below.
+                  </td>
+               </tr>
+               <tr>
+                  <td>Content Package Test</td>
+                  <td>
+                     Updated to throw errors when href values contain a leading
+                     forward slash.
+                  </td>
+               </tr>
+               <tr>
+                  <td>Metadata Test</td>
+                  <td>
+                     Updated to throw warnings when the datetime format is
+                     not in the form of yyyy-mm-dd.
+                  </td>
+               </tr>
+               <tr>
+                  <td>SCO Test</td>
+                  <td>
+                     When calling LMSGetValue on cmi.interactions._children
+                     updated to return, as part of the comma separated list, the
+                     element "objectives" instead of the incorrect
+                     "objective_ids" that had been returned in previous
+                     versions.
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+
+         <br />
+         Several known issues are still unresolved in this release.  See
+         <a href="#ADDITIONAL">Additional Information</a> and the Knowledge
+         Base (Known Bugs) at the Help &amp; Info Center of the
+         <a href="http://www.adlnet.org/" target="_blank">ADLNet Web-site</a>
+         for a detailed list.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="INTRODUCTION" />
+         <strong>II. Introduction</strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         The ADL SCORM&reg;&nbsp;Version 1.2 Conformance Test Suite Version
+         1.2.7 (Self Test) is being made available to provide organizations with
+         the ability to perform self testing on Learning Management Systems,
+         Sharable Content Objects, Meta-data documents, and Content Packages.
+         &nbsp;The ADL SCORM&reg;&nbsp;Version 1.2 Conformance Test Suite
+         Version 1.2.7 (Self Test) (Referred to hereafter as Test Suite) will
+         perform testing to help organizations determine their conformance to
+         the SCORM&reg; Version 1.2 (Referred to hereafter as the SCORM).
+         &nbsp;<strong>In no way does the use of this software imply
+         certification to SCORM.</strong>
+         <br /><br />
+         The SCORM seeks to expand upon and unify several existing standards
+         that have been identified within the ADL community, including
+         the Aviation Industry Computer Based Training Committee (AICC)
+         Guidelines for Computer Managed Instruction (CMI) Interoperability,
+         IMS Global Learning Consortium Inc., and the Institute of Electrical
+         and Electronics Engineers (IEEE) Learning Object Meta-data (LOM).
+         <br /><br />
+         The three aspects specifically addressed by the SCORM are:
+         <ol>
+            <li>
+               A common Content Aggregation Model which includes Content
+               Packaging.
+            </li>
+            <li>
+               A common specification for a Run-Time Environment (RTE) that
+               facilitates interoperable communication between Learning
+               Management Systems (LMS) and course content components.
+            </li>
+            <li>
+               A common representation of content aggregation, sharable content
+               object (SCO), asset, and package meta-data that can be utilized to promote
+               discoverability and reuse.
+               <br /><br />
+            </li>
+         </ol>
+
+         The Test Suite can be used to assess the conformance to these three
+         main areas of the SCORM by providing four testing components as
+         follows:
+         <ol>
+            <li>
+               LMS Run-Time Environment Conformance Test.
+            </li>
+            <li>
+               Sharable Content Object (SCO) Run-Time Environment Conformance
+               Test.
+            </li>
+            <li>Meta-Data Conformance Test</li>.
+            <li>
+               Content Package Conformance Test.
+               <br /><br />
+            </li>
+         </ol>
+
+         The Test Suite provides a common framework for all of the conformance
+         tests.&nbsp; Each test includes a step-by-step set of
+         detailed instructions as well as a log of each test action and the
+         outcome.
+         <br /><br />
+         The Test Suite runs entirely within a Web browser on one local
+         computer. &nbsp;All of the software is loaded on the local hard-drive
+         and requires no HTTP Web server to run.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="LMSRTEINTRO" />
+         <strong>A. LMS Run-Time Environment Conformance Test</strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         The LMS RTE Conformance Test verifies that a test subject LMS is
+         conformant with The Run-Time Environment section of the SCORM.
+         &nbsp;This test will verify that the test subject is able to:
+         <ul>
+            <li>
+               Launch known conformant Sharable Content Objects (SCOs)
+               <br /><br />
+            </li>
+            <li>
+               Support the Application Program Interface (API) functions defined
+               in the SCORM
+               <ul>
+                  <li>LMSInitialize("")</li>
+                  <li>LMSFinish("")</li>
+                  <li>LMSCommit("")</li>
+                  <li>LMSGetValue("datamodel.group.element")</li>
+                  <li>LMSSetValue("datamodel.group.element","value")</li>
+                  <li>LMSGetLastError()</li>
+                  <li>LMSGetErrorString()</li>
+                  <li>
+                     LMSGetDiagnostic()
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Determine if all mandatory data model elements are implemented
+               correctly by the LMS
+               <br /><br />
+            </li>
+            <li>
+               Determine which optional data model elements are supported by the
+               LMS and implemented correctly.
+            </li>
+         </ul>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="SCORTEINTRO" />
+         <strong>
+            B. Sharable Content Object Run-Time Environment Conformance Test
+         </strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         The SCO RTE Conformance Test verifies that the test subject  SCO is
+         conformant with the Run-Time Environment section of the SCORM.
+         &nbsp;This test will verify that the test subject:
+         <ul>
+            <li>
+               Can be launched by a known conformant LMS
+               <br /><br />
+            </li>
+            <li>
+               Supports the Application Program Interface (API) functions
+               defined in the SCORM
+               <br /><br />
+
+               <strong>Required</strong>
+               <ul>
+                  <li>
+                     LMSInitialize("")
+                     <br /><br />
+                  </li>
+                  <li>
+                     LMSFinish("")
+                     <br /><br />
+                  </li>
+               </ul>
+
+               <strong>Optional</strong>
+               <ul>
+                  <li>LMSCommit("")</li>
+                  <li>LMSGetValue("datamodel.group.element")</li>
+                  <li>LMSSetValue("datamodel.group.element","value")</li>
+                  <li>LMSGetLastError()</li>
+                  <li>LMSGetErrorString()</li>
+                  <li>
+                     LMSGetDiagnostics()
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+         </ul>
+         In addition to verification of the above requirements, this test will
+         also audit which CMI data model elements the SCO(s) made use of in the
+         content implementations, and verify that the data elements are used
+         in the correct manner with regard to the data type rules associated
+         with the data model elements.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="MDINTRO" />
+         <strong>C. Meta-Data Conformance Test</strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         The Meta-data Conformance Test verifies that the tested Asset, SCO,
+         Content Aggregation, or Package Meta-data XML document is conformant
+         with the Content Aggregation Model section of the SCORM. &nbsp;This
+         test will verify that the test subject Meta-data:
+         <ul>
+            <li>
+               <strong>Required</strong>
+               <ul>
+                  <li>Is a well-formed XML document;</li>
+                  <li>
+                     Validates against the IMS Meta-data Version 1.2.1 Schema;
+                  </li>
+                  <li>
+                     Implements all mandatory elements correctly;
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               <strong>Optional</strong>
+               <ul>
+                  <li>
+                     Uses optional elements correctly.
+                  </li>
+                  <li>
+                     Uses extensions.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+         </ul>
+
+         The following will be tested for each use of a meta-data element, where
+         applicable:
+         <ul>
+            <li>
+               Correct use of repeating elements (i.e. multiplicity).
+               <ul>
+                  <li>
+                     A WARNING will be logged for any element exceeding the
+                     smallest permitted maximum number of supported instances.
+                  </li>
+                  <li>
+                     An ERROR will be logged for any mandatory element that is
+                     not used.
+                  </li>
+                  <li>
+                     An ERROR will be logged for any element exceeding one (1)
+                     instance for those with a multiplicity of "0 or 1" or "1
+                     and only 1" (Note: This causes XML validation errors).
+                     <br /><br />
+                  </li>
+               </ul>
+
+            </li>
+            <li>
+               Correct use of "langstring" and "datetime" elements
+               <ul>
+                  <li>
+                     An ERROR will be logged for any element that does not bind
+                     all data within a "langstring", where explicitly defined
+                     (Note: This causes XML validation errors)
+                  </li>
+                  <li>
+                     An ERROR will be logged for any element that contains
+                     multiple "langstring" elements that do not contain
+                     different xml:lang attribute values.
+                  </li>
+                  <li>
+                     A WARNING will be logged for any "datetime" element that
+                     does not adhere to the "International Standard Date
+                     Notation (yyyy-mm-dd)" or the "International Standard
+                     Notation for the Time of Day (hh:mm:ss)"  (See below for
+                     details)
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Adherence to "restricted vocabularies"
+               <ul>
+                  <li>
+                     An ERROR will be logged for any element that is not part of
+                     the restricted vocabulary list
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Adherence to "best practice vocabularies"
+               <ul>
+                  <li>
+                     A WARNING will be logged for any best practice vocabulary
+                     element that does not contain 'LOMv1.0' as the source of
+                     the VocabularyType.
+                  </li>
+                  <li>
+                     A ERROR will be logged for any best practice vocabulary
+                     element that specifies 'LOMv1.0' as the source of the
+                     VocabularyType but does not contain a valid best practice
+                     vocabulary token as a value of the VocabularyType.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Adherence to the smallest permitted maximum number of characters
+               <ul>
+                  <li>
+                     An WARNING will be logged for any element that exceeds the
+                     smallest permitted maximum number of characters allowed
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Element 4.2 "size" must be given in a numeric format (i.e. bytes)
+               <ul>
+                  <li>
+                     An ERROR will be logged for element 4.2 "size" if it is not
+                     represented in a numeric (integer) format (Note: This
+                     causes XML validation errors).
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+         </ul>
+
+         There are certain rules that are not tested in this version of the Test
+         Suite and need to be manually verified.&nbsp; The following rules shall
+         be manually verified:
+         <ul>
+            <li>Correct use of "vcard" elements</li>
+            <li>
+               Correct use of Universal Resource Locator (URL) or Universal
+               Resource Identifier (URI)
+            </li>
+            <li>
+               Adherence to ISO 639/3166 standard for describing elements 1.4,
+               3.5, 5.11 - "language"
+            </li>
+            <li>
+               Adherence to the current MIME types available
+               <br /><br />
+            </li>
+         </ul>
+
+         The above will be added to a later version of the Test Suite.  Due to
+         the difficulty of maintaining interoperability with the wide range of
+         format variants set forth in the ISO 8601 standard, this version of the
+         Test Suite recommends a best practice not mentioned in the SCORM.
+         &nbsp;This best practice is that all "datetime" elements shall be in
+         the form of the "International Standard Date notation" (yyyy-mm-dd) or
+         the "International Standard for the Time of Day" (hh:mm:ss).
+         <ul>
+            <li>
+               A WARNING will be logged for all "datetime" elements that do not
+               use the following formats:
+               <ul>
+                  <li>"International Standard Date notation" (yyyy-mm-dd)</li>
+                  <li>
+                     "International Standard for the Time of Day" (hh:mm:ss)
+                  </li>
+               </ul>
+            </li>
+         </ul>
+
+         <br />
+         <strong>Note:</strong> Best practice warnings do not determine
+         conformance. &nbsp;These are only suggested conventions. &nbsp;However,
+         using these suggestions ensures the greatest interoperability.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="CPINTRO" />
+         <strong>D. Content Package Conformance Test</strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         The Content Package Conformance Test verifies that the test subject
+         content package is conformant with the Content Aggregation Model
+         section of the SCORM.
+         <br /><br />
+         The purpose of this test is to verify that the test subject package:
+         <ul>
+            <li>
+               Contains an imsmanifest XML document at the root of the content
+               package that:
+               <ul>
+                  <li>Is well-formed;</li>
+                  <li>
+                     Validates against the ADL Content Packaging Version 1.2
+                     Schema;
+                  </li>
+                  <li>Implements all mandatory elements correctly;</li>
+                  <li>Uses optional elements correctly;</li>
+                  <li>
+                     Optionally uses extensions.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Contains all supporting schema definition files at the root of
+               the package.
+               <br /><br />
+            </li>
+            <li>
+               Contains conformant Asset, SCO, Content Aggregation, and
+               Package Meta-data as determined by the Meta-data Conformance Test.
+               <br /><br />
+            </li>
+            <li>
+               Contains conformant SCOs as determined by the SCO RTE Test.
+               <br /><br />
+            </li>
+         </ul>
+         The following will be tested for each element, where applicable:
+         <br /><br />
+         <ul>
+            <li>
+               Correct use of repeating elements (i.e. multiplicity).
+               <ul>
+                  <li>
+                     An ERROR will be logged for any mandatory element that is
+                     not used.
+                  </li>
+                  <li>
+                     An ERROR will be logged for any element exceeding one (1)
+                     instance for those with a multiplicity of "0 or 1" or "1
+                     and only 1" (Note: This causes XML validation errors).
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Adherence to "restricted vocabularies"
+               <ul>
+                  <li>
+                     An ERROR will be logged for any element who's value is not
+                     part of the restricted vocabulary list.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Adherence to the smallest permitted maximum number of characters
+               <ul>
+                  <li>
+                     An WARNING will be logged for any element that exceeds the
+                     smallest permitted maximum number of characters allowed.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Correct use of Timespan data types
+               <ul>
+                  <li>
+                     A ERROR will be logged for any element with a Timespan data
+                     type that does not adhere to the format (hhhh:mm:ss.ss) as
+                     specified in the SCORM Content Packaging Information Model
+                     and XML Binding.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Correct use of ID data types
+               <ul>
+                  <li>
+                     A ERROR will be logged for any element with an ID data type
+                     that is not unique within the manifest.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Correct use of IDRef data types
+               <ul>
+                  <li>
+                     A ERROR will be logged for any element with an IDRef data
+                     type that does not reference a defined ID.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               Correct use of location/href
+               <ul>
+                  <li>
+                     A ERROR will be logged for any element with an href
+                     attribute or location that does not reference an existing
+                     File or URL.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+         </ul>
+
+         <strong>Note:</strong> Warnings do not determine conformance.
+         &nbsp;These are only suggested conventions.  However, using these
+         suggestions ensure the greatest interoperability.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="INSTALLATION" />
+         <strong>III. Installation Instructions</strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         It is recommended that you read through the entire Readme prior to
+         beginning installation.
+         <br /><br />
+
+         <h5>Constraints</h5>
+
+         The ADL SCORM&reg;&nbsp;Version 1.2 Conformance Test Suite Version
+         1.2.7 (Self Test) relies on Sun Java&#153; 2 SDK and Runtime Environment
+         Standard Edition 1.4.2 as well as HTML and JavaScript&#153;.
+         <br /><br />
+         It has been tested on Microsoft&#153; 2000 SP2 and XP SP1 on the Intel
+         Pentium Platform using Microsoft Internet Explorer 5.5x and 6.0x.  It
+         was also tested using Netscape Navigator 4.7 and above for the
+         <em>SCO RTE Conformance Test only</em>.
+         <br /><br />
+         Preparation and testing for Netscape remains incomplete at the time of
+         this release for the LMS, Meta-data, and Content Package tests.&nbsp;
+         The Test Suite has not been tested with any other browsers on any other
+         platforms than those indicated above and in the
+         <a href="#ADDITIONAL">Additional Information</a>
+         section below.
+         <br /><br />
+
+         <h5>Prerequisites</h5>
+
+         The Test Suite requires the Sun Java 2 Standard Edition Runtime
+         Environment Version 1.4.2_02.&nbsp; This is available for download free
+         of charge from
+         <a href="http://java.sun.com/products/archive/j2se/1.4.2_02/">
+            http://java.sun.com/products/archive/j2se/1.4.2_02/
+         </a>
+         .&nbsp; The Java Development Kit Version 1.4.2_02 is also permitted
+         for use and is available at the same location.&nbsp; If you intend to
+         use this test suite software, then you must download and install this
+         prior to attempting the Test Suite installation.
+         <br /><br />
+
+         <strong>
+            Note: These are NOT the latest production versions available on the
+            Sun products Web site.  You must download either the Java 2 Standard
+            Edition Runtime Environment Version 1.4.2_02 or the Java Development
+            Kit Version 1.4.2_02 located at the links above.  The
+            <a href="#ADDITIONAL">Additional Information</a> section below
+            describes a list of Browser and Sun Java Run-Time Environment (JRE)
+            configuration compatibility with each conformance test.
+         </strong>
+         <br /><br />
+
+         <h5>Installation</h5>
+
+         The Test Suite is available for download as a self-extracting
+         executable install file.&nbsp; Once you have completed downloading the
+         file, perform the following steps:
+         <ol>
+            <li>
+               Please remove all ADL schemas (schemas that are not extensions to
+               the SCORM) from your desktop.
+            </li>
+            <li>
+               Double-click on the downloaded self-extracting executable file to
+               begin the installation process
+            </li>
+            <li>
+               Click the&nbsp;&#34;Next&#34;&nbsp;button to continue from the
+               "Welcome" page.
+            </li>
+            <li>
+               Read the "License Agreement" and
+               <ul>
+                  <li>
+                     Click the&nbsp;&#34;I accept the terms in the license
+                     agreement&#34;&nbsp;radio button to agree and continue with
+                     the install
+                  </li>
+                  <li>
+                     Click the&nbsp;&#34;I do not accept the terms in the
+                     license agreement&#34;&nbsp;radio button if you do not
+                     agree with the terms of the license and wish to exit the
+                     install
+                  </li>
+               </ul>
+               Then click the&nbsp;&#34;Next&#34;&nbsp;button.
+            </li>
+            <li>
+               If a previous version of this software is installed, the setup
+               will spawn the Uninstall routine to uninstall any previous
+               version.  This routine will walk through the steps to uninstall.
+               <br />
+               <strong>Note:</strong>&nbsp;Having this version and a previous
+               version installed simultaneously may cause unpredictable results.
+            </li>
+            <li>
+               The recommended root installation directory
+               is&nbsp;&#34;C:\ADL&#34;.&nbsp;&nbsp;You may choose
+               another root installation directory, but the Test Suite install
+               will always append
+               the&nbsp;&#34;\TestSuite1_2_7&#34;&nbsp;sub-directory to the
+               specified root installation directory.&nbsp; The remainder of
+               this readme document assumes that the Test Suite will be
+               installed to&nbsp;&#34;C:\ADL\TestSuite1_2_7&#34;.
+               &nbsp;If you override the default to use a different root
+               installation directory, please take that into consideration
+               when reading the remainder of this readme. &nbsp;Verify or
+               change the installation directory, then click
+               the&nbsp;&#34;Next&#34;&nbsp;button
+            </li>
+            <li>
+               If you would not like to view a copy of this readme document,
+               Click on the&nbsp;&#34;Show the readme file&#34;&nbsp;checkbox to
+               un-check
+            <li>
+               Click on the&nbsp;&#34;Finish&#34;&nbsp;button to complete the
+               installation.
+               <br /><br />
+            </li>
+         </ol>
+
+         This completes the installation of the Test Suite software. &nbsp;It
+         is recommended that you review sections III, IV, and V of this
+         readme prior to running the Test Suite. &nbsp;This readme is
+         installed to the&nbsp;&#34;C:\ADL\TestSuite1_2_7\TestSuite&#34;
+         folder specified in step #4 above.
+         <br /><br />
+         The setup will add a launch shortcut and the XML validatiaon schemas to
+         your desktop. &nbsp;It will also add the following shortcuts to the
+         "Programs" folder of your Start menu:
+         <br /><br />
+         <ul>
+            <li>
+               A link to
+               <a href="www.adlnet.org">www.adlnet.org</a>
+            </li>
+            <li>A shortcut to this readme document</li>
+            <li>
+               A shortcut to the Test Suite
+               <br /><br />
+            </li>
+         </ul>
+
+         <strong>Note:</strong> &nbsp;Preparation and testing for Netscape
+         remains incomplete at the time of this release. The Test Suite has not
+         been tested with any other browsers on any other platforms than those
+         indicated above and in the
+         <a href="#ADDITIONAL">Additional Information</a>
+         section below.&nbsp; If your default browser is
+         not Microsoft Internet Explorer 5.0x or above, errors will occur when
+         using the shortcuts.
+
+         <h5>Un-Installation</h5>
+
+         There are two methods that can be used for un-installing the ADL
+         SCORM&reg; Version 1.2 Conformance Test Suite Version 1.2.7 (Self
+         Test):
+         <br /><br />
+         <ul>
+            <li>
+               The Windows Control Panel "Add/Remove Programs" feature can be
+               used.
+               <ol>
+                  <li>Choose Start/Control Panel</li>
+                  <li>Choose Add/Remove Programs</li>
+                  <li>
+                     Highlight the ADL SCORM&reg; Version 1.2 Conformance Test
+                     Suite Version 1.2.7 (Self Test)
+                  </li>
+                  <li>Choose "Remove"</li>
+               </ol>
+               <br />
+            </li>
+            <li>
+               If the Test Suite is already installed, running the install again
+               will uninstall the software.  This method will not re-install the
+               Test Suite.  You will need to run the self-extracting executable
+               after un-installing to accomplish a re-installation.
+            </li>
+         </ul>
+         <br />
+
+         <strong>Note:</strong> &nbsp;The ADL
+         SCORM&reg; Version 1.2 Conformance Test Suite Version 1.2.7 (Self
+         Test) may not appear in the "Add/Remove Programs" menu on some systems.
+         &nbsp;If it does not appear, use the second method for un-installing.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="RUNNING" />
+         <strong>
+            IV. Running the ADL SCORM&reg; Version 1.2 Conformance Test Suite
+            Version 1.2.7 (Self Test)
+         </strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         To run the Test Suite, open the
+         file&nbsp;&#34;C:\ADL\TestSuite1_2_7\TestSuite\main.htm&#34;&nbsp;in
+         Internet Explorer, or use the shortcuts added during the installation,
+         and select the test you wish to perform.&nbsp; Click on the "About the
+         ADL SCORM Conformance Test Suite" link to view information about how
+         the Test Suite works, and how to operate the Conformance Test Suite.
+         &nbsp;Click on the "View The ADL SCORM Conformance Requirements Matrix"
+         link to view information about the conformance requirements of each
+         type of test component.
+         <br /><br />
+         Each individual test offers step-by-step instructions, as well as an
+         "About this test" link that enables the user to view detailed
+         documentation about each test. &nbsp;The following describes how to
+         operate each test in detail.
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="LMSRTERUN" />
+         <strong>
+            A. Running the LMS Run-Time Environment Conformance Test
+         </strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         To run the LMS Run-Time Environment Conformance Test, click the
+         corresponding link from the main Test Suite menu.&nbsp; A Java Plug-in
+         Security Warning dialog box will be displayed. &nbsp;This is due to the
+         fact that the LMS Run-Time Environment Test is reading and writing
+         files from/to the local file system via a Java applet. &nbsp;Click
+         "Grant this Session" or "Grant Always" to allow the Test Suite applet
+         to run.&nbsp; Note that clicking the "Deny" button will cause the test
+         software to not function properly.
+         <br /><br />
+         The test software will prompt you through a series of step-by-step
+         instructions as follows:
+         <br /><br />
+         <b>
+            Note:  The first series of prompts ask for information about the
+            product being tested. &nbsp;You may click continue without entering
+            any information at this prompt if you wish.
+         </b>
+         <br /><br />
+         <ul>
+            <li>
+               <strong>Step 1 - Import ADL SCORM Test Course I</strong>
+               <br /><br />
+               The Test Content Package located at:
+               <br />
+               <strong>
+C:\ADL\TestSuite1_2_7\TestSuite\LMSRTE\Courses\LMSTestCourse01.zip
+               </strong>
+               <br />
+               should be imported into the Test Subject LMS.
+               <br /><br />
+               Understanding the hierarchy and order of the SCOs as described in
+               the provided &lt;organization&gt; of the Manifest found in the
+               Content Package is critical for correctly configuring the test
+               course within the test subject LMS. &nbsp;The Manifest
+               (imsmanifest.xml) document can be viewed using an XML editor or
+               a general-purpose text editor, such as Windows Notepad.
+               <br /><br />
+               The contents of this course are located in this zip file at
+               Lesson01\Resources and includes the following:
+               <br /><br />
+               <ul>
+                  <li>sco01.htm&nbsp; (Sharable Content Object 01)</li>
+                  <li>sco 02.htm&nbsp; (Sharable Content Object 02)</li>
+                  <li>sco03.htm&nbsp; (Sharable Content Object 03)</li>
+                  <li>sco04.htm&nbsp; (Sharable Content Object 04)</li>
+                  <li>sco05.htm&nbsp; (Sharable Content Object 05)</li>
+                  <li>sco06.htm&nbsp; (Sharable Content Object 06)</li>
+                  <li>sco07.htm&nbsp; (Sharable Content Object 07)</li>
+                  <li>sco08.htm&nbsp; (Sharable Content Object 08)</li>
+                  <li>sco09.htm&nbsp; (Sharable Content Object 09)</li>
+                  <li>
+                     lmsrtefunctions.js&nbsp; (A file containing several
+                     javascript functions that are used in all of the SCO htm
+                     files.)
+                  </li>
+                  <li>
+                     testsuite.jar&nbsp; (java archive) file containing several
+                     java classes that are used by the test SCOs.
+                  </li>
+                  <li>
+                     sco*.xml&nbsp; (SCO Meta-data for each SCO) are located in
+                     this zip file at Lesson01\Meta-data
+                     <br /><br />
+                  </li>
+               </ul>
+
+               NOTE: &nbsp;The sco*.htm files expect the testsuite.jar file and
+               the lmsrtefunctions.js file to be in the same location as the htm
+               files at run-time.&nbsp;
+               <em>
+                  <strong>
+                     Please make sure that you upload these files to the
+                     appropriate location when importing your course! It is
+                     critical for Run-time API execution that the SCOs be
+                     launched from the same URL domain as the LMS. &nbsp;The
+                     test SCOs use JavaScript to locate the LMS's API adapter
+                     object, which requires the use of cross frame and/or cross
+                     window scripting. &nbsp;For security reasons Microsoft
+                     Internet Explorer requires that content that performs cross
+                     frame or cross window scripting be loaded from the same
+                     domain. &nbsp;See&nbsp;
+<a href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+      http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp
+                     </a>
+                     &nbsp;for more information.
+                  </strong>
+               </em>
+               <br /><br />
+            </li>
+            <li>
+               <strong>Step 2 - Import ADL SCORM Test Course II</strong>
+               <br /><br />
+               This step is similar to Step 1.
+               <br /><br />
+               The Test Content Package located at:
+               <br />
+               <strong>
+C:\ADL\TestSuite1_2_7\TestSuite\LMSRTE\Courses\LMSTestCourse02.zip
+               </strong>
+               <br />
+               should be imported into the Test Subject LMS.
+               <br /><br />
+               Understanding the hierarchy and order of the SCOs as described in
+               the provided &lt;organization&gt; of the Manifest found in the
+               Content Package is critical for correctly configuring the test
+               course within the test subject LMS.  The Manifest
+               (imsmanifest.xml) document can be viewed using an XML editor or
+               a general purpose text editor, such as Windows Notepad.
+               <br /><br />
+               The contents of this course are located in this zip file at
+               Lesson01\Resources and includes the following:
+               <br /><br />
+               <ul>
+                  <li>sco01.htm&nbsp; (Sharable Content Object 01)</li>
+                  <li>sco02.htm&nbsp; (Sharable Content Object 02)</li>
+                  <li>sco03.htm&nbsp; (Sharable Content Object 03)</li>
+                  <li>
+                     lmsrtefunctions.js&nbsp; (A file containing several
+                     javascript functions that are used in all of the SCO htm
+                     files.)
+                  </li>
+                  <li>
+                     testsuite.jar&nbsp; (java archive) file containing several
+                     java classes that are used by the test SCOs.
+                  </li>
+                  <li>
+                     sco*.xml&nbsp; (SCO Meta-data for each SCO) are located in
+                     this zip file at Lesson01\Meta-data
+                     <br />
+                  </li>
+               </li>
+            </ul>
+            <br />
+            NOTE: &nbsp;The sco*.htm files expect the testsuite.jar file and the
+            lmsrtefunctions.js file to be in the same location as the htm files
+            at run-time. &nbsp;
+            <em>
+               <strong>
+                  Please make sure that you upload these files to the
+                  appropriate location when importing your course! &nbsp;It
+                  is critical for Run-time API execution that the SCOs be
+                  launched from the same URL domain as the LMS. &nbsp;The test
+                  SCOs use JavaScript to locate the LMS's API adapter object,
+                  which requires the use of cross frame and/or cross window
+                  scripting. &nbsp;For security reasons Microsoft Internet
+                  Explorer requires that content that performs cross frame or
+                  cross window scripting be loaded from the same domain.
+                  &nbsp;See &nbsp;
+<a href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+      http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp
+                  </a>
+                  &nbsp;for more information.
+               </strong>
+            </em>
+            <br /><br />
+         </li>
+         <li>
+            <strong>
+               Step 3 - Enroll a student in ADL SCORM Test Course I
+            </strong>
+            <br /><br />
+            The purpose of this step is to enroll or register a fictitious test
+            student for ADL SCORM Test Course I. The student's name must be
+            registered as "Joe Student" (first name: Joe, last name: Student).
+            <br /><br />
+            The SCORM Version 1.2 Run-Time Environment Data Model supports a
+            "credit/no-credit" feature in the form of the cmi.core.credit data
+            model element. &nbsp;How the value of cmi.core.credit is determined
+            by an LMS's implementation is outside the scope of the SCORM specification
+            and LMS Conformance Test.&nbsp;Assure that this test student is registered for
+            the course and all of its SCOs for credit (i.e. a value of "credit"
+            will be returned for the cmi.core.credit data model element).
+            <br /><br />
+            The SCORM Version 1.2 Run-Time Environment Data Model also supports
+            the ability for LMSs to operate in "browse", "review", and/or
+            "normal" modes in the form of the cmi.core.lesson_mode optional data
+            model element. &nbsp;Whether an LMS implements this optional element
+            and how an LMS determines the value of this element are outside the
+            scope of the SCORM specification and the LMS Conformance Test.
+            &nbsp;If the test subject LMS supports the "Mode"
+            feature, assure that this student is registered for this course such
+            that the student experiences all SCOs in "normal" mode (i.e. a value
+            of "normal" is returned by the LMS for the cmi.core.lesson_mode"data
+            model element).
+            <br /><br />
+            Note: It is permissible to create a "class", "session" or other type
+            of student grouping if required by the LMS for the registration of
+            the student for this course.
+            <br /><br />
+         </li>
+         <li>
+            <strong>
+               Step 4 - Enroll a student in ADL SCORM Test Course II
+            </strong>
+            <br /><br />
+            The purpose of this step is to enroll or register a fictitious test
+            student for ADL SCORM Test Course II. &nbsp;The student's name must
+            be registered as "Mary Learner " (first name: Mary, last name:
+            Learner).
+            <br /><br />
+            The SCORM Version 1.2 Run-Time Environment Data Model supports a
+            "credit/no-credit" feature in the form of the cmi.core.credit data
+            model element. &nbsp;If the LMS supports the ability to register the
+            student for a course (or SCOs) for "no-credit", assure that this
+            test student is registered for the course and all of its SCOs for
+            no-credit (i.e. a value of "no-credit" will be returned for the
+            cmi.core.credit data model element).
+            <br /><br />
+            The SCORM Version 1.2 Run-Time Environment Data Model also supports
+            the ability for LMSs to operate in "browse", "review", and/or
+            "normal" modes in the form of the cmi.core.lesson_mode optional data
+            model element. &nbsp;If the test subject LMS supports the "Mode"
+            feature, assure that this student is registered for this course such
+            that the student experiences all SCOs in "browse" mode (i.e. a value
+            of "browse" is returned by the LMS for the cmi.core.lesson_mode
+            "data model element).
+            <br /><br />
+            Note: It is permissible to create a "class", "session" or other type
+            of student grouping if required by the LMS for the registration of
+            the student for this course.
+            <br /><br />
+         </li>
+         <li>
+            <strong>Step 5 - Take the ADL SCORM Test Course I</strong>
+            <br /><br />
+            Launch the LMS and log in as Joe Student. &nbsp;After successfully
+            logging in to the LMS as Joe Student, begin taking ADL SCORM Test
+            Course I.
+            <br /><br />
+            If the LMS supports automatic sequencing of SCOs, the first SCO in
+            the LMS Test Course should be launched when you begin the course.
+            &nbsp;If the LMS does NOT support automatic sequencing of SCOs, then
+            manually select or navigate through each SCO in the sequence in
+            which they are displayed using whatever mechanism is provided by the
+            LMS (e.g. menu, back/next buttons, etc.).
+            <br /><br />
+            Each SCO contained in the Test Course will perform a specific
+            testing function. &nbsp;The final SCO in the course will
+            provide an opportunity for "ad-hoc" LMS API testing. &nbsp;This will
+            allow you to issue API calls to the LMS in any order or manner you
+            desire for the purpose of assessing the LMS's support of the SCORM
+            Version 1.2 Run-Time Environment
+            beyond the tests performed automatically by the preceeding SCOs.
+            <br /><br />
+            As the test progresses through each SCO, information about the
+            actions being performed and their outcomes will be written to the
+            test log. &nbsp;You will be able to view any errors that may be
+            encountered, as well as the step-by-step progression of the test.
+            <br /><br />
+            If a SCO encounters a problem communicating with the LMS, or an
+            unexpected fatal error occurs and the testing software is not able
+            to continue, the test will be stopped. &nbsp;Whenever possible the
+            test software will attempt to continue when conformance errors are
+            encountered.
+            <br /><br />
+         </li>
+         <li>
+            <strong>Step 6 - Take the ADL SCORM Test Course II</strong>
+            <br /><br />
+            Access the LMS and log in as Mary Learner. &nbsp;After successfully
+            logging in to the LMS as Mary Learner, begin taking ADL SCORM Test
+            Course II.
+            <br /><br />
+            If the LMS supports automatic sequencing of SCOs, the first SCO in
+            the LMS Test course should be launched when you begin the course.
+            &nbsp;If the LMS does NOT support automatic sequencing of SCOs, then
+            manually select or navigate through each SCO in the sequence in
+            which they are displayed using whatever mechanism is provided by the
+            LMS (e.g. menu, back/next buttons, etc.).
+            <br /><br />
+            Each SCO contained in the LMS Test course will perform a specific
+            testing function. &nbsp;The final SCO in the course will
+            provide an opportunity for "ad-hoc" LMS API testing. &nbsp;This
+            will allow you to issue API calls to the LMS in any order or manner
+            you desire for the purpose of assessing the LMS's API implementation
+            beyond the tests performed automatically by the preceeding SCOs.
+            <br /><br />
+            As the test progresses through each SCO, information about the
+            actions being performed and their outcomes will be written to the
+            test log. &nbsp;You will be able to view any errors that may be
+            encountered, as well as the step-by-step progression of the test.
+            <br /><br />
+            If a SCO encounters a problem communicating with the LMS, or an
+            unexpected fatal error occurs and the testing software is not able
+            to continue, the test will be stopped. &nbsp;Whenever possible the
+            test software will attempt to continue when conformance errors are
+            encountered.
+            <br /><br />
+            Upon Completion of this step, an indication of the conformance
+            category achieved by the test subject LMS will be written to the
+            log.
+            <br /><br />
+         </li>
+         <li>
+            <strong>Print Log:</strong> &nbsp;This link has been removed from the
+            log frame.  Note: Printing can be accomplished by right-clicking in
+            the log frame and choosing print. This will only print the Summary
+            Log. If you want to print the Detailed Log, the link will need to be
+            explored and printed using the browsers print feature.
+            <br /><br />
+         </li>
+         <li>
+            <strong>Save Log:</strong> &nbsp;Clicking on this link will cause a
+            <em>"Save As"</em> dialog
+            box to appear.  This allows the Tester to save the ADL SCORM Conformance
+            Test Suite Log.
+            &nbsp;Note: Please, only provide a filename; &nbsp;The extension is
+            fixed as ".htm".&nbsp;&nbsp;Note:  The "Save Log" functionality saves the
+            Summary Log only. The Detailed Log is automatically saved in following
+            directory:
+            <strong>
+C:\ADL\TestSuite1_2_7\TestSuite\LMSRTE\tempdir\LMSLogs\&lt;yyyymmddhhmmss&gt;_LMSRTE_Log.htm
+            </strong>
+            <br />
+         </li>
+         <li>
+             <strong>Add Comments:</strong> &nbsp;Clicking on this link
+             will cause a window to appear to allow the tester to add
+             comments to the Test Suite Log.
+             <br /><br />
+         </li>
+         <li>
+            <strong>Log Legend.</strong> Clicking on this link will cause a
+            window to appear describing the meaning of the colors and symbols
+            used in the log.
+         </li>
+      </ul>
+   </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="SCORTERUN" />
+         <strong>
+            B. Running the Sharable Content Object (SCO) Run-Time Environment
+            Conformance Test
+         </strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         <br />
+         To run the SCO Run-Time Environment Test, click the corresponding link
+         from the main Test Suite menu.&nbsp; A Java Plug-in Security Warning
+         dialog box will be displayed. This is due to the fact that the SCO
+         Run-Time Environment Test is reading and writing files from/to the
+         local file system via a Java applet.&nbsp; Click "Grant this Session"
+         or "Grant Always" to allow the Test Suite applet to run. Note that
+         clicking the "Deny" button will cause the test software to not function
+         properly.
+         <br /><br />
+
+         <strong>NOTES:</strong>
+         <ol>
+            <li>
+               The ability to use Netscape 4.7 is only tested for the
+               SCO RTE Conformance Test.
+            </li>
+            <li>
+               If using Microsoft Internet Explorer, it is critical for
+               Run-Time API execution that the SCOs be launched from the
+               same URL domain as the LMS (Test Suite). &nbsp;The SCOs
+               being tested will likely use some sort of scripting language
+               (i.e. JavaScript) to locate the LMS's API adapter object, which
+               requires the use of cross frame and/or cross-window scripting.
+               &nbsp;For security reasons Microsoft Internet Explorer
+               requires that content that performs cross frame or
+               cross-window scripting be loaded from the same domain.
+               &nbsp;See
+<a href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+      http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp
+               </a>
+            </li>
+            <li>
+               If using Netscape 4.7, SCOs may be tested remotely or from
+               another domain.
+               <br /><br />
+            </li>
+         </ol>
+
+         The SCO RTE Conformance Test will guide you through a series of
+         step-by-step instructions as follows:
+         <br />
+         <ul>
+            <li>
+               The test can be run on a Single Sharable Content Object or
+               Multiple Sharable Content Objects.
+               <br /><br />
+            </li>
+            <li>
+               <strong>Single SCO Testing:</strong>
+               <br /><br />
+               <ol>
+                  <li>
+                     Provide the SCO Name, SCO Version/Release Number and SCO
+                     Vendor/Developer information
+                  </li>
+                  <li>
+                     Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Enter a timeout period (default is 20 seconds). This is the
+                     number of seconds the Test Suite will wait for a
+                     LMSInitialize("").  If the call is not made within this
+                     time, the Test Suite will end and the SCO will be deemed
+                     Non-Conformant.
+                     <br /><br />
+                     <b>
+                        Note: If there is a possibility that the SCO may not
+                        call LMSInitialize("") in the first 20 seconds, this
+                        default value will need to be changed.  No warning or
+                        error will be logged for changing this value.
+                     </b>
+                     <br /><br />
+                  </li>
+                  <li>
+                     Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Optionally, you may enter initialization values for any of
+                     the following elements: Student ID, Student Name,
+                     credit/no-credit, Lesson Mode, or Launch Data. &nbsp;(These
+                     values are typically defaults that are provided by the LMS
+                     or via a Manifest.)
+                     <br />
+                  </li>
+                  <li>
+                     Click the&nbsp<em>;&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Make sure the&nbsp; <em>"Single SCO Test"</em> &nbsp;radio
+                     button is selected
+                  </li>
+                  <li>
+                     Click the&nbsp<em>;&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Click the&nbsp; <em>"Browse"</em> &nbsp;button to
+                     select the SCO that will be tested
+                  </li>
+                  <li>
+                     Then click the&nbsp; <em>"Launch SCO(s)"</em> button
+                  </li>
+                  <li>
+                     Follow the necessary steps that are presented by the SCO.
+                  </li>
+                  <li>
+                     Click the&nbsp; <em>"Complete Test"</em> button to
+                     finish the test.
+                     <br /><br />
+                  </li>
+               </ol>
+            </li>
+            <li>
+               <strong>Multiple SCO Testing:</strong>
+               <br /><br />
+               <ol>
+                  <li>
+                     Provide the SCO Name, SCO Version/Release Number and
+                     Vendor/Developer information
+                  </li>
+                  <li>
+                     Click the&nbsp<em>;&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Enter a timeout period (default is 20 seconds). &nbsp;This
+                     is the number of seconds the Test Suite will wait for a
+                     LMSInitialize("").&nbsp; If the call is not made within
+                     this time, the Test Suite will end and the SCO will be
+                     deemed Non-Conformant
+                     <br /><br />
+                     <b>
+                        Note: If there is a possibility that the SCO may not
+                        call LMSInitialize("") in the first 20 seconds, this
+                        default value will need to be changed.  No warning or
+                        error will be logged for changing this value.
+                     </b>
+                     <br /><br />
+                  </li>
+                  <li>
+                     Click the&nbsp<em>;&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Optionally, you may enter initialization values for any of
+                     the following elements: Student ID, Student Name,
+                     credit/no-credit, Lesson Mode, or Launch Data. &nbsp;(These
+                     values are typically defaults that are provided by the LMS
+                     or via a Manifest.)
+                     <br />
+                  </li>
+                  <li>
+                     Click the&nbsp<em>;&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Make sure the&nbsp; <em>"Multiple SCO Test"</em>
+                     &nbsp;radio button is selected
+                  </li>
+                  <li>
+                     Press the&nbsp; <em>"Browse"</em> &nbsp;button to select
+                     the first SCO that will be tested
+                  </li>
+                  <li>
+                     Click the&nbsp; <em>"Add to List"</em> &nbsp;button to
+                     add the SCO to the list of SCOs
+                  </li>
+                  <li>
+                     Repeat steps 4 and 5 for all SCO's to be tested
+                  </li>
+                  <li>
+                     Then click the&nbsp; <em>"Launch SCO(s)"</em> button
+                  </li>
+                  <li>
+                     Follow the necessary steps that are presented by the SCO.
+                  </li>
+                  <li>
+                     Click the&nbsp; <em>"Complete Test"</em> &nbsp;button
+                     to finish the test.  This will then cause the next SCO in
+                     the list of SCOs to be launched.
+                     <br /><br />
+                  </li>
+               </ol>
+            </li>
+            <li>
+               Once the&nbsp; <em>"Launch SCO(s)"</em> &nbsp;button is pressed
+               the Test Suite will launch the selected SCO.
+               <br /><br />
+            </li>
+            <li>
+               The Test Suite will then wait for a call to LMSInitialize("").
+               &nbsp;The Test Suite will either wait for the call or the timeout
+               period to expire (whatever comes first).
+               <br /><br />
+            </li>
+            <li>
+               The Test Suite will then wait for calls to any of the API
+               functions listed above.
+               <br /><br />
+            </li>
+            <li>
+               Once the SCO RTE Tests surrogate LMS receives a call to
+               LMSFinish(""), the SCO Test will either end (if testing) Single
+               SCO or close the current SCO and launch the next SCO (if testing
+               Multiple SCOs). &nbsp;The <em>"Complete Test"</em> button should
+               be pressed once the Self Test is complete.  This will close the
+               last remaining SCO window.
+               <br /><br />
+            </li>
+            <li>
+               The&nbsp; <em>"Abort Test"</em> button should be used if a call
+               to LMSFinish("") is not received from the SCO being
+               tested.&nbsp; The tester should wait for a period of time to
+               see if the call will be invoked.&nbsp; If not, the <em>"Abort
+               Test"</em> button will send a call to LMSFinish("") and end the
+               testing, marking the SCO as being Non-Conformant.
+               <br /><br />
+            </li>
+            <li>
+               At the end of a successful test the Test Suite will send to the
+               Test Suite Log a set of supported features.&nbsp; These
+               indicate what SCORM features a SCO supports.&nbsp; The
+               SCORM features are as follows:
+               <br /><br />
+
+               <ul>
+                  <strong>API Support:</strong>
+                  <li>Find an LMS provided API Adapter</li>
+               </ul>
+               <br />
+               <ul>
+                  <strong>Execution State:</strong>
+                  <li>LMSInitialize()</li>
+                  <li>LMSFinish()</li>
+               </ul>
+               <br />
+               <ul>
+                  <strong>Data Transfer:</strong>
+                  <li>LMSGetValue()</li>
+                  <li>LMSSetValue()</li>
+                  <li>LMSCommit()</li>
+               </ul>
+               <br />
+               <ul>
+                  <strong>State Management:</strong>
+                  <li>LMSGetLastError()</li>
+                  <li>LMSGetErrorString()</li>
+                  <li>LMSGetDiagnostic()</li>
+               </ul>
+               <br />
+               <ul>
+                  <strong>Data Model Support:</strong>
+                  <li>SCORM&reg; Run-Time Environment Data Model</li>
+               </ul>
+               <br /><br />
+            </li>
+            <li>
+               <strong>Print Log:</strong> &nbsp;In earlier versions of the Test
+               Suite, a Print Log Link was provided in the Log frame. &nbsp;This
+               link has been removed from the log frame.  Printing can be
+               accomplished by right-clicking in the log frame and choosing
+               print
+               <br /><br />
+            </li>
+            <li>
+               <strong>Save Log:</strong> &nbsp;Clicking on this link will
+               cause a&nbsp; <em>"Save As"</em> &nbsp;dialog box appear to
+               allow the tester to save the Test Suite Log.&nbsp; Note:
+               Please, only provide a filename.&nbsp; The extension is hard
+               coded to be ".htm"
+               <br /><br />
+            </li>
+            <li>
+               <strong>Add Comments:</strong> &nbsp;Clicking on this link will
+               cause a window to appear to allow the tester to add comments to
+               the Test Suite Log
+               <br /><br />
+            </li>
+            <li>
+               <strong>Log Legend.</strong> Clicking on this link will cause a
+               window to appear describing the meaning of the colors and symbols
+               used in the log.
+            </li>
+         </ul>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="MDRUN" />
+         <strong>C. Running the Meta-data Conformance Test</strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         To run the Meta-data Conformance Test, click the appropriate link from
+         the main Test Suite menu. &nbsp;A Java Plug-in Security Warning dialog
+         box will be displayed. &nbsp;This is due to the fact that the Test
+         Suite is reading and writing files from/to the local file system via a
+         Java applet.&nbsp; Click "Grant this Session" or "Grant Always" to
+         allow the Test Suite applet to run. &nbsp;Note that clicking the "Deny"
+         button will cause the test software to not function properly.
+         <br /><br />
+         <strong>
+            Note: At this point in time it is necessary to copy all required
+            Schemas (.xsd files) to the Desktop due to a limitation of the XML
+            parser that is being utilized.
+         </strong>
+         <br /><br />
+         The Meta-data Test will prompt you through a series of step-by-step
+         instructions as follows:
+         <ul>
+            <li>
+               The test can be run on a Single Meta-data document
+               <br /><br />
+               <ol>
+                  <li>
+                     Provide the Meta-data document Name, Meta-data document
+                     Version/Release Number and Vendor/Developer information
+                  </li>
+                  <li>
+                     Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Choose the type of Meta-data to be tested (i.e. Asset, SCO,
+                     Content Aggregation, Package)
+                  </li>
+                  <li>
+                     Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button
+                  </li>
+                  <li>
+                     Press the <em>"Browse"</em> button to select the Meta-data
+                     document that will be tested
+                  </li>
+                  <li>Then select the <em>"Begin Test"</em> button</li>
+               </ol>
+               <br />
+            </li>
+            <li>
+               Once the <em>"Begin Test"</em> button is pressed the Test Suite
+               will check the meta-data for XML well-formedness
+               <br /><br />
+            </li>
+            <li>
+               Next, the Test Suite will validate the Meta-data against the XML
+               Schema
+               <br /><br />
+            </li>
+            <li>
+               The Test Suite will then check the Meta-data for mandatory
+               elements as well as the restrictions and rules that are described
+               in the SCORM Content Aggregation Model of the SCORM
+               <br /><br />
+            </li>
+            <li>
+               The Test Suite will then check the Meta-data for use of optional
+               elements as well as the restrictions and rules that are described
+               in the SCORM Content Aggregation Model of the SCORM
+               <br /><br />
+            </li>
+            <li>
+               The Test Suite will then check the Meta-data for use of extension
+               elements
+               <br /><br />
+            </li>
+            <li>
+               Lastly, the Test Suite will report the level of conformance
+               reached by the Meta-data with the appropriate label
+               <br /><br />
+            </li>
+            <li>
+                <strong>Please Note:</strong>&nbsp;&nbsp;Summary information about the
+                actions being performed and their outcomes will be written to the Summary Log.
+                The details of the test will be written to the Detail Log, which can be viewed
+                by clicking on the link presented in the Summary Log. You will be
+                able to view any errors that may be encountered, as well as the step-
+                by-step progression of the test through the Summary and Detailed Logs.
+                <br /><br />
+            </li>
+            <li>
+                <strong>Print Log:</STRONG> &nbsp;In earlier versions of the
+                Test Suite, a Print Log Link was provided in the Log frame.
+                &nbsp;This link has been removed from the log frame. &nbsp;Note:
+                Printing can be accomplished by right-clicking in the log frame
+                and choosing print. This will only print the Summary Log.
+                If you want to print the Detailed Log, the link will need to be
+                explored and printed using the browsers print feature.
+                <br /><br />
+            </li>
+            <li>
+                <strong>Save Log:</strong> &nbsp;Clicking on this link will
+                cause a <em>"Save As"</em> dialog box to appear.  This allows
+                the Tester to save the ADL SCORM Conformance Test Suite Log.
+                &nbsp;Please, only provide a filename; &nbsp;The extension is
+                fixed as ".htm". &nbsp;Note: The <em>"Save Log"</em>
+                functionality saves the Summary Log only.  The Detailed Log is
+                automatically saved in following directory:
+                <strong>
+C:\ADL\TestSuite1_2_7\TestSuite\metadata\tempdir\MDLogs\&lt;yyyymmddhhmmss&gt;_MD_Log.htm
+                </strong>
+                <br /><br />
+            </li>
+            <li>
+               <strong>Add Comments.</strong> Clicking on this link will cause a
+               window to appear to allow the tester to add comments to the Test
+               Suite Log
+               <br /><br />
+            </li>
+            <li>
+               <strong>Log Legend.</strong> Clicking on this link will cause a
+               window to appear describing the meaning of the colors and symbols
+               used in the log.
+            </li>
+         </ul>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Sub Heading Row -->
+   <tr>
+      <td>
+         <a name="CPRUN" />
+         <strong>D. Running the Content Package Conformance Test</strong>
+      </td>
+   </tr>
+   <!-- End Sub Heading Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         To run the Content Package Conformance Test, click the appropriate link
+         from the main Test Suite menu.&nbsp; A Java Plug-in Security Warning
+         dialog box will be displayed.&nbsp; This is due to the fact that the
+         Test Suite is reading and writing files from/to the local file system
+         via a Java applet.&nbsp; Click "Grant this Session" or "Grant Always"
+         to allow the Test Suite applet to run.&nbsp; Note that clicking the
+         "Deny" button will cause the test software to not function properly.
+         <br /><br />
+         <strong>
+            Note: At this point in time it is necessary to copy all required
+            Schemas (.xsd files) to the Desktop due to the XML parser that is
+            being utilized.
+         </strong>
+         <br /><br />
+         The Content Package Conformance Test will prompt you through a series
+         of step-by-step instructions as follows:
+         <br />
+         <ol>
+            <li>
+               Provide the Content Package Name, Content Package document
+               Version/Release Number and Vendor/Developer information
+            </li>
+            <li>Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button</li>
+            <li>
+               Select the type of test to be performed by selecting the
+               appropriate radio button. &nbsp;You can test a stand-alone
+               manifest XML document, a Package Interchange File in the form of
+               a PKZIP 2.0.4 (or compatible), or an uncompressed Content Package
+               (on CD-ROM for example).
+               <br /><br >
+               Note: If the manifest radio button is selected, regardless of the
+               test type, all referenced files must be present.
+               <br /><br />
+            </li>
+            <li>
+               Select the type of ADL Content Package Application Profile to be
+               tested (i.e., Content Aggregation Package or Resource Package) by
+               pressing the appropriate radio button.
+               <br /><br />
+            </li>
+            <li>
+               Press the&nbsp; <em>"Browse"</em> &nbsp;button to select the
+               manifest or PIF zip file that is to be tested.
+               <br /><br />
+            </li>
+            <li>
+               Once the &nbsp;<em>"Begin Test"</em> &nbsp; button is pressed the
+               Test Suite will test the manifest and any referenced or in-line
+               meta-data for conformance.
+               <br /><br />
+            </li>
+            <li>
+               Any SCOs referenced by the manifest will be tested after the
+               manifest test is complete.  If any SCOs need testing, the test
+               will continue with steps 4 - 6.  Otherwise, testing is complete
+               at step 3.
+               <br /><br />
+               <ul>
+                  <li>
+                     Enter a timeout period (default is 20 seconds).  This is
+                     the number of seconds the Test Suite will wait for a
+                     LMSInitialize("").  If the call is not made within this
+                     time, the Test Suite will end and the SCO will be
+                     deemed Non-Conformant.
+                     <br /><br />
+                  </li>
+                  <li>
+                     Optionally, you may enter initialization values for any of
+                     the following elements: Student ID, Student Name,
+                     credit/no-credit, Lesson Mode, or Launch Data.  (These
+                     values represent defaults typically provided by the LMS
+                     or via a Manifest.).
+                     <br /><br />
+                  </li>
+                  <li>
+                     Click the&nbsp;<em>&#34;Continue&#34;</em>&nbsp;button.
+                     <br /><br />
+                  </li>
+                  <li>
+                     Click the <em>"Launch SCO"</em> button to launch the
+                     first SCO for testing.
+                     <br /><br />
+                  </li>
+                  <li>
+                     After the first SCO has completed testing, click the
+                     <em>"Complete Test"</em> button to quit that SCO test.
+                     <br /><br />
+                  </li>
+                  <li>
+                     Any following SCOs will be launched and tested once the
+                     <em>"OK"</em> button is clicked on the pop-up window.
+                     <br /><br />
+                  </li>
+                  <li>
+                     The <em>"Abort Test"</em> button should be used if a
+                     call to LMSFinish("") is not received from the SCO being
+                     tested.  The tester should wait for a period of time to
+                     see if the call will be invoked.  If not, the
+                     <em>"Abort Test"</em> button will send a call to
+                     LMSFinish("") and end the testing, marking the SCO as
+                     being Non-Conformant.
+                     <br /><br />
+                  </li>
+               </ul>
+            </li>
+            <li>
+               <strong>Print Log:</strong> &nbsp;In earlier versions of the Test
+               Suite, a Print Log Link was provided in the Log frame.&nbsp;This
+               link has been removed from the log frame.  Printing can be
+                accomplished by right-clicking in the log frame and choosing
+                print.  This will only print the summary log.  If you want to
+                print the detailed log, each link will need to be explored and
+                printed using the browsers print feature.
+                <br /><br />
+            </li>
+            <li>
+               <strong>Save Log.</strong>  &nbsp;Clicking on this link will
+               cause a <em>"Save As"</em> dialog box to appear.  This allows the
+               Tester to save the ADL SCORM Conformance Test Suite Log.
+               &nbsp;Please, only provide a filename; &nbsp;The extension is
+               fixed as ".htm". &nbsp;Note: The <em>"Save Log"</em>
+               functionality saves the summary log only.  The Detailed Log
+               Folder is automatically saved in following directory:
+               <strong>
+C:\ADL\TestSuite1_2_7\TestSuite\contentpackage\tempdir\Log_&lt;yyyymmddhhmmss&gt;
+               </strong>
+               <br /><br />
+            </li>
+            <li>
+               <strong>Add Comments.</strong> &nbsp;Clicking on this link will
+               cause a window to appear to allow the tester to add comments to
+               the Test Suite Log
+               <br /><br />
+            </li>
+            <li>
+               <strong>Log Legend.</strong> Clicking on this link will cause a
+               window to appear describing the meaning of the colors and symbols
+               used in the log.
+            </li>
+         </ol>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+      <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="ADDITIONAL" />
+         <strong>V. Additional Information</strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         <h5>Known Issues</h5>
+         <ul>
+            <li>
+               This version of the software has not been fully prepared for
+               execution in Netscape.  Netscape 6 and above can be used for the
+               SCO RTE Conformance Test ONLY.
+               <br /><br />
+            </li>
+            <li>
+               It is critical for the LMS and SCO RTE Conformance Tests that the
+               SCOs be launched from the same URL domain as the LMS.&nbsp; The
+               SCOs use JavaScript to locate the LMS's API adapter object, which
+               requires the use of cross frame and/or cross-window scripting.
+               &nbsp;For security reasons Microsoft Internet Explorer requires
+               that content that performs cross frame or cross-window scripting
+               be loaded from the same domain. &nbsp;See
+               <a target="_blank"
+href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+      http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp
+               </a>
+               for additional information.
+               <br /><br />
+            </li>
+            <li>
+               Due to problems encountered with the Java 2 Run-Time
+               Environment, the&nbsp;&#34;Save Log&#34;&nbsp;function will
+               display an intermediate button that must be clicked in order to
+               display the Save File dialog. &nbsp;This button will appear in
+               the top left portion of the screen.&nbsp; Also note that the
+               location the log will save to, by default, will be the user's
+               home directory.
+               <br /><br />
+            </li>
+            <li>
+               Due to limitations with the Xerces XML parser, it is
+               necessary to copy any necessary XML Schemas (.xsd files) to
+               the Windows Desktop for both Meta-data and Content Package
+               testing.
+               <br /><br />
+            </li>
+            <li>
+               The Meta-data and Content Package test is unable to test a
+               content package or meta-data document using the http or ftp
+               protocol.
+               <br /><br />
+            </li>
+            <li>
+               The ADL SCORM&reg; Version 1.2 Conformance Test Suite Version
+               1.2.7 (Self Test) may not appear in the "Add/Remove Programs"
+               menu.  If it does not appear, use the second method for
+               un-installing listed in the Installation section above.
+               <br /><br />
+            </li>
+            <li>
+               When saving the log during Content Package, Meta-data and LMS
+               testing, only the summary log is saved.  The summary logs contains
+               links to detail logs that are located at:
+               <br /><br />
+               <strong>for LMS Testing</strong>
+               <br />
+C:\ADL\TestSuite1_2_7\TestSuite\LMSRTE\tempdir\LMSLogs\&lt;yyyymmddhhmmss&gt;_Log.htm
+               <br /><br />
+               <strong>
+                  for Standalone Meta-data Testing
+               </strong>&nbsp;&nbsp;
+C:\ADL\TestSuite1_2_7\TestSuite\metadata\tempdir\MDLogs\&lt;yyyymmddhhmmss&gt;_MD_Log.htm
+               <br /><br />
+               <strong>
+                  for Meta-data Testing in a Content Package
+               </strong>&nbsp;&nbsp;
+C:\ADL\TestSuite1_2_7\TestSuite\contentpackage\tempdir\Log_&lt;yyyymmddhhmmss&gt;\
+
+
+               <br /><br />
+               <strong>for Content Package Testing</strong>
+               <br />
+C:\ADL\TestSuite1_2_7\TestSuite\contentpackage\tempdir\Log_&lt;yyyymmddhhmmss&gt;\
+               <br /><br />
+            </li>
+            <li>
+               The SCO RTE test incorrectly passes a SCO that makes a call to
+               the following API functions with no parameter:
+               <ul>
+                  <li>LMSInitialize()</li>
+                  <li>LMSFinish()</li>
+                  <li>LMSCommit()</li>
+                  <li>LMSGetDiagnostic()</li>
+               </ul>
+               <br />
+            </li>
+         </ul>
+      </td>
+   </tr>
+   <tr>
+      <td>
+         <h5>Functionality</h5>
+         <ul>
+            <li>
+               The detailed logs can be searched to quickly find errors and
+               warnings by using the browsers find function with the "ERROR" or
+               "WARNING" keywords.
+               <br /><br />
+            </li>
+            <li>
+               The Content Package Test handles Package Level Meta-Data in two
+               ways.  Due to the nature of XML, if the meta-data is in-line
+               well-formedness and schema validation testing is inherently
+               performed with the imsmanifest test.  If the meta-data is
+               external to the manifest (uses the location element) the
+               Content Package Test ignores the Meta-Data since there is no
+               explicity Application Profile for Package Level Meta-Data.
+               <br /><br />
+            </li>
+            <li>
+               The table below describes a list of Browser and Sun Java Run-Time
+               Environment (JRE) configuration compatibility with each conformance
+               test.  Please note that the browser versions stated in the table
+               are based on Microsoft Internet Explorer (5.5x and 6.0x) and
+               Netscape (6 and above).  Also note that if a Java version does
+               not appear in the table, it has not been tested.
+               <br /><br />
+            </li>
+
+            <table cellspacing="1" cellpadding="1" align="center" border="1" >
+               <tr>
+                  <td bgcolor="lightgrey">
+                     <b>
+                        <div align="center">
+                           JRE Version
+                        </div>
+                     </b>
+                  </td>
+                  <td bgcolor="lightgrey">
+                     <b>
+                        <div align="center">
+                           LMS Test
+                        </div>
+                     </b>
+                  </td>
+                  <td bgcolor="lightgrey">
+                     <b>
+                        <div align="center">
+                           Content Package
+                           <br>
+                           Test
+                        </div>
+                     </b>
+                  </td>
+                  <td bgcolor="lightgrey">
+                     <b>
+                        <div align="center">
+                           SCO Test
+                        </div>
+                     </b>
+                  </td>
+                  <td bgcolor="lightgrey">
+                     <b>
+                        <div align="center">
+                           Meta-Data Test
+                        </div>
+                     </b>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                        1.4.2_04
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        No Support
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        No Support
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                        1.4.2_03
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                        1.4.2_02
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.2_01
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.2
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_07
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        No Support
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        No Support
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        No Support
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        No Support
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_06
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_05
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_04
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_03
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_02
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1_01
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     <div align="center">
+                     1.4.1
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+                  <td>
+                      <div align="center">
+                        Internet Explorer
+                      </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                        <br>
+                        Netscape
+                     </div>
+                  </td>
+                  <td>
+                     <div align="center">
+                        Internet Explorer
+                     </div>
+                  </td>
+               </tr>
+            </table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         </ul>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+   <!-- Begin Separator Row -->
+   <tr>
+       <td>&nbsp;</td>
+   </tr>
+   <!-- End Separator Row -->
+   <!-- Begin Major Heading Row -->
+   <tr>
+      <td class="majorHead">
+         <a name="LICENSE" />
+         <strong>VI. License</strong>
+      </td>
+   </tr>
+   <!-- End Major Heading Row -->
+   <!-- Begin Text Row -->
+   <tr>
+      <td>
+         <strong>
+            The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants
+            you ("Licensee") a non-exclusive, royalty free, license to use and
+            redistribute this software, provided that i) this copyright notice
+            and license appear on all copies of the software; and ii) Licensee
+            does not utilize the software in a manner which is disparaging to
+            ADL Co-Lab. and Licensee agrees not to reverse-engineer any of the
+            software, orject code or source code for this software.
+            <br /><br />
+            This software is provided "AS IS," without a warranty of any kind.
+            &nbsp;ALL EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND
+            WARRANTIES, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY,
+            FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT, ARE HEREBY
+            EXCLUDED.  ADL Co-Lab AND ITS LICENSORS SHALL NOT BE LIABLE FOR ANY
+            DAMAGES SUFFERED BY LICENSEE AS A RESULT OF USING, MODIFYING OR
+            DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES. IN NO EVENT WILL ADL
+            Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR
+            DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL OR
+            PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF
+            LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE SOFTWARE,
+            EVEN IF ADL Co-Lab  HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+            DAMAGES.
+            <br /><br />&nbsp;<br />
+
+            This product includes software developed by the Apache Software
+            Foundation (
+            <a href="http://www.apache.org" target="_blank">
+               http://www.apache.org
+            </a>
+            )
+            <br /><br />&nbsp;<br />
+
+            Please read the Apache License Agreement below or view it at
+            <a target="_blank" href="http://xml.apache.org/LICENSE">
+               http://xml.apache.org/LICENSE
+            </a>
+            <br /><br />&nbsp;<br />
+
+<!-- This code was copied directly from the Apache Web Site -->
+/*<br />
+* The Apache Software License, Version 1.1<br />
+*<br />
+*<br />
+* Copyright (c) 1999 The Apache Software Foundation.&nbsp; All rights <br />
+* reserved.<br />
+*<br />
+* Redistribution and use in source and binary forms, with or without<br />
+* modification, are permitted provided that the following conditions<br />
+* are met:<br />
+*<br />
+* 1. Redistributions of source code must retain the above copyright<br />
+*&nbsp;&nbsp;&nbsp;notice, this list of conditions and the following disclaimer.
+<br />
+*<br />
+* 2. Redistributions in binary form must reproduce the above copyright<br />
+*&nbsp;&nbsp;&nbsp; notice, this list of conditions and the following disclaimer
+in<br />
+*&nbsp;&nbsp;&nbsp; the documentation and/or other materials provided with the
+<br />
+*&nbsp;&nbsp;&nbsp; distribution.<br />
+*<br />
+* 3. The end-user documentation included with the redistribution,<br />
+*&nbsp;&nbsp;&nbsp; if any, must include the following acknowledgment:&nbsp;
+<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; "This product includes software developed
+by the<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Apache Software Foundation
+(http://www.apache.org/)."<br />
+*&nbsp;&nbsp;&nbsp; Alternately, this acknowledgment may appear in the software
+itself,<br />
+*&nbsp;&nbsp;&nbsp; if and wherever such third-party acknowledgments normally
+appear.<br />
+*<br />
+* 4. The names "Xerces" and "Apache Software Foundation" must<br />
+*&nbsp;&nbsp;&nbsp; not be used to endorse or promote products derived from this
+<br />
+*&nbsp;&nbsp;&nbsp; software without prior written permission. For written
+<br />
+*&nbsp;&nbsp;&nbsp; permission, please contact apache@apache.org.<br />
+*<br />
+* 5. Products derived from this software may not be called "Apache",<br />
+*&nbsp;&nbsp;&nbsp; nor may "Apache" appear in their name, without prior
+written<br />
+*&nbsp;&nbsp;&nbsp; permission of the Apache Software Foundation.<br />
+*<br />
+* THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED<br />
+* WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES<br />
+* OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE<br />
+* DISCLAIMED.&nbsp; IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR<br />
+* ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,<br />
+* SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT<br />
+* LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF<br />
+* USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND<br />
+* ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,<br />
+* OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT<br />
+* OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF<br />
+* SUCH DAMAGE.<br />
+* ====================================================================<br />
+*<br />
+* This software consists of voluntary contributions made by many<br />
+* individuals on behalf of the Apache Software Foundation and was<br />
+* originally based on software copyright (c) 1999, International<br />
+* Business Machines, Inc., http://www.ibm.com.&nbsp; For more<br />
+* information on the Apache Software Foundation, please see<br />
+* <a href="http://www.apache.org/" target=_blank>http://www.apache.org/</a>
+<br />
+*/
+         <br /><br />
+         </strong>
+         <a href="#Installation" >
+            <strong>Back to the Installation Instructions</strong>
+         </a>
+      </td>
+   </tr>
+   <!-- End Text Row -->
+</table>
+
+</body>
+</html>
