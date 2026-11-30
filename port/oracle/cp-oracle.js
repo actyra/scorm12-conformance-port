@@ -133,6 +133,11 @@ for (var c = 0; c < cases.length; c++) {
   if (worker.isAlive()) {
     worker.stop();
     worker.join(5000);
+    // a worker that survived would keep writing into the next case's record: stop the whole run instead
+    if (worker.isAlive()) {
+      print("cp-oracle: case " + k.id + " timed out and its thread did not stop; output would not be trustworthy");
+      exit(3);
+    }
     rec.ret = null;
     rec.thr = "TIMEOUT";
   }

@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCorpus } from "../oracle/cp-corpus.ts";
-import type { CpGolden } from "../oracle/cp-oracle-run.ts";
+import { caseHash, type CpGolden } from "../oracle/cp-oracle-run.ts";
 import { parseCpLog, renderCpLog, renderLogLine, CP_LOG_HEAD, CP_LOG_TAIL, MessageType } from "../src/cp/log.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,10 +21,13 @@ const byId = new Map(golden.map((g) => [g.id, g]));
 
 const says = (id: string, text: string) => byId.get(id)!.applet.some(([, m]) => m === text);
 
-test("golden data covers exactly the cases the corpus generator makes, in order", async () => {
+test("golden data covers exactly the cases the corpus generator makes, in order, with the same inputs", async () => {
   const corpus = await buildCorpus();
   assert.deepEqual(golden.map((g) => g.id), corpus.map((c) => c.id));
   assert.equal(new Set(golden.map((g) => g.id)).size, golden.length);
+  // a case changed under the same id makes its golden record stale: npm run oracle:cp regenerates it
+  const stale = corpus.filter((c, i) => golden[i]!.input !== caseHash(c)).map((c) => c.id);
+  assert.deepEqual(stale, []);
 });
 
 test("golden data holds no machine-specific paths", () => {

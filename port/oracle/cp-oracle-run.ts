@@ -16,6 +16,7 @@
  *   SCORM12_XSD_DIR   folder with adlcp_rootv1p2.xsd, imscp_rootv1p1p2.xsd, imsmd_rootv1p2p1.xsd, ims_xml.xsd
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, copyFileSync, rmSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -31,6 +32,11 @@ export interface CpCase {
   /** Text files, written as UTF-8 unless the case gives exact bytes in filesB64. */
   files: Record<string, string>;
   filesB64?: Record<string, string>;
+}
+
+/** sha256 of a case's JSON: golden records carry it, so a case edited under the same id is caught. */
+export function caseHash(k: CpCase): string {
+  return createHash("sha256").update(JSON.stringify(k)).digest("hex");
 }
 
 export const XSD_FILES = ["adlcp_rootv1p2.xsd", "imscp_rootv1p1p2.xsd", "imsmd_rootv1p2p1.xsd", "ims_xml.xsd"];
@@ -67,11 +73,12 @@ export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false
   ], { cwd, stdio: ["ignore", "inherit", "pipe"], maxBuffer: 256 * 1024 * 1024 }); // stderr (Xerces stack traces) is shown only if jjs fails
   // Keep each CP_Log.htm as its lines; parseCpLog only accepts text it re-renders byte for byte.
   let kept = 0;
+  const hashes = new Map(cases.map((k) => [k.id, caseHash(k)]));
   const golden: CpGolden[] = (JSON.parse(readFileSync(raw, "utf8")) as RawRecord[]).map((r) => {
     const parsed = r.cpLog === null ? null : parseCpLog(r.cpLog);
     if (r.cpLog !== null && parsed === null) kept++;
     return {
-      id: r.id, ret: r.ret, thr: r.thr, applet: r.applet.map(([t, m]) => [Number(t), m] as LogLine),
+      id: r.id, input: hashes.get(r.id)!, ret: r.ret, thr: r.thr, applet: r.applet.map(([t, m]) => [Number(t), m] as LogLine),
       log: parsed?.lines ?? null, logFinished: parsed?.finished ?? null, logRaw: parsed === null ? r.cpLog : null,
     };
   });
@@ -86,6 +93,8 @@ interface RawRecord { id: string; ret: string | null; thr: string | null; applet
 /** One case of golden output: the on-screen log, and the CP_Log.htm file as lines (or raw text). */
 export interface CpGolden {
   id: string;
+  /** caseHash of the case that produced this record */
+  input: string;
   ret: string | null;
   thr: string | null;
   applet: LogLine[];
