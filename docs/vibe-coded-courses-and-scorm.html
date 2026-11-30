@@ -101,7 +101,7 @@
 <h3>Calling the API out of order</h3>
 <ul>
   <li>Calling <code>LMSGetValue</code> or <code>LMSSetValue</code> before <code>LMSInitialize("")</code>.</li>
-  <li>Never calling <code>LMSFinish("")</code>, or calling it only from a page-unload handler that browsers do not reliably run.</li>
+  <li>Never calling <code>LMSFinish("")</code>, or calling it only from a page-unload handler. Current Chrome blocks <code>unload</code> handlers in many pages (it reports "unload is not allowed in this document"), so such a course never finishes. Use <code>pagehide</code> or an explicit exit button.</li>
   <li>Calling the API again after <code>LMSFinish("")</code>.</li>
 </ul>
 
@@ -164,7 +164,7 @@
 </ul>
 <p>A plain course (static HTML and simple scripts, no modules, no data files fetched at start-up) can be tested under the original suite today.</p>
 <div class="note">
-  <p><strong>The TypeScript port</strong> reproduces the original suite's test logic exactly. Its SCO Run-Time Environment logic is verified against the original: 117 recorded scenarios, 9,092 data-validation checks, and a live run of 4,340 API calls all matched. Because it needs no Java or Internet Explorer, it can test courses in a modern browser, served from a web server the way an LMS serves them, and it can be run automatically, for example after every change the AI makes. The browser page for running it by hand and the automated runner are <strong>not built yet</strong>; until they are, the port is a verified engine rather than a finished tool.</p>
+  <p><strong>The TypeScript port</strong> reproduces the original suite's test logic exactly. Its SCO Run-Time Environment logic is verified against the original: 117 recorded scenarios, 9,092 data-validation checks, and a live run of 4,340 API calls all matched. Because it needs no Java or Internet Explorer, it can test courses in a modern browser, served from a web server the way an LMS serves them, and it can run automatically, for example after every change the AI makes. Its MCP server lets an AI assistant run this test itself: the course opens in a browser page that plays the LMS, you or the AI go through the course and press <strong>End SCO</strong>, and the AI reads the same log and verdict the original suite would give. That browser page was checked against the original's live run (all 4,340 calls matched). See <code>port/mcp/README.md</code> in <a href="https://github.com/actyra/scorm12-conformance-port">github.com/actyra/scorm12-conformance-port</a>.</p>
 </div>
 
 <h2>Short checklist</h2>
