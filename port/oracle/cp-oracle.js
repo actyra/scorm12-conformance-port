@@ -1,0 +1,119 @@
+/*
+ * Oracle: runs content packages through the ORIGINAL org.adl.testsuite.contentpackage.ContentPackageDriver
+ * from testsuite.jar, under Nashorn (jjs, Java 8), and records both message streams it produces.
+ *
+ *   jjs -J-Dfile.encoding=Cp1252 -J-Dhttp.proxyHost=127.0.0.1 -J-Dhttp.proxyPort=9 \
+ *       -cp <testsuite.jar> oracle/cp-oracle.js -- <cases.json> <out.json>
+ *
+ * Run it through oracle/cp-oracle-run.ts, which writes the case folders and starts jjs from a folder
+ * holding the four XSDs. That folder matters: the validating parse reads a serialized copy of the
+ * manifest with no system id, so relative xsi:schemaLocation hints resolve against the JVM's working
+ * directory (the original installer put the XSDs on the Desktop for this reason).
+ *
+ * The applet is never constructed. The driver is allocated with Unsafe.allocateInstance and the fields
+ * its init() sets are filled in (tsPath, cpTester, messageType, myLogWriter), one fresh driver per case:
+ * the original page loads the applet once per test, and ContentPackageTester keeps state (minimum,
+ * tsParent) that is never reset. jsroot stays null: for the "manifest" test type it is never used.
+ *
+ * Captured per case:
+ *   applet  every (type, message) the driver sent to the suite's on-screen log (LogWriterLocal.writeMsg),
+ *           raw, before the page's own escaping
+ *   cpLog   the text of the CP_Log.htm file the driver wrote
+ *   ret     startValidateTest's return value
+ * The timestamped log folder is normalized to Log_<time> and the per-case temp path to <ts>.
+ */
+var Files = Java.type("java.nio.file.Files");
+var Paths = Java.type("java.nio.file.Paths");
+var JString = Java.type("java.lang.String");
+var Class = Java.type("java.lang.Class");
+var File = Java.type("java.io.File");
+
+var Driver = Java.type("org.adl.testsuite.contentpackage.ContentPackageDriver");
+var Tester = Java.type("org.adl.testsuite.contentpackage.ContentPackageTester");
+var MessageType = Java.type("org.adl.util.MessageType");
+var LogWriterLocal = Java.type("org.adl.util.LogWriterLocal");
+
+var args = arguments;
+if (args.length < 2) {
+  print("usage: jjs -cp testsuite.jar cp-oracle.js -- <cases.json> <out.json>");
+  exit(2);
+}
+
+var unsafeField = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+unsafeField.setAccessible(true);
+var U = unsafeField.get(null);
+
+function field(cls, name) {
+  var f = cls.class.getDeclaredField(name);
+  f.setAccessible(true);
+  return f;
+}
+
+var sink = [];
+var CapturingLog = Java.extend(LogWriterLocal, {
+  writeMsg: function (type, msg) {
+    sink.push([String(type), String(msg)]);
+  },
+});
+
+var F = {
+  tsPath: field(Driver, "tsPath"),
+  tester: field(Driver, "cpTester"),
+  msgType: field(Driver, "messageType"),
+  log: field(Driver, "myLogWriter"),
+  testType: field(Driver, "testType"),
+  pifType: field(Driver, "pifType"),
+};
+
+function readAll(path) {
+  return new JString(Files.readAllBytes(Paths.get(path)), "Cp1252");
+}
+
+function findLog(dir) {
+  var top = new File(dir);
+  var kids = top.listFiles();
+  if (kids === null) return null;
+  for (var i = 0; i < kids.length; i++) {
+    if (kids[i].isDirectory() && String(kids[i].getName()).indexOf("Log_") === 0) {
+      var f = new File(kids[i], "CP_Log.htm");
+      if (f.isFile()) return String(f.getPath());
+    }
+  }
+  return null;
+}
+
+function normalize(s, tsPath) {
+  var t = String(s);
+  var a = String(tsPath);
+  var b = a.replace(/\\/g, "/");
+  t = t.split(a).join("<ts>\\").split(b).join("<ts>/");
+  return t.replace(/Log_\d{14}/g, "Log_<time>");
+}
+
+var cases = JSON.parse(readAll(args[0]));
+var out = [];
+for (var c = 0; c < cases.length; c++) {
+  var k = cases[c];
+  sink = [];
+  var tsPath = k.tsDir + "\\";
+  new File(k.tsDir).mkdirs();
+  var d = U.allocateInstance(Driver.class);
+  F.tsPath.set(d, new JString(tsPath));
+  F.tester.set(d, new Tester());
+  F.msgType.set(d, new MessageType());
+  F.log.set(d, U.allocateInstance(CapturingLog.class));
+  F.testType.set(d, new JString(""));
+  F.pifType.set(d, new JString(""));
+  var rec = { id: k.id, ret: null, thr: null, applet: null, cpLog: null };
+  try {
+    rec.ret = d.startValidateTest(new JString(k.manifestPath), new JString(k.testType), new JString(k.pifType)) ? "true" : "false";
+  } catch (e) {
+    rec.thr = String(e);
+  }
+  rec.applet = sink.map(function (m) { return [m[0], normalize(m[1], k.tsDir)]; });
+  var logPath = findLog(k.tsDir);
+  rec.cpLog = logPath === null ? null : normalize(readAll(logPath), k.tsDir);
+  out.push(rec);
+}
+Files.write(Paths.get(args[1]), new JString(JSON.stringify(out, null, 1)).getBytes("UTF-8"));
+print("cp-oracle: " + out.length + " cases written to " + args[1]);
