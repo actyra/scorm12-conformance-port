@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "site",
+    "rootDir": ".",
+    "types": [],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["web/*.ts", "mcp/engine.ts", "mcp/manifest.ts", "mcp/report.ts", "src/**/*.ts"]
+}

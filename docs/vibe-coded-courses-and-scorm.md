@@ -35,7 +35,7 @@ SCORM 1.2 and SCORM 2004 use different APIs and different data elements. Mixed c
 ### Calling the API out of order
 
 - Calling `LMSGetValue` or `LMSSetValue` before `LMSInitialize("")`.
-- Never calling `LMSFinish("")`, or calling it only from a page-unload handler that browsers do not reliably run.
+- Never calling `LMSFinish("")`, or calling it only from a page-unload handler. Current Chrome blocks `unload` handlers in many pages (it reports "unload is not allowed in this document"), so such a course never finishes. Use `pagehide` or an explicit exit button.
 - Calling the API again after `LMSFinish("")`.
 
 ### Misreading return values
@@ -98,7 +98,7 @@ The LMS Run-Time Environment test is for LMS vendors, not course authors.
 
 A plain course (static HTML and simple scripts, no modules, no data files fetched at start-up) can be tested under the original suite today.
 
-**The TypeScript port** reproduces the original suite's test logic exactly. Its SCO Run-Time Environment logic is verified against the original: 117 recorded scenarios, 9,092 data-validation checks, and a live run of 4,340 API calls all matched. Because it needs no Java or Internet Explorer, it can test courses in a modern browser, served from a web server the way an LMS serves them, and it can be run automatically, for example after every change the AI makes. The browser page for running it by hand and the automated runner are **not built yet**; until they are, the port is a verified engine rather than a finished tool.
+**The TypeScript port** reproduces the original suite's test logic exactly. Its SCO Run-Time Environment logic is verified against the original: 117 recorded scenarios, 9,092 data-validation checks, and a live run of 4,340 API calls all matched. Because it needs no Java or Internet Explorer, it can test courses in a modern browser, served from a web server the way an LMS serves them, and it can run automatically, for example after every change the AI makes. Anyone can run it with no install in the course checker web page, https://actyra.github.io/scorm12-conformance-port/: choose the course's .zip, go through the course, and copy the results for your AI assistant. Its MCP server lets an AI assistant run this test itself: the course opens in a browser page that plays the LMS, you or the AI go through the course and press **End SCO**, and the AI reads the same log and verdict the original suite would give. That browser page was checked against the original's live run (all 4,340 calls matched). See `port/mcp/README.md` in https://github.com/actyra/scorm12-conformance-port.
 
 ## Short checklist
 

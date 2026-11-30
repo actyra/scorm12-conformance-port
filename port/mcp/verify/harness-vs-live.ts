@@ -13,15 +13,12 @@
  * Usage: node --experimental-strip-types --no-warnings mcp/verify/harness-vs-live.ts
  * Exit 0 = harness identical to the original and the check discriminates.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SessionServer, type CallEvent } from "../sessions.ts";
 import { DEFAULT_LEARNER, type Learner } from "../engine.ts";
-import { toDisplayHtml } from "../../src/sco-rte/log.ts";
-
-interface LiveCall { ret: string | null; thr: string | null; log: [string, string][] }
-interface LiveRecord { results: LiveCall[]; config: (string | null)[] | null; timeout: string | number }
+import { writeReplayPackage, compare, type LiveCall, type LiveRecord } from "./live-replay.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const portRoot = join(here, "..", "..");
@@ -30,51 +27,7 @@ const calls: unknown[][] = JSON.parse(readFileSync(join(liveDir, "live-calls.jso
 const live: LiveRecord = JSON.parse(readFileSync(join(liveDir, "live-result.json"), "utf8"));
 const outDir = join(here, "out");
 const pkgDir = join(outDir, "replay-pkg");
-mkdirSync(pkgDir, { recursive: true });
-
-function scriptSafeJson(v: unknown): string {
-  const unsafe = new RegExp("[<>&" + String.fromCharCode(0x2028, 0x2029) + "]", "g");
-  return JSON.stringify(v).replace(unsafe, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
-}
-
-writeFileSync(
-  join(pkgDir, "imsmanifest.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="replay" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
-  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
-  <organizations default="org"><organization identifier="org"><title>Live replay</title>
-    <item identifier="item" identifierref="res"><title>Replay SCO</title></item>
-  </organization></organizations>
-  <resources><resource identifier="res" type="webcontent" adlcp:scormtype="sco" href="replay-sco.html"><file href="replay-sco.html"/></resource></resources>
-</manifest>
-`,
-);
-
-writeFileSync(
-  join(pkgDir, "replay-sco.html"),
-  `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>REPLAY-RUNNING</title></head>
-<body><p id="msg">Replaying ${calls.length} recorded API calls through the harness API.</p>
-<script>
-var CALLS = ${scriptSafeJson(calls)};
-function findAPI(w) { var n = 0; while (w && n < 10) { if (w.API) return w.API; if (w.parent === w) break; w = w.parent; n++; } return null; }
-var api = findAPI(window.parent);
-var i = 0, thrown = 0;
-function step() {
-  if (!api) { document.title = "REPLAY-NO-API"; return; }
-  var end = Math.min(i + 40, CALLS.length);
-  for (; i < end; i++) {
-    var c = CALLS[i];
-    try { api[c[0]].apply(api, c.slice(1)); } catch (e) { thrown++; }
-  }
-  if (i < CALLS.length) { setTimeout(step, 0); return; }
-  document.title = "REPLAY-DONE";
-  document.getElementById("msg").textContent = "Done: " + CALLS.length + " calls, " + thrown + " threw.";
-}
-step();
-</script></body></html>
-`,
-);
+writeReplayPackage(pkgDir, calls);
 
 function learnerFrom(cfg: (string | null)[] | null): Learner {
   if (!cfg) return DEFAULT_LEARNER;
@@ -83,37 +36,6 @@ function learnerFrom(cfg: (string | null)[] | null): Learner {
     student_id: v[0], student_name: v[1], credit: v[2], lesson_mode: v[3], launch_data: v[4],
     comments_from_lms: v[5], mastery_score: v[6], max_time_allowed: v[7], time_limit_action: v[8],
   };
-}
-
-/** Messages the live page cannot be compared on (see oracle/live/compare.ts). */
-function notCovered(m: string): boolean {
-  return m.indexOf("href") !== -1 || m.indexOf(String.fromCharCode(0x2028)) !== -1 || m.indexOf(String.fromCharCode(0x2029)) !== -1;
-}
-
-interface Diff { index: number; call: unknown; problem: string }
-
-function compare(recorded: CallEvent[], expected: LiveCall[]): { diffs: Diff[]; outsideModel: number } {
-  const diffs: Diff[] = [];
-  let outsideModel = 0;
-  if (recorded.length !== expected.length) diffs.push({ index: -1, call: null, problem: `call count: harness ${recorded.length}, live ${expected.length}` });
-  const n = Math.min(recorded.length, expected.length);
-  for (let i = 0; i < n; i++) {
-    const h = recorded[i];
-    const L = expected[i];
-    const want = calls[i];
-    if (h.method !== want[0]) { diffs.push({ index: i, call: want, problem: `method: harness ${h.method}` }); continue; }
-    for (const l of h.log) if (notCovered(l.message)) outsideModel++;
-    const hl = h.log.map((l) => [l.type, toDisplayHtml(l.message)]);
-    if ((h.threw === null) !== (L.thr === null)) diffs.push({ index: i, call: want, problem: `threw: harness ${h.threw} live ${L.thr}` });
-    else if (h.threw === null && h.returned !== L.ret) diffs.push({ index: i, call: want, problem: `ret: harness ${JSON.stringify(h.returned)} live ${JSON.stringify(L.ret)}` });
-    else if (JSON.stringify(hl) !== JSON.stringify(L.log)) {
-      const k = Math.max(hl.length, L.log.length);
-      let j = 0;
-      while (j < k && JSON.stringify(hl[j]) === JSON.stringify(L.log[j])) j++;
-      diffs.push({ index: i, call: want, problem: `log[${j}]: harness ${JSON.stringify(hl[j])} live ${JSON.stringify(L.log[j])}` });
-    }
-  }
-  return { diffs, outsideModel };
 }
 
 const server = new SessionServer();
@@ -132,7 +54,7 @@ await new Promise((r) => setTimeout(r, 1000));
 const all = server.orderedEvents(session);
 recorded = all.filter((e): e is CallEvent => e.kind === "call");
 
-const real = compare(recorded, live.results);
+const real = compare(recorded, live.results, calls);
 
 // Discrimination: alter three expected records and require the comparison to find exactly them.
 const mutated: LiveCall[] = JSON.parse(JSON.stringify(live.results));
@@ -143,7 +65,7 @@ mutated[retIdx].ret = "false";
 const thrIdx = mutated.findIndex((r) => r.thr !== null);
 mutated[thrIdx].thr = null;
 mutated[thrIdx].ret = "";
-const mut = compare(recorded, mutated);
+const mut = compare(recorded, mutated, calls);
 const mutIdx = mut.diffs.map((d) => d.index).sort((a, b) => a - b);
 // Expected: every real divergence plus exactly the three altered calls (nothing else, nothing missed).
 const expectIdx = [...new Set([...real.diffs.map((d) => d.index), logIdx, retIdx, thrIdx])].sort((a, b) => a - b);
