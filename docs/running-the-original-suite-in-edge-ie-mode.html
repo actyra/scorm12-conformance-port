@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running the Original ADL SCORM 1.2 Test Suite 1.2.7 in Microsoft Edge IE Mode</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5a6478;
+    --rule: #d9dee8;
+    --accent: #2f5d8a;
+    --code-bg: #f3f5f9;
+    --note-bg: #f7f4ea;
+    --note-rule: #c9a94a;
+  }
+  @page { size: Letter; margin: 0.75in 0.7in; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 10.5pt;
+    max-width: 7.4in;
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+  h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6px; color: var(--accent); }
+  .subtitle { color: var(--muted); margin: 0 0 18px; }
+  h2 {
+    font-size: 13.5pt;
+    margin: 26px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--accent);
+    break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; }
+  code { background: var(--code-bg); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; break-inside: avoid; }
+  th, td { border: 1px solid var(--rule); padding: 5px 7px; text-align: left; vertical-align: top; font-size: 9.6pt; }
+  th { background: var(--code-bg); }
+  .note {
+    background: var(--note-bg);
+    border-left: 4px solid var(--note-rule);
+    padding: 8px 12px;
+    margin: 12px 0;
+    break-inside: avoid;
+  }
+  .step { break-inside: avoid; }
+  .label { font-weight: 600; }
+  footer {
+    margin-top: 32px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 9.5pt;
+  }
+</style>
+</head>
+<body>
+
+<h1>Running the Original ADL SCORM 1.2 Test Suite 1.2.7 in Microsoft Edge IE Mode</h1>
+<p class="subtitle">A how-to for Windows 10 and 11. Written from a working setup verified on November 30, 2026.</p>
+
+<h2>1. What this does and why it is needed</h2>
+<p>The ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test) dates from 2001. Its Sharable Content Object (SCO) Run-Time Environment test is a Java applet (<code>testsuite.jar</code>, class <code>org.adl.testsuite.rte.sco.SCORTEDriver</code>) that acts as the LMS API adapter, and its pages talk to the applet through Internet Explorer and the Java browser plug-in. Modern browsers no longer run Java applets, and Internet Explorer 11 is retired on Windows 11.</p>
+<p>Microsoft Edge's Internet Explorer mode still contains the IE11 engine and can still load the Java 8 plug-in. Four settings make the suite work there. Each one fixes a specific symptom, and each is listed below with that symptom and a way to confirm the fix.</p>
+
+<h2>2. Requirements</h2>
+<table>
+  <tr><th>Item</th><th>What was used in the verified setup</th></tr>
+  <tr><td>Windows</td><td>Windows 11 Home (build 26300), 64-bit</td></tr>
+  <tr><td>Microsoft Edge</td><td>Version 158.0.4370.45</td></tr>
+  <tr><td>Java runtime with the browser plug-in</td><td>Oracle JRE 1.8.0_491, 64-bit (<code>C:\Program Files\Java\jre1.8.0_491</code>). Only Oracle's Java 8 still ships the IE plug-in (<code>jp2iexp.dll</code>); OpenJDK builds such as Temurin do not. Oracle Java 8 is under Oracle's license terms, so confirm you may use it.</td></tr>
+  <tr><td>The suite</td><td>Installed from <code>CTS1_2_7STSetup.exe</code> to <code>H:\ADL\TestSuite1_2_7</code>. The JRE 1.3.1 installer that ships with the suite is not needed.</td></tr>
+  <tr><td>Account rights</td><td>Administrator rights for one step (the Edge policies are machine-wide).</td></tr>
+</table>
+<p>The helper scripts named below are in <code>re/live/</code> of this project. Every script records the original values first, in a <code>state-*.json</code> file next to it, so <code>revert-iemode.ps1</code> can put back exactly what was there before.</p>
+
+<h2>3. The four settings</h2>
+
+<div class="step">
+<h3>Setting 1: Allow Edge to open local files in IE mode</h3>
+<p><span class="label">Symptom without it:</span> the suite's pages open in normal Edge (Chromium), where the applet tag does nothing.</p>
+<p><span class="label">Change:</span> Edge machine policies under <code>HKLM\SOFTWARE\Policies\Microsoft\Edge</code> (DWORD values):</p>
+<pre><code>InternetExplorerIntegrationLevel                 = 1   (IE mode on)
+InternetExplorerIntegrationLocalFileAllowed      = 1   (file:// pages may open in IE mode)
+InternetExplorerIntegrationReloadInIEModeAllowed = 1   (the "Reload in IE mode" button)</code></pre>
+<p>The same script also adds a Java exception site entry (see Setting 4). Run it in an <strong>elevated</strong> PowerShell, and pass the folder that holds your suite:</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File re\live\setup-iemode.ps1 -Site file:///H:/</code></pre>
+<p><span class="label">Confirm:</span> <code>edge://policy</code> lists the three values.</p>
+</div>
+
+<div class="step">
+<h3>Setting 2: Keep IE-mode pages in the 64-bit process</h3>
+<p><span class="label">Symptom without it:</span> the page asks to allow ActiveX, you allow it, and the left (instructions) frame of the SCO test still never appears. No <code>jp2launcher.exe</code> process starts.</p>
+<p><span class="label">Cause:</span> Edge IE mode renders pages in 32-bit <code>IEXPLORE.EXE</code> processes (under <code>C:\Program Files (x86)\Internet Explorer\</code>). A 64-bit JRE registers its plug-in for 64-bit processes only, so the 32-bit page process finds no Java.</p>
+<p><span class="label">Change:</span> <code>HKCU\Software\Microsoft\Internet Explorer\Main</code>, DWORD <code>TabProcGrowth = 0</code>. Page content then stays in the 64-bit <code>C:\Program Files\Internet Explorer\iexplore.exe</code>.</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File re\live\set-tabprocgrowth.ps1</code></pre>
+<p><span class="label">Confirm:</span> after restarting Edge and opening a suite page, only the 64-bit <code>iexplore.exe</code> runs:</p>
+<pre><code>Get-CimInstance Win32_Process -Filter "Name='iexplore.exe'" | Select-Object ProcessId, ExecutablePath</code></pre>
+<p>Alternative not tested here: install a 32-bit Oracle JRE 8 instead of changing this value.</p>
+</div>
+
+<div class="step">
+<h3>Setting 3: Let local pages run script</h3>
+<p><span class="label">Symptom without it:</span> the SCO test page shows its top banner, but the two lower frames stay blank, and <strong>no</strong> "Allow blocked content" bar appears.</p>
+<p><span class="label">Cause:</span> IE's Local Machine Zone Lockdown blocks script in <code>file://</code> pages. Standalone IE showed an information bar to unblock it; Edge IE mode blocks silently. The suite's framesets fill their lower frames from an <code>onload</code> script, so nothing loads.</p>
+<p><span class="label">Change:</span> <code>HKCU\Software\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_LOCALMACHINE_LOCKDOWN</code>, DWORD <code>iexplore.exe = 0</code>. This is the setting behind Internet Options, Advanced, "Allow active content to run in files on My Computer".</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File re\live\set-localmachine-unlock.ps1</code></pre>
+<p><span class="label">Confirm:</span> a one-line test page whose script changes <code>document.title</code> shows the new title when opened in IE mode. In the verified setup the title stayed unchanged before this setting and changed after it.</p>
+</div>
+
+<div class="step">
+<h3>Setting 4: Java exception site for the suite's folder</h3>
+<p><span class="label">Why:</span> <code>testsuite.jar</code> is signed with MD5withRSA, which Java 8 rejects, so the applet is treated as unsigned. Java's default security level blocks unsigned applets unless their location is on the Exception Site List.</p>
+<p><span class="label">Change:</span> one line in <code>%USERPROFILE%\AppData\LocalLow\Sun\Java\Deployment\security\exception.sites</code> (added by <code>setup-iemode.ps1</code> in Setting 1):</p>
+<pre><code>file:///H:/</code></pre>
+<p><span class="label">What was and was not proven:</span> with this entry in place the suite's applet ran. A test page stored on a different drive, outside the listed folder, was blocked with "Application Blocked by Java Security", which is consistent with the entry doing its job. The setup was not re-run without the entry, so its necessity was not isolated. Use the drive or folder that holds your suite.</p>
+</div>
+
+<h2>4. Starting the suite</h2>
+<p>Close every Edge window, then start Edge with the suite's page as a local file in IE mode:</p>
+<pre><code>"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --ie-mode-file-url file:///H:/ADL/TestSuite1_2_7/TestSuite/main.htm</code></pre>
+<p>The <code>--ie-mode-file-url</code> switch is how Edge opens a local file in IE mode once <code>InternetExplorerIntegrationLocalFileAllowed</code> is on. The address bar shows the IE icon and "Internet Explorer mode was used to launch a document in this tab." To keep this separate from your everyday browsing, you can add <code>--user-data-dir=&lt;folder&gt;</code> for a dedicated profile.</p>
+
+<h3>Prompts you will see, and the answers that worked</h3>
+<table>
+  <tr><th>Prompt</th><th>Answer</th></tr>
+  <tr><td>The page wants to run an ActiveX control</td><td>Allow</td></tr>
+  <tr><td>Java says your version is out of date and asks to update</td><td>Later (the update prompt appears because the JRE has passed its built-in expiration date)</td></tr>
+  <tr><td>Java asks whether to run the application</td><td>Run</td></tr>
+</table>
+<p><span class="label">Confirm Java started:</span> <code>jp2launcher.exe</code> processes appear in Task Manager as soon as the applet loads.</p>
+
+<h2>5. Running the SCO Run-Time Environment test</h2>
+<ol>
+  <li>From <code>main.htm</code>, open "Sharable Content Object (SCO) Run-Time Environment Conformance Test". The instructions appear on the left and the log on the right.</li>
+  <li>For the SCO, choose the <strong>launch file named in the package's manifest</strong>, not the zip and not an inner content page. Extract the package, open <code>imsmanifest.xml</code>, and use the <code>href</code> of the <code>&lt;resource&gt;</code> with <code>adlcp:scormtype="sco"</code>. For example, a Rustici-style package uses <code>scormdriver/indexAPI.html</code>. Choosing the zip makes the SCO window show the zip's contents as a folder listing.</li>
+  <li>Click <strong>Launch SCO(s)</strong>. The SCO opens in a new "SCO Launch Stage" window and its API calls appear in the log.</li>
+  <li>Finish the SCO the normal way (its own exit control), or click <strong>Complete Test</strong>, which closes the SCO window. The verdict then comes from the applet's conformance reporter.</li>
+</ol>
+<div class="note">
+<p><strong>End Test is an abort button.</strong> The "End Test" button (labelled for SCOs that never call <code>LMSFinish</code>) always writes "LMSFinish() was never called" and "NON-CONFORMANT Sharable Content Object", without checking anything (<code>finishTest()</code> in <code>SCORTEInstructions.htm</code>). A verdict produced by that button says nothing about the SCO.</p>
+</div>
+
+<h2>6. Known limitation: modern courses that fetch their own files</h2>
+<p>The suite launches SCOs only from local files: it prepends <code>file:///</code> to the path you choose (<code>fixString()</code> in <code>SCORTEInstructions.htm</code>). IE's <code>XMLHttpRequest</code> refuses <code>file://</code> URLs ("Access is denied"; confirmed in IE mode with a test page). A course whose player loads JSON or XML at start-up, as many current authoring tools' players do, therefore shows a blank page. In the observed case, the course's API layer still found the adapter and called <code>LMSInitialize</code>, so the log fills while the screen stays blank. This limits what can be tested under the original suite; it is not a fault in the course.</p>
+
+<h2>7. Troubleshooting summary</h2>
+<table>
+  <tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr>
+  <tr><td>Page opens in normal Edge, no IE icon</td><td>IE mode policies missing, or Edge was not started with <code>--ie-mode-file-url</code></td><td>Setting 1; start Edge as in section 4</td></tr>
+  <tr><td>ActiveX allowed, but the left panel never appears; no <code>jp2launcher.exe</code></td><td>32-bit page process, 64-bit Java plug-in</td><td>Setting 2, then restart Edge</td></tr>
+  <tr><td>Banner shows, lower frames blank, no information bar</td><td>Local Machine Zone Lockdown</td><td>Setting 3, then restart Edge</td></tr>
+  <tr><td>"Application Blocked by Java Security"</td><td>Applet location not on the Exception Site List</td><td>Setting 4 for the folder you launched from</td></tr>
+  <tr><td>SCO window shows a folder listing with "Compressed size" columns</td><td>A zip was chosen as the SCO</td><td>Extract and choose the manifest's launch file</td></tr>
+  <tr><td>SCO window blank, but the log shows API calls</td><td>The course fetches local files, which IE blocks</td><td>See section 6</td></tr>
+</table>
+
+<h2>8. Undoing the changes</h2>
+<p>All four settings relax IE and Java security for local files, for your account (and the Edge policies for the whole machine). Undo them when you are finished. In an <strong>elevated</strong> PowerShell:</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File re\live\revert-iemode.ps1</code></pre>
+<p>It restores each value to what was recorded before the change, removes only the exception-site line it added, and deletes the <code>state-*.json</code> files. Run the scripts from the same Windows account in both directions, because Settings 2 and 3 are per-user (HKCU).</p>
+
+<h2>9. Evidence and further reading in this project</h2>
+<ul>
+  <li><code>re/live/</code>: the four scripts. Each one writes its <code>state-*.json</code> file there when you run it; those files describe your own machine, so they are not part of the repository.</li>
+  <li><code>port/oracle/live/README.md</code>: the live comparison run in this setup. The original applet in Edge IE mode was driven through 4,340 API calls, and the TypeScript port matched every call (return values, exceptions, 16,924 log entries).</li>
+</ul>
+
+<footer>
+  Questions about this guide: hello@actyra.com · +1 (407) 222-5432 · https://actyra.com
+</footer>
+
+</body>
+</html>

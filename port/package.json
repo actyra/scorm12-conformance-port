@@ -1,0 +1,31 @@
+{
+  "name": "scorm12-conformance",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --experimental-strip-types --no-warnings --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "mcp": "node --experimental-strip-types --no-warnings mcp/server.ts",
+    "verify:harness": "node --experimental-strip-types --no-warnings mcp/verify/harness-vs-live.ts",
+    "verify:mcp-e2e": "node --experimental-strip-types --no-warnings mcp/verify/mcp-session-e2e.ts",
+    "oracle:sco": "jjs -cp ../legacy/testsuite.jar oracle/sco-oracle.js -- oracle/sco-scenarios.json oracle/sco-golden.json",
+    "oracle:validator": "jjs -cp ../legacy/testsuite.jar oracle/validator-oracle.js -- oracle/validator-cases.json oracle/validator-golden.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/actyra/scorm12-conformance-port.git"
+  }
+}

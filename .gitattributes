@@ -1,0 +1,11 @@
+# Checkouts must be byte-exact on every platform: the checksums in legacy/SHA256SUMS and the claim that the
+# oracle regenerates byte-identical golden JSON both depend on it. Git for Windows defaults to
+# core.autocrlf=true, which would otherwise rewrite line endings on checkout.
+
+# Our text files: LF in the repository and in every checkout.
+* text=auto eol=lf
+
+# Preserved originals and their checksum list: never convert, never diff as text.
+legacy/** -text
+*.exe binary
+*.jar binary

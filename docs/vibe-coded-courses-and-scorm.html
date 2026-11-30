@@ -1,0 +1,184 @@
+<title>Vibe-Coded Courses and SCORM</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Layout: one readable column; mistake catalog as short sections, a version table, a numbered workflow (a real sequence), a closing checklist. */
+  :root {
+    --bg: #fbfcfd;
+    --fg: #1b2230;
+    --muted: #5b6577;
+    --rule: #dde2ea;
+    --accent: #2c5b86;
+    --code-bg: #eef2f7;
+    --note-bg: #f6f1e3;
+    --note-rule: #b8923a;
+    --font-display: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+    --font-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161d; --fg: #e3e8f0; --muted: #9aa5b8; --rule: #2b3340; --accent: #8db8e3;
+      --code-bg: #1b222d; --note-bg: #262217; --note-rule: #c9a552; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161d; --fg: #e3e8f0; --muted: #9aa5b8; --rule: #2b3340; --accent: #8db8e3;
+    --code-bg: #1b222d; --note-bg: #262217; --note-rule: #c9a552; color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0; }
+  .page {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding-block: 2.5rem 3rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page > * { min-width: 0; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0; color: var(--accent); }
+  .subtitle { color: var(--muted); margin: 0.4rem 0 1.5rem; }
+  h2 { font-size: 1.35rem; margin: 2.2rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); color: var(--accent); }
+  h3 { font-size: 1.06rem; margin: 1.4rem 0 0.3rem; }
+  p, li { max-width: 65ch; }
+  p { margin: 0.55rem 0; }
+  ul, ol { padding-left: 1.4rem; margin: 0.55rem 0; }
+  li { margin: 0.35rem 0; }
+  code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+  .scroll { overflow-x: auto; margin: 0.7rem 0 1rem; }
+  table { border-collapse: collapse; width: 100%; min-width: 32rem; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); font-weight: 600; }
+  .note { background: var(--note-bg); border-left: 4px solid var(--note-rule); padding: 0.6rem 0.9rem; margin: 0.8rem 0; }
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding-left: 1.6rem; position: relative; }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.35em;
+    width: 0.85em;
+    height: 0.85em;
+    border: 1.5px solid var(--muted);
+    border-radius: 2px;
+  }
+  footer { margin-top: 2.5rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+</style>
+
+<main class="page">
+<h1>Vibe-Coded Courses and SCORM: Proving the AI's Code Works in an LMS</h1>
+<p class="subtitle">How to use the SCORM 1.2 conformance test suite to check that a course written with an AI assistant really speaks SCORM, instead of only looking right in a browser.</p>
+
+<h2>The problem</h2>
+<p>"Vibe coding" a course means describing what you want to an AI assistant and letting it write the HTML, JavaScript and packaging. It is fast, and the result often looks finished: the pages render, the buttons work, the quiz scores.</p>
+<p>None of that proves the course will work in a Learning Management System (LMS). The parts of SCORM that matter (finding the LMS's API, calling it in the right order, sending values in the right format, and packaging the files the way an LMS expects) are invisible when you open the course on your own computer. There is no LMS there, so the course's SCORM code either never runs or quietly gives up.</p>
+<p>AI assistants make this worse in a specific way: they write SCORM code that <em>looks</em> plausible. It uses real function names, real element names and confident comments. It is often a mix of SCORM 1.2 and SCORM 2004, or code that works only when the course is opened alone. The only way to know is to test it against the standard. That is what the ADL conformance test suite is for.</p>
+
+<h2>Mistakes AI-written SCORM 1.2 code commonly makes</h2>
+<p>These are the kinds of errors to expect. Each one passes a visual check and fails in an LMS.</p>
+
+<h3>Mixing up SCORM versions</h3>
+<p>SCORM 1.2 and SCORM 2004 use different APIs and different data elements. Mixed code may find no API at all, or set values the LMS ignores.</p>
+<div class="scroll"><table>
+  <tr><th>SCORM 1.2 (what this suite tests)</th><th>SCORM 2004 (a different standard)</th></tr>
+  <tr><td>API object named <code>API</code></td><td>API object named <code>API_1484_11</code></td></tr>
+  <tr><td><code>LMSInitialize("")</code>, <code>LMSGetValue</code>, <code>LMSSetValue</code>, <code>LMSCommit("")</code>, <code>LMSFinish("")</code></td><td><code>Initialize("")</code>, <code>GetValue</code>, <code>SetValue</code>, <code>Commit("")</code>, <code>Terminate("")</code></td></tr>
+  <tr><td><code>cmi.core.lesson_status</code></td><td><code>cmi.completion_status</code> and <code>cmi.success_status</code></td></tr>
+  <tr><td><code>cmi.core.score.raw</code></td><td><code>cmi.score.raw</code> and <code>cmi.score.scaled</code></td></tr>
+  <tr><td><code>cmi.core.lesson_location</code></td><td><code>cmi.location</code></td></tr>
+  <tr><td><code>cmi.core.session_time</code> as <code>HHHH:MM:SS.SS</code></td><td><code>cmi.session_time</code> as an ISO 8601 duration, such as <code>PT1M30S</code></td></tr>
+</table></div>
+
+<h3>Not finding the API, and hiding that</h3>
+<ul>
+  <li><strong>Looking in only one place.</strong> The LMS puts the <code>API</code> object on a parent window or on the window that opened the course. Correct code walks up the chain of parent windows and also checks the opener. AI code often checks only <code>window.parent</code>.</li>
+  <li><strong>Faking an API when none is found.</strong> Some generated code creates a stand-in API object when the real one is missing, so the course "works" on your desktop. Inside an LMS that same fallback can mask a discovery bug, and nothing is ever recorded.</li>
+</ul>
+
+<h3>Calling the API out of order</h3>
+<ul>
+  <li>Calling <code>LMSGetValue</code> or <code>LMSSetValue</code> before <code>LMSInitialize("")</code>.</li>
+  <li>Never calling <code>LMSFinish("")</code>, or calling it only from a page-unload handler that browsers do not reliably run.</li>
+  <li>Calling the API again after <code>LMSFinish("")</code>.</li>
+</ul>
+
+<h3>Misreading return values</h3>
+<p>The SCORM 1.2 API returns <strong>strings</strong>. <code>LMSSetValue</code> returns <code>"true"</code> or <code>"false"</code>, and both are non-empty strings, so <code>if (API.LMSSetValue(...))</code> is always true in JavaScript. A failed save looks like a success unless the code compares the string or calls <code>LMSGetLastError()</code>.</p>
+
+<h3>Sending values in the wrong format or to the wrong place</h3>
+<ul>
+  <li><code>cmi.core.session_time</code> as plain seconds or an ISO 8601 duration instead of <code>HH:MM:SS</code>.</li>
+  <li>A score outside 0 to 100, or not a number.</li>
+  <li>A <code>lesson_status</code> value outside SCORM 1.2's vocabulary (for example, SCORM 2004 words).</li>
+  <li>Writing elements that are read-only (such as <code>cmi.core.student_id</code>) or reading elements that are write-only (such as <code>cmi.core.session_time</code>).</li>
+  <li>Data longer than the element allows, such as <code>cmi.suspend_data</code> over 4,096 characters or <code>cmi.core.lesson_location</code> over 255.</li>
+</ul>
+
+<h3>Packaging mistakes</h3>
+<ul>
+  <li><code>imsmanifest.xml</code> missing, misnamed, or inside a subfolder of the zip instead of at its root.</li>
+  <li>The launch resource not marked <code>adlcp:scormtype="sco"</code>, or its <code>href</code> pointing at the wrong file.</li>
+  <li>Missing or wrong namespaces and schema version, so the LMS rejects the import.</li>
+</ul>
+
+<h2>How the test suite catches these</h2>
+<div class="scroll"><table>
+  <tr><th>Suite test</th><th>What it catches in AI-written courses</th></tr>
+  <tr><td>SCO Run-Time Environment</td><td>Every API mistake above: API discovery, call order, missing <code>LMSFinish</code>, invalid values, read-only and write-only violations, wrong formats. The suite acts as the LMS and logs every call with the error code it produced.</td></tr>
+  <tr><td>Content Package</td><td>Manifest mistakes: structure, required attributes, the launch resource.</td></tr>
+  <tr><td>Metadata</td><td>Invalid metadata XML, if the package includes metadata.</td></tr>
+</table></div>
+<p>The LMS Run-Time Environment test is for LMS vendors, not course authors.</p>
+
+<h2>A verification workflow</h2>
+<ol>
+  <li><strong>Ask for the right thing.</strong> Tell the AI the course must be <strong>SCORM 1.2</strong>, must use the <code>API</code> object with <code>LMSInitialize</code>, <code>LMSSetValue</code> and so on, and must not include SCORM 2004 code or a fallback fake API. Ask it to check every return value with <code>LMSGetLastError()</code>.</li>
+  <li><strong>Check the package.</strong> Run the Content Package test on the course's <code>imsmanifest.xml</code> and fix every reported error.</li>
+  <li><strong>Run the SCO Run-Time Environment test.</strong> Launch the file named in the manifest's <code>href</code> for the SCO resource, not an inner page and not the zip.</li>
+  <li><strong>Walk every path.</strong> The suite only sees the calls the course makes while you use it. Go through the course completely: every page, both passing and failing the quiz, leaving partway and resuming. A path you skip is a path that was not tested.</li>
+  <li><strong>Finish properly.</strong> End through the course's own exit or the <strong>Complete Test</strong> button, not <strong>End Test</strong>. End Test always reports "LMSFinish() was never called" and "NON-CONFORMANT", whatever the course did.</li>
+  <li><strong>Read the log, then give it to the AI.</strong> Look for failed checks, any <code>LMSGetLastError</code> result other than 0, and the final verdict. Paste the relevant log lines back to the AI and ask it to fix exactly those calls. The log is precise evidence (which call, which value, which error), which is much better than "it doesn't work".</li>
+  <li><strong>Repeat until the verdict is conformant on every path.</strong></li>
+  <li><strong>Then try your real LMS.</strong> A conformant course should work in any SCORM 1.2 LMS, but LMSs have their own bugs and settings. A final test in the LMS you will actually use is still worth doing.</li>
+</ol>
+
+<h2>What a passing result does and does not prove</h2>
+<p><strong>It proves</strong> that, along the paths you took, the course found the API, called it in a valid order, sent valid values, and finished properly, and that the package's manifest is valid.</p>
+<p><strong>It does not prove:</strong></p>
+<ul>
+  <li>That paths you did not take are correct.</li>
+  <li>That the course marks completion or passing at the right moment. A course can legally report "completed" too early; that is a design question, not a conformance one.</li>
+  <li>That the course works in every LMS, since LMSs vary.</li>
+  <li>Accessibility, content accuracy, or anything about SCORM 2004.</li>
+  <li>Official certification. A self-test is not certified unless an ADL Certified Auditor ran it.</li>
+</ul>
+
+<h2>Which version of the suite to use today</h2>
+<p><strong>The original ADL suite (1.2.7)</strong> runs only in Microsoft Edge's IE mode with Oracle Java 8 (see <em>Running the Original Suite in Edge IE Mode</em>). Under it, the course runs inside Internet Explorer 11's engine, loaded from local files. That has two consequences for AI-written courses:</p>
+<ul>
+  <li><strong>Modern JavaScript may not run.</strong> IE11 does not support JavaScript modules (<code>&lt;script type="module"&gt;</code>) or much of the JavaScript written since 2015, which is what AI assistants and modern build tools usually produce. Such a course shows a blank or broken page under the original suite even if its SCORM code is correct.</li>
+  <li><strong>Courses that load their own files may stay blank.</strong> IE refuses to load data files from disk with <code>XMLHttpRequest</code>, so a course that fetches JSON or XML at start-up does not display. In our test of a current commercial course, the SCORM calls still reached the suite and were logged, but the screen stayed blank, so the course could not be walked through.</li>
+</ul>
+<p>A plain course (static HTML and simple scripts, no modules, no data files fetched at start-up) can be tested under the original suite today.</p>
+<div class="note">
+  <p><strong>The TypeScript port</strong> reproduces the original suite's test logic exactly. Its SCO Run-Time Environment logic is verified against the original: 117 recorded scenarios, 9,092 data-validation checks, and a live run of 4,340 API calls all matched. Because it needs no Java or Internet Explorer, it can test courses in a modern browser, served from a web server the way an LMS serves them, and it can be run automatically, for example after every change the AI makes. The browser page for running it by hand and the automated runner are <strong>not built yet</strong>; until they are, the port is a verified engine rather than a finished tool.</p>
+</div>
+
+<h2>Short checklist</h2>
+<ul class="checklist">
+  <li>The course targets SCORM 1.2 only: <code>API</code>, <code>LMS...</code> functions, <code>cmi.core...</code> elements.</li>
+  <li>The API search walks up parent windows and checks the opener, with no fake fallback.</li>
+  <li><code>LMSInitialize("")</code> comes first; <code>LMSFinish("")</code> is called exactly once, from a real exit path.</li>
+  <li>Every <code>LMSSetValue</code> result is compared as a string or checked with <code>LMSGetLastError()</code>.</li>
+  <li>Times are <code>HH:MM:SS</code>, scores 0 to 100, statuses from the SCORM 1.2 vocabulary, data within length limits.</li>
+  <li><code>imsmanifest.xml</code> is at the zip's root, and the SCO resource's <code>href</code> is the real launch page.</li>
+  <li>Content Package test passes.</li>
+  <li>SCO Run-Time Environment test is conformant on every path, ended without End Test.</li>
+  <li>The course was tried in the LMS you will use.</li>
+</ul>
+
+<footer>Questions: hello@actyra.com · +1 (407) 222-5432 · https://actyra.com</footer>
+</main>
