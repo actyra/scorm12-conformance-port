@@ -12,6 +12,19 @@ that in two ways:
    and no official download. The port's equivalence to the original can only be re-checked against the original,
    so the original is kept here. See [legacy/README.md](legacy/README.md).
 
+## What has and has not been ported
+
+The original suite has four conformance tests. One is ported so far.
+
+| Original test | What it checks | Status |
+|---|---|---|
+| Sharable Content Object (SCO) Run-Time Environment Conformance Test | Whether a course calls the SCORM 1.2 run-time API correctly: order of calls, valid values, read-only and write-only elements, `LMSFinish` | **Ported and verified** against the original (117 scenarios, 9,092 validator cases, a 4,340-call live run). Usable through the MCP server and its browser harness |
+| Learning Management System (LMS) Run-Time Environment Conformance Test | Whether an LMS provides the run-time API correctly | Not ported |
+| Content Package Conformance Test | Whether a course's zip and `imsmanifest.xml` are valid | Not ported. The MCP server and the checker only find the launch file the way an LMS would and flag a missing or misplaced manifest; that is not this test |
+| Meta-data Conformance Test | Whether the course's metadata XML is valid | Not ported |
+
+The supporting code the SCO test needs (the SCORM 1.2 data model, its validators and error codes) is ported and verified with it.
+
 ## Quick start
 
 Requires Node 22 (tested on 22.16.0).
@@ -57,16 +70,6 @@ MCP server and harness.
 | `legacy/` | The original ADL installer, `testsuite.jar`, ADL's ReadMe (with its license), and checksums |
 | `re/live/` | PowerShell scripts that apply and revert the Windows, Edge and Java settings the original suite needs in Edge IE mode |
 | `tools/make_notice.py` | Rebuilds `NOTICE`, copying ADL's license text verbatim from the original ReadMe |
-
-## What is ported
-
-| Part of the suite | Status |
-|---|---|
-| Data model and SCO Run-Time Environment test | Ported and verified |
-| Browser harness and MCP server | Built and verified |
-| LMS Run-Time Environment test | Not yet |
-| Content Package test | Not yet |
-| Metadata test | Not yet |
 
 ## License
 
