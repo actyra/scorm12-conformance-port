@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "oracle/**/*.ts", "mcp/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "oracle/**/*.ts", "mcp/**/*.ts", "web/**/*.ts", "scripts/**/*.ts"]
 }

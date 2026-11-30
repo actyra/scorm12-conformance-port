@@ -1,6 +1,6 @@
 {
   "name": "scorm12-conformance",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
   "type": "module",
@@ -15,6 +15,9 @@
     "mcp": "node --experimental-strip-types --no-warnings mcp/server.ts",
     "verify:harness": "node --experimental-strip-types --no-warnings mcp/verify/harness-vs-live.ts",
     "verify:mcp-e2e": "node --experimental-strip-types --no-warnings mcp/verify/mcp-session-e2e.ts",
+    "build:web": "node --experimental-strip-types --no-warnings scripts/build-web.ts",
+    "verify:web": "node --experimental-strip-types --no-warnings web/verify/checker-e2e.ts",
+    "icons": "node --experimental-strip-types --no-warnings scripts/make-icons.ts",
     "oracle:sco": "jjs -cp ../legacy/testsuite.jar oracle/sco-oracle.js -- oracle/sco-scenarios.json oracle/sco-golden.json",
     "oracle:validator": "jjs -cp ../legacy/testsuite.jar oracle/validator-oracle.js -- oracle/validator-cases.json oracle/validator-golden.json"
   },

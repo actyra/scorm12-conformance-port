@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.github/
 !/README.md
 !/LICENSE
 !/NOTICE
@@ -23,6 +24,8 @@
 /port/node_modules/
 /port/dist/
 /port/mcp/verify/out/
+/port/web/verify/out/
+/port/site/
 *.tsbuildinfo
 
 # anywhere

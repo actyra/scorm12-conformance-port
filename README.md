@@ -6,7 +6,8 @@ that in two ways:
 1. **A modern port** (`port/`). The suite's test logic is rewritten in TypeScript and runs on Node or in any
    modern browser, with no Java, no Internet Explorer and no runtime dependencies. It follows the original Java
    code statement by statement, quirks included, so it gives the same verdicts and writes the same log messages.
-   It also includes an **MCP server**, so AI coding tools can check the SCORM courses they write.
+   It also includes a **course checker web page** that anyone can use with no install, and an **MCP server**, so AI
+   coding tools can check the SCORM courses they write.
 2. **A preserved copy of the original** (`legacy/`). It holds ADL's installer and the suite's `testsuite.jar`. The
    ADL Initiative has been formally sunset and its website no longer answers, so the original has no maintainer
    and no official download. The port's equivalence to the original can only be re-checked against the original,
@@ -18,7 +19,7 @@ The original suite has four conformance tests. One is ported so far.
 
 | Original test | What it checks | Status |
 |---|---|---|
-| Sharable Content Object (SCO) Run-Time Environment Conformance Test | Whether a course calls the SCORM 1.2 run-time API correctly: order of calls, valid values, read-only and write-only elements, `LMSFinish` | **Ported and verified** against the original (117 scenarios, 9,092 validator cases, a 4,340-call live run). Usable through the MCP server and its browser harness |
+| Sharable Content Object (SCO) Run-Time Environment Conformance Test | Whether a course calls the SCORM 1.2 run-time API correctly: order of calls, valid values, read-only and write-only elements, `LMSFinish` | **Ported and verified** against the original (117 scenarios, 9,092 validator cases, a 4,340-call live run). Usable in the course checker web page, and through the MCP server and its browser harness |
 | Learning Management System (LMS) Run-Time Environment Conformance Test | Whether an LMS provides the run-time API correctly | Not ported |
 | Content Package Conformance Test | Whether a course's zip and `imsmanifest.xml` are valid | Not ported. The MCP server and the checker only find the launch file the way an LMS would and flag a missing or misplaced manifest; that is not this test |
 | Meta-data Conformance Test | Whether the course's metadata XML is valid | Not ported |
@@ -27,12 +28,19 @@ The supporting code the SCO test needs (the SCORM 1.2 data model, its validators
 
 ## Quick start
 
-Requires Node 22 (tested on 22.16.0).
+**To check a course, no install:** open **https://actyra.github.io/scorm12-conformance-port/**, choose your course's
+.zip, click Start test, go through the course, then click End course and show results. The course is unpacked and
+run inside your browser tab; it is not uploaded anywhere. Works in current Chrome, Edge, Firefox and Safari (not in
+Firefox private windows, which turn off the service workers the checker needs).
+
+**To work on the code:** requires Node 22 (tested on 22.16.0).
 
 ```
 cd port
 npm install
-npm run check        # typecheck + 157 tests (golden records from the original, MCP protocol, session lifecycle)
+npm run check        # typecheck + 167 tests (golden records from the original, MCP protocol, session lifecycle, zip reader)
+npm run build:web    # builds the course checker web page into port/site/
+npm run verify:web   # runs the built page in headless Chrome against the original's live record and test courses
 ```
 
 To use the MCP server with Claude Code (or any MCP client), see [port/mcp/README.md](port/mcp/README.md):
@@ -51,6 +59,7 @@ Every claim below can be re-run.
 | 9,092 data-validation cases (time formats, scores, vocabularies, ...) | identical |
 | Live run of the original suite in Edge IE mode, with a test course making 4,340 API calls | the port matched every call and all 16,924 log messages |
 | The same 4,340 calls through the MCP server's browser harness in Chromium | 0 divergent calls |
+| The same 4,340 calls through the course checker web page, built and served as on GitHub Pages, in headless Chrome (`npm run verify:web`) | 0 divergent calls, 16,924 log entries; test courses (finish on click, finish on unload, never finish, manifest in a subfolder, awkward file names, byte ranges, missing files) all as expected; no request to any other site |
 | Regenerating the golden records from `legacy/testsuite.jar` (`npm run oracle:sco`, `npm run oracle:validator` with Java 8 `jjs` on the PATH) | byte-identical to the committed `port/oracle/*-golden.json` |
 | Comparison tools given planted differences | caught every one |
 
@@ -66,6 +75,9 @@ MCP server and harness.
 | `port/oracle/` | Scenario definitions, the `jjs` scripts that run the original jar, and the recorded golden output |
 | `port/oracle/live/` | Tools and the record of the live comparison against the original running in Edge IE mode |
 | `port/mcp/` | The MCP server, the browser harness and the verification scripts |
+| `port/web/` | The course checker web page: page, script, zip reader, the service worker that serves the course, and its browser check |
+| `port/scripts/` | Builds the checker site (`build-web.ts`) and its icons (`make-icons.ts`) |
+| `.github/workflows/pages.yml` | Runs the tests and the browser check, then publishes the checker to GitHub Pages |
 | `docs/` | Plain-language guides (Markdown and HTML): what the suite is, how to run the original in Edge IE mode, and how to check AI-written courses |
 | `legacy/` | The original ADL installer, `testsuite.jar`, ADL's ReadMe (with its license), and checksums |
 | `re/live/` | PowerShell scripts that apply and revert the Windows, Edge and Java settings the original suite needs in Edge IE mode |

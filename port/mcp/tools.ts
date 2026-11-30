@@ -16,6 +16,9 @@ import {
   type LogLine,
 } from "./engine.ts";
 import { SessionServer, logLine, type Session, type CallEvent } from "./sessions.ts";
+import { NOTABLE, FAILING, notable, failed, groupFailures, finishVerdict, type Item, type FailureGroup } from "./report.ts";
+
+export { groupFailures, type FailureGroup };
 
 export interface ToolDef {
   name: string;
@@ -31,7 +34,6 @@ export interface ToolResult {
 
 /** Characters of list items per result (the result also repeats them as text: keep both under the cap). */
 const LIST_BUDGET = 40000;
-const FIRST_CALLS_PER_GROUP = 5;
 const FAILURE_DETAILS = 25;
 
 const LEARNER_SCHEMA = {
@@ -173,25 +175,6 @@ function boolArg(args: Record<string, unknown>, key: string): boolean {
   return v;
 }
 
-const NOTABLE = new Set(["1", "3", "4"]);
-const FAILING = new Set(["3", "4"]);
-
-function notable(log: LogLine[]): LogLine[] {
-  return log.filter((l) => NOTABLE.has(l.type));
-}
-
-/** A call in the neutral shape used for grouping and listing. */
-interface Item {
-  index: number;
-  method: string;
-  args: unknown[];
-  returned: string | null;
-  threw: string | null;
-  errorCode: string;
-  log: LogLine[];
-  verdict?: string | null;
-}
-
 function fromRecord(r: CallRecord): Item {
   const [method, ...args] = r.call;
   return { index: r.index, method, args, returned: r.returned, threw: r.threw, errorCode: r.errorCode, log: r.log };
@@ -203,10 +186,6 @@ function fromEvent(e: CallEvent, index: number): Item {
   return item;
 }
 
-function failed(i: Item): boolean {
-  return i.threw !== null || i.log.some((l) => FAILING.has(l.type));
-}
-
 function shape(i: Item, verbose: boolean): Record<string, unknown> {
   const out: Record<string, unknown> = { index: i.index, call: [i.method, ...i.args], returned: i.returned, errorCode: i.errorCode };
   if (i.threw) out.threw = i.threw;
@@ -214,33 +193,6 @@ function shape(i: Item, verbose: boolean): Record<string, unknown> {
   if (lines.length) out[verbose ? "log" : "problems"] = lines;
   if (i.verdict !== undefined) out.verdict = i.verdict;
   return out;
-}
-
-export interface FailureGroup {
-  message: string;
-  kind: string;
-  calls: number;
-  first_calls: number[];
-}
-
-/** Groups failed checks by message (exceptions as "threw <class>"), in order of first occurrence. */
-export function groupFailures(items: Item[]): FailureGroup[] {
-  const groups = new Map<string, FailureGroup>();
-  for (const i of items) {
-    const seen = new Set<string>();
-    const msgs: { message: string; kind: string }[] = i.log.filter((l) => FAILING.has(l.type)).map((l) => ({ message: l.message, kind: l.kind }));
-    if (i.threw) msgs.push({ message: `threw ${i.threw}`, kind: "exception" });
-    for (const m of msgs) {
-      const key = m.kind + "\u0000" + m.message;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      let g = groups.get(key);
-      if (!g) groups.set(key, (g = { message: m.message, kind: m.kind, calls: 0, first_calls: [] }));
-      g.calls++;
-      if (g.first_calls.length < FIRST_CALLS_PER_GROUP) g.first_calls.push(i.index);
-    }
-  }
-  return [...groups.values()];
 }
 
 /** Takes items from the list in order until the count limit or the character budget is reached. */
@@ -405,14 +357,8 @@ export async function callTool(server: SessionServer, name: string, rawArgs: unk
       const sessionFailures = st.sessionMessages.filter((m) => m.event === "log" && "type" in m && FAILING.has(m.type as string));
       const notes = runNotes(s);
       if (!wait.settled) notes.push(`events were still arriving after ${wait.waitedMs} ms; the record may be incomplete (${st.inFlight} out of order)`);
-      let verdict: string;
-      let basis: string;
-      if (st.finish) {
-        verdict = st.finish.verdict ?? "NON-CONFORMANT";
-        basis = "Written by the suite's conformance reporter when LMSFinish(\"\") succeeded.";
-      } else {
-        verdict = "NON-CONFORMANT";
-        basis = "LMSFinish() was never called. The original suite reports exactly this when a test is ended without LMSFinish.";
+      const { verdict, basis } = finishVerdict(st.finish);
+      if (!st.finish) {
         if (!st.scoEnded) {
           notes.push(
             "The SCO was never ended. Many courses call LMSFinish only when unloaded; press End SCO in the harness (or call window.scormHarness.endSco()) before finish_sco_session. This session is now closed: start a new one to retest.",

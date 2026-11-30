@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCORM 1.2 Course Checker</title>
+<meta name="description" content="Check that a SCORM 1.2 course talks to an LMS correctly. Runs the ADL SCORM 1.2 conformance test logic in your browser; your course is not uploaded.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* System fonts only: this page makes no request to any other site. */
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f8fa; --panel: #ffffff; --fg: #1b2230; --muted: #5b6577; --rule: #d9dee7;
+    --accent: #2c5b86; --good: #1f6b3d; --good-bg: #e6f3ea; --bad: #a3261b; --bad-bg: #fbe9e7;
+    --code-bg: #eef2f7;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12161d; --panel: #1a2029; --fg: #e3e8f0; --muted: #9aa5b8; --rule: #2e3746; --accent: #8db8e3;
+      --good: #7cc79a; --good-bg: #16291e; --bad: #f08a80; --bad-bg: #331a18; --code-bg: #222a35; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-size: 16px; line-height: 1.55; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.25rem; color: var(--accent); }
+  h2 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+  p { margin: 0.4rem 0; max-width: 70ch; }
+  .lead { color: var(--muted); margin-bottom: 1.2rem; }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  ol.steps { margin: 0.3rem 0 0; padding-left: 1.3rem; }
+  ol.steps li { margin: 0.25rem 0; }
+  #drop { border: 2px dashed var(--rule); border-radius: 8px; padding: 1.4rem; text-align: center; }
+  #drop.over { border-color: var(--accent); background: var(--code-bg); }
+  #drop label { font-weight: 600; }
+  button { font: inherit; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .message { padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--code-bg); }
+  .message.error { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  dl.pkg { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0.4rem 0; }
+  dl.pkg dt { color: var(--muted); }
+  dl.pkg dd { margin: 0; overflow-wrap: anywhere; }
+  ul.problems { margin: 0.5rem 0; padding: 0.6rem 0.9rem 0.6rem 1.8rem; background: var(--bad-bg); color: var(--bad); border-radius: 6px; }
+  details { margin: 0.8rem 0; }
+  details summary { cursor: pointer; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 1rem; margin-top: 0.6rem; }
+  .grid label { display: flex; flex-direction: column; font-size: 0.9rem; color: var(--muted); }
+  .grid input { font: inherit; padding: 0.3rem 0.4rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--fg); }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+  #status { flex: 1; color: var(--muted); }
+  #sco { width: 100%; height: 70vh; min-height: 28rem; border: 1px solid var(--rule); border-radius: 6px; background: #fff; margin-top: 0.6rem; }
+  .verdict { border-radius: 8px; padding: 1rem 1.2rem; }
+  .verdict:focus { outline: none; }
+  .verdict.good { background: var(--good-bg); color: var(--good); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+  .verdict .headline { font-size: 1.6rem; font-weight: 700; margin: 0; }
+  .verdict .label { font-family: ui-monospace, Consolas, monospace; }
+  .verdict p { color: var(--fg); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--rule); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  td { white-space: pre-wrap; overflow-wrap: anywhere; }
+  td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+  tr.bad td:first-child { border-left: 4px solid var(--bad); }
+  .muted { color: var(--muted); }
+  footer { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
+  #version { position: fixed; right: 0.6rem; bottom: 0.4rem; font-size: 0.75rem; color: var(--muted); background: var(--bg); padding: 0 0.3rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SCORM 1.2 Course Checker</h1>
+  <p class="lead">Checks that a SCORM 1.2 course talks to a learning management system (LMS) correctly. It runs the test logic of the
+    ADL SCORM 1.2 Conformance Test Suite 1.2.7, rewritten to run in your browser. <strong>Your course is not uploaded</strong>:
+    it is unpacked and run inside this browser tab.</p>
+
+  <section class="panel" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">How it works</h2>
+    <ol class="steps">
+      <li>Choose your course's <strong>.zip</strong> file (the one you would upload to an LMS).</li>
+      <li>Click <strong>Start test</strong>. Your course opens below, with this page playing the part of the LMS.</li>
+      <li>Go through the course like a learner. Try every path that matters: finish it, fail the quiz, leave partway.
+        The test only sees what the course does while you use it.</li>
+      <li>Click <strong>End course and show results</strong>. You get a verdict and a list of every problem, which you can copy for your AI assistant.</li>
+    </ol>
+
+    <div id="drop" style="margin-top:1rem">
+      <label for="file">Choose a course .zip</label>
+      <p class="muted">or drop it here</p>
+      <input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+    </div>
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <div id="package" hidden>
+      <h3>Course found</h3>
+      <dl class="pkg">
+        <dt>Package</dt><dd id="pkg-name"></dd>
+        <dt>Starts at</dt><dd id="pkg-launch"></dd>
+        <dt>Contents</dt><dd id="pkg-files"></dd>
+      </dl>
+      <ul id="pkg-problems" class="problems" hidden></ul>
+      <details id="learner">
+        <summary>Learner details the LMS gives the course (optional)</summary>
+        <p class="muted">These are the values the original suite's test page used. Change them to test, for example, a review-mode launch or a mastery score.</p>
+        <div class="grid">
+          <label>Student ID <input data-key="student_id"></label>
+          <label>Student name <input data-key="student_name"></label>
+          <label>Credit (credit, no-credit) <input data-key="credit"></label>
+          <label>Lesson mode (normal, browse, review) <input data-key="lesson_mode"></label>
+          <label>Launch data <input data-key="launch_data"></label>
+          <label>Comments from LMS <input data-key="comments_from_lms"></label>
+          <label>Mastery score <input data-key="mastery_score"></label>
+          <label>Max time allowed <input data-key="max_time_allowed"></label>
+          <label>Time limit action <input data-key="time_limit_action"></label>
+        </div>
+      </details>
+      <div class="bar">
+        <button id="start" type="button" disabled>Start test</button>
+        <button id="again-top" type="button" class="secondary">Choose a different course</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="test" hidden aria-labelledby="test-title">
+    <h2 id="test-title">Test running: use your course below</h2>
+    <div class="bar">
+      <span id="status" role="status" aria-live="polite"></span>
+      <button id="end" type="button" title="Closes the course, as the original suite's Complete Test button does. Courses that save and finish when they close need this.">End course and show results</button>
+    </div>
+    <iframe id="sco" title="Your course" src="about:blank"></iframe>
+  </section>
+
+  <section class="panel" id="results" hidden aria-labelledby="results-title">
+    <h2 id="results-title">Results</h2>
+    <div id="verdict" class="verdict" tabindex="-1">
+      <p class="headline" id="verdict-headline"></p>
+      <p>Suite verdict: <span class="label" id="verdict-label"></span></p>
+      <p id="verdict-basis"></p>
+    </div>
+    <ul id="result-notes" class="problems" hidden></ul>
+    <div id="packaging-block" hidden>
+      <h3>Packaging problems</h3>
+      <ul id="result-packaging" class="problems"></ul>
+    </div>
+    <div id="missing-block" hidden>
+      <h3>Files the course asked for that are not in the zip</h3>
+      <ul id="result-missing" class="problems"></ul>
+    </div>
+    <div class="bar" style="margin-top:1rem">
+      <button id="copy" type="button">Copy results for my AI assistant</button>
+      <button id="download" type="button" class="secondary">Download the full log (JSON)</button>
+      <button id="again" type="button" class="secondary">Test another course</button>
+    </div>
+    <p id="copied" class="muted" role="status" aria-live="polite"></p>
+    <p id="result-counts"></p>
+    <div id="groups-block" hidden>
+      <h3>Problems, grouped by message</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Message</th><th>Calls</th><th>First calls</th></tr></thead>
+        <tbody id="groups-body"></tbody>
+      </table></div>
+    </div>
+    <h3>API calls</h3>
+    <p><label><input type="checkbox" id="show-all"> Show every call, not only the ones with problems</label> <span id="calls-shown" class="muted"></span></p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Call</th><th>Returned</th><th>Error code after</th><th>Problems and warnings</th></tr></thead>
+      <tbody id="calls-body"></tbody>
+    </table></div>
+    <p class="muted">Only the calls made along the paths you took were tested. This checker runs the suite's SCO Run-Time Environment test.
+      The suite's Content Package and Metadata tests are not ported yet, and a passing self-test is not an official certification.</p>
+  </section>
+</main>
+<footer>
+  <p>Open source (MIT) at <a href="https://github.com/actyra/scorm12-conformance-port">github.com/actyra/scorm12-conformance-port</a>, verified
+    against ADL's original test suite. The ADL Initiative has been sunset; the original suite is preserved in that repository.</p>
+  <p>Questions: hello@actyra.com · +1 (407) 222-5432 · <a href="https://actyra.com">actyra.com</a></p>
+</footer>
+<div id="version">v__VERSION__</div>
+<script type="module" src="web/checker.js"></script>
+</body>
+</html>
