@@ -550,21 +550,6 @@ const NOT_MODELED = new Map<string, string>([
   ['rel2 ""', "URI.initialize(URI)"],
   // AnyURIDatatypeValidator.assignAdditionalFacets (never run)
   ["create uribad2", "AnyURIDatatypeValidator.assignAdditionalFacets"],
-  // the min/max consistency message reads getMaxInclusive (never run)
-  ["create dbad6", "DecimalDatatypeValidator.getMaxInclusive"],
-  // AbstractNumericValidator.boundsCheck reads getMaxInclusive whenever maxInclusive is set (never run)
-  ['dmm "1"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['dmm "10"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['dmm "11"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['dmm "0"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['long "9223372036854775808"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['byte "9223372036854775808"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['long "9223372036854775807"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['byte "9223372036854775807"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['long "-129"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['byte "-129"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['long "127"', "DecimalDatatypeValidator.getMaxInclusive"],
-  ['byte "127"', "DecimalDatatypeValidator.getMaxInclusive"],
   // DoubleDatatypeValidator.setMinInclusive (never run)
   ["create dbl2", "DoubleDatatypeValidator.setMinInclusive"],
 ]);

@@ -6,9 +6,11 @@
  * conditional-section skipping, ExternalID / SystemLiteral / PubidLiteral, entity declarations with
  * their entity values, PE-reference checks, and endOfInput.
  *
- * Throws XercesNotModeled: <!ELEMENT> (scanElementDecl), <!ATTLIST> (scanAttlistDecl),
- * <!NOTATION> (scanNotationDecl) and a TextDecl at the start of an external subset or PE
- * (scanTextDecl). The corpus has none of them (probe/survey.ts: 0 ELEMENT, 0 ATTLIST, 0 NOTATION).
+ * <!ELEMENT> (scanElementDecl) is translated for EMPTY and ANY content, which the Meta-data corpus
+ * reaches; a content model in parentheses and the forward-reference branch throw XercesNotModeled.
+ * Throws XercesNotModeled: <!ATTLIST> (scanAttlistDecl), <!NOTATION> (scanNotationDecl) and a TextDecl
+ * at the start of an external subset or PE (scanTextDecl). The Content Package corpus has none of
+ * these declarations (probe/survey.ts: 0 ELEMENT, 0 ATTLIST, 0 NOTATION).
  *
  * Not Java: scanDecls and scanComplexEntityValue carry a NoProgressGuard (java.ts). On
  * wfr-subset-unterminated-value the original never returns: a thread dump of Xerces 1.4.4 parsing it
@@ -25,6 +27,7 @@
 import type { CharBuffer, QName as QNameT } from "./CharDataChunk.ts";
 import { QName } from "./CharDataChunk.ts";
 import type { DefaultEntityHandler } from "./DefaultEntityHandler.ts";
+import { XMLElementDecl } from "./common/XMLElementDecl.ts";
 import { DTDGrammar, type GrammarResolver } from "./DTDGrammar.ts";
 import { NoProgressGuard, XercesNotModeled, throwJava, toHexString } from "./java.ts";
 import { XML_DOMAIN } from "./messages.ts";
@@ -37,6 +40,8 @@ import * as XM from "./XMLMessagesData.ts";
 import { nn } from "./AbstractCharReader.ts";
 
 const element_string = "ELEMENT";
+const empty_string = "EMPTY";
+const any_string = "ANY";
 const attlist_string = "ATTLIST";
 const include_string = "INCLUDE";
 const ignore_string = "IGNORE";
@@ -48,7 +53,7 @@ const notation_string = "NOTATION";
 
 const C_LT = 0x3c, C_GT = 0x3e, C_BANG = 0x21, C_DASH = 0x2d, C_QUEST = 0x3f, C_LBRKT = 0x5b, C_RBRKT = 0x5d;
 const C_PERCENT = 0x25, C_SEMI = 0x3b, C_AMP = 0x26, C_HASH = 0x23, C_X = 0x78, C_COLON = 0x3a;
-const C_APOS = 0x27, C_QUOTE = 0x22, C_SPACE = 0x20, C_TAB = 0x09;
+const C_APOS = 0x27, C_QUOTE = 0x22, C_SPACE = 0x20, C_TAB = 0x09, C_LPAREN = 0x28;
 
 const SCANNER_STATE_INVALID = -1;
 const SCANNER_STATE_END_OF_INPUT = 0;
@@ -70,6 +75,8 @@ export class XMLDTDScanner {
   private fValidationEnabled = false;
   private fLoadExternalDTD = true;
   private fElementQName = new QName();
+  private fElementDeclQName = new QName();
+  private fTempElementDecl = new XMLElementDecl();
   private fDTDHandler: DTDHandler | null = null;
   private fStringPool: StringPool;
   private fErrorReporter: XMLErrorReporter;
@@ -179,19 +186,19 @@ export class XMLDTDScanner {
   // ---- error reporting (the overloads, by argument shape) ----
 
   private reportRecoverableXMLError_I(majorCode: number, minorCode: number, stringIndex1: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
   private reportFatalXMLError(majorCode: number, minorCode: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_FATAL_ERROR);
   }
   private reportFatalXMLError_I(majorCode: number, minorCode: number, stringIndex1: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_FATAL_ERROR);
   }
   private reportFatalXMLError_S(majorCode: number, minorCode: number, string1: string | null): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [string1], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [string1], EH.ERRORTYPE_FATAL_ERROR);
   }
   private reportFatalXMLError_II(majorCode: number, minorCode: number, stringIndex1: number, stringIndex2: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1), this.fStringPool.toString(stringIndex2)], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1), this.fStringPool.toString(stringIndex2)], EH.ERRORTYPE_FATAL_ERROR);
   }
   private abortMarkup(majorCode: number, minorCode: number): void {
     this.reportFatalXMLError(majorCode, minorCode);
@@ -586,7 +593,7 @@ export class XMLDTDScanner {
       this.fSystemLiteral = this.reader().addString(offset, this.reader().currentOffset() - offset);
       if (fragment) {
         const args = [this.fStringPool.toString(this.fSystemLiteral)];
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_URI_FRAGMENT_IN_SYSTEMID, XM.P11_URI_FRAGMENT, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_URI_FRAGMENT_IN_SYSTEMID, XM.P11_URI_FRAGMENT, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
       }
     }
     this.reader().lookingAtChar(qchar, true);
@@ -717,7 +724,7 @@ export class XMLDTDScanner {
               this.abortMarkup(XM.MSG_MARKUP_NOT_RECOGNIZED_IN_DTD, XM.P29_NOT_RECOGNIZED);
             }
           } else if (this.reader().skippedString(element_string)) {
-            throw new XercesNotModeled("XMLDTDScanner.scanElementDecl (<!ELEMENT>)");
+            this.scanElementDecl();
           } else if (this.reader().skippedString(attlist_string)) {
             throw new XercesNotModeled("XMLDTDScanner.scanAttlistDecl (<!ATTLIST>)");
           } else if (this.reader().skippedString(entity_string)) {
@@ -821,6 +828,74 @@ export class XMLDTDScanner {
           this.reportFatalXMLError_S(XM.MSG_INVALID_CHAR_IN_IGNORESECT, XM.P65_INVALID_CHARACTER, toHexString(invChar));
         }
       }
+    }
+  }
+
+  /**
+   * [45] elementdecl ::= '<!ELEMENT' S Name S contentspec S? '>'
+   *
+   * EMPTY and ANY content are translated; a content model in parentheses (scanMixed / scanChildren,
+   * never run) throws XercesNotModeled, as does the forward-reference branch (an element first seen
+   * by an <!ATTLIST>, which itself is not modeled). checkForElementTypeWithPEReference is
+   * scanElementType here, the same code the DOCTYPE uses.
+   */
+  private scanElementDecl(): void {
+    if (!this.checkForPEReference(true)) {
+      this.abortMarkup(XM.MSG_SPACE_REQUIRED_BEFORE_ELEMENT_TYPE_IN_ELEMENTDECL, XM.P45_SPACE_REQUIRED);
+      return;
+    }
+    this.scanElementType(this.reader(), C_SPACE, this.fElementQName);
+    if (this.fElementQName.rawname === -1) {
+      this.abortMarkup(XM.MSG_ELEMENT_TYPE_REQUIRED_IN_ELEMENTDECL, XM.P45_ELEMENT_TYPE_REQUIRED);
+      return;
+    }
+    if (this.fDTDHandler !== null) {
+      this.fElementDeclQName.setQName(this.fElementQName);
+    }
+    if (!this.checkForPEReference(true)) {
+      this.abortMarkup_I(XM.MSG_SPACE_REQUIRED_BEFORE_CONTENTSPEC_IN_ELEMENTDECL, XM.P45_SPACE_REQUIRED, this.fElementQName.rawname);
+      return;
+    }
+    let contentSpecType = -1;
+    const contentSpec = -1;
+    if (this.reader().skippedString(empty_string)) {
+      contentSpecType = XMLElementDecl.TYPE_EMPTY;
+    } else if (this.reader().skippedString(any_string)) {
+      contentSpecType = XMLElementDecl.TYPE_ANY;
+    } else if (!this.reader().lookingAtChar(C_LPAREN, true)) {
+      this.abortMarkup_I(XM.MSG_CONTENTSPEC_REQUIRED_IN_ELEMENTDECL, XM.P45_CONTENTSPEC_REQUIRED, this.fElementQName.rawname);
+      return;
+    } else {
+      throw new XercesNotModeled("XMLDTDScanner.scanElementDecl: a content model in parentheses (scanMixed / scanChildren)");
+    }
+    this.checkForPEReference(false);
+    if (!this.reader().lookingAtChar(C_GT, true)) {
+      this.abortMarkup_I(XM.MSG_ELEMENTDECL_UNTERMINATED, XM.P45_UNTERMINATED, this.fElementQName.rawname);
+      return;
+    }
+    this.decreaseMarkupDepth();
+    let elementIndex = this.grammar().getElementDeclIndex_QI(this.fElementQName, -1);
+    const elementDeclIsExternal = this.getReadingExternalEntity();
+    if (elementIndex === -1) {
+      elementIndex = this.grammar().addElementDecl(this.fElementQName, contentSpecType, contentSpec, elementDeclIsExternal);
+    } else {
+      //now check if we already add this element Decl by foward reference
+      this.grammar().getElementDecl(elementIndex, this.fTempElementDecl);
+      if (this.fTempElementDecl.type === -1) {
+        throw new XercesNotModeled("XMLDTDScanner.scanElementDecl: an element declared after a forward reference (setElementDeclDTD)");
+      } else {
+        //REVISIT, valiate VC duplicate element type.
+        // Java: if (fValidationEnabled) reportRecoverableXMLError(MSG_ELEMENT_ALREADY_DECLARED, ...). No parse
+        // reaches it: ADL's first parses run with validation off, and the validating parses read the serializer's
+        // output, which has no DOCTYPE. Refused rather than left unchecked.
+        if (this.fValidationEnabled) {
+          throw new XercesNotModeled("XMLDTDScanner.scanElementDecl: a duplicate <!ELEMENT> with validation on");
+        }
+      }
+    }
+    if (this.fDTDHandler !== null) {
+      this.grammar().getElementDecl(elementIndex, this.fTempElementDecl);
+      this.fDTDHandler.elementDecl(this.fElementDeclQName, contentSpecType, contentSpec, this.grammar());
     }
   }
 
@@ -1151,7 +1226,7 @@ export class XMLDTDScanner {
     }
     entityReader.scanQName(fastchar, element);
     if (entityReader.lookingAtChar(C_COLON, false)) {
-      this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
       entityReader.skipPastNmtoken(C_SPACE);
     }
   }

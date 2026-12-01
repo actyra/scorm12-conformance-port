@@ -2,6 +2,9 @@
  * Translated from Apache Xerces-J 1.4.4 (src/org/apache/xerces/readers/XMLEntityHandler.java and the
  * error-reporting interface src/org/apache/xerces/framework/XMLErrorReporter.java),
  * Apache Software License 1.1. Copyright (c) 1999-2001 The Apache Software Foundation.
+ *
+ * Locator and LocatorImpl are org.xml.sax.Locator and org.xml.sax.helpers.LocatorImpl (SAX 2, public
+ * domain), which those files import.
  */
 import type { CharBuffer, QName } from "./CharDataChunk.ts";
 import type { CharArray } from "./java.ts";
@@ -59,8 +62,56 @@ export const ERRORTYPE_WARNING = 0;
 export const ERRORTYPE_RECOVERABLE_ERROR = 1;
 export const ERRORTYPE_FATAL_ERROR = 2;
 
+/**
+ * org.xml.sax.Locator, the two getters SAXParseException reads that anything here observes
+ * (getPublicId/getSystemId are copied by the Java too, but ADL prints neither). DefaultEntityHandler is the
+ * live locator XMLParser.getLocator() hands out: its getters read the current reader at call time.
+ */
+export interface Locator {
+  getLineNumber(): number;
+  getColumnNumber(): number;
+}
+
+/**
+ * org.xml.sax.helpers.LocatorImpl (SAX 2, public domain): a snapshot. new LocatorImpl(locator) copies the
+ * locator's position when it is constructed; the setters are what XMLValidator.getLocatorImpl uses to
+ * refill an existing one.
+ */
+export class LocatorImpl implements Locator {
+  private lineNumber = 0;
+  private columnNumber = 0;
+
+  constructor(locator?: Locator) {
+    if (locator !== undefined) {
+      this.lineNumber = locator.getLineNumber();
+      this.columnNumber = locator.getColumnNumber();
+    }
+  }
+
+  getLineNumber(): number {
+    return this.lineNumber;
+  }
+
+  getColumnNumber(): number {
+    return this.columnNumber;
+  }
+
+  setLineNumber(lineNumber: number): void {
+    this.lineNumber = lineNumber;
+  }
+
+  setColumnNumber(columnNumber: number): void {
+    this.columnNumber = columnNumber;
+  }
+}
+
+/**
+ * org.apache.xerces.framework.XMLErrorReporter. Every Java call site passes a Locator first (almost always
+ * fErrorReporter.getLocator()); SAXParseException copies its line and column when the error is reported.
+ */
 export interface XMLErrorReporter {
-  reportError(domain: string, majorCode: number, minorCode: number, args: readonly (string | null)[] | null, errorType: number): void;
+  getLocator(): Locator;
+  reportError(locator: Locator | null, domain: string, majorCode: number, minorCode: number, args: readonly (string | null)[] | null, errorType: number): void;
 }
 
 /** StringPool.CharArrayRange */

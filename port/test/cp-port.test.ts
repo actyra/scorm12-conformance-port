@@ -129,7 +129,7 @@ test("corpus: every case is exact, except the runs the original never finishes, 
   }
   assert.deepEqual(wrong, []);
   // the counts a reader can check against the golden data; a corpus change shows up here first
-  assert.deepEqual(outcome, { exactSchemaValid: 259, exactSchemaInvalid: 107, exactNotWellFormed: 56, exactAborted: 5, refusedNeverFinishes: 2, refusedNotModeled: 0 });
+  assert.deepEqual(outcome, { exactSchemaValid: 263, exactSchemaInvalid: 107, exactNotWellFormed: 56, exactAborted: 5, refusedNeverFinishes: 3, refusedNotModeled: 0 });
 });
 
 test("expectations ledger: every listed case exists and is what it is listed as", () => {

@@ -36,6 +36,8 @@ const HIERARCHY: Record<string, string> = {
   NoSuchElementException: "RuntimeException",
   NullPointerException: "RuntimeException",
   ClassCastException: "RuntimeException",
+  /** org.w3c.dom.DOMException */
+  DOMException: "RuntimeException",
 };
 
 /** A Java exception thrown by ported code. `javaClass` is the simple class name. */

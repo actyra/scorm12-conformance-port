@@ -289,19 +289,19 @@ export class XMLDocumentScanner {
   // ---- error reporting (the overloads, by argument shape) ----
 
   reportFatalXMLError(majorCode: number, minorCode: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_FATAL_ERROR);
   }
   reportFatalXMLError_I(majorCode: number, minorCode: number, stringIndex1: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1)], EH.ERRORTYPE_FATAL_ERROR);
   }
   reportFatalXMLError_S(majorCode: number, minorCode: number, string1: string | null): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [string1], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [string1], EH.ERRORTYPE_FATAL_ERROR);
   }
   reportFatalXMLError_II(majorCode: number, minorCode: number, stringIndex1: number, stringIndex2: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1), this.fStringPool.toString(stringIndex2)], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [this.fStringPool.toString(stringIndex1), this.fStringPool.toString(stringIndex2)], EH.ERRORTYPE_FATAL_ERROR);
   }
   reportFatalXMLError_SSS(majorCode: number, minorCode: number, string1: string | null, string2: string | null, string3: string | null): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, [string1, string2, string3], EH.ERRORTYPE_FATAL_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, [string1, string2, string3], EH.ERRORTYPE_FATAL_ERROR);
   }
   abortMarkup(majorCode: number, minorCode: number): void {
     this.reportFatalXMLError(majorCode, minorCode);
@@ -417,7 +417,7 @@ export class XMLDocumentScanner {
               this.abortMarkup_S(XM.MSG_VERSIONINFO_INVALID, XM.P26_INVALID_VALUE, versionString);
               return;
             }
-            this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_VERSION_NOT_SUPPORTED, XM.P26_NOT_SUPPORTED, [versionString], EH.ERRORTYPE_RECOVERABLE_ERROR);
+            this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_VERSION_NOT_SUPPORTED, XM.P26_NOT_SUPPORTED, [versionString], EH.ERRORTYPE_RECOVERABLE_ERROR);
           }
           if (!this.reader().lookingAtSpace(true)) {
             if (scanningTextDecl) {
@@ -683,7 +683,7 @@ export class XMLDocumentScanner {
     } else {
       entityReader.scanQName(fastchar, element);
       if (entityReader.lookingAtChar(C_COLON, false)) {
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
         entityReader.skipPastNmtoken(C_SPACE);
       }
     }
@@ -711,7 +711,7 @@ export class XMLDocumentScanner {
     } else {
       entityReader.scanQName(C_EQ, attribute);
       if (entityReader.lookingAtChar(C_COLON, false)) {
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_TWO_COLONS_IN_QNAME, XM.P5_INVALID_CHARACTER, null, EH.ERRORTYPE_FATAL_ERROR);
         entityReader.skipPastNmtoken(C_SPACE);
       }
     }

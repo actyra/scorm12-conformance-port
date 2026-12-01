@@ -182,6 +182,13 @@ mut("wf-xsi-unbound", [[' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
 mut("wf-doctype-internal-entity", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY course "Course From Entity"> ]>\n'], ["<title>Course One</title>", "<title>&course;</title>"]]);
 mut("wf-doctype-unused", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY course "x"> ]>\n']]);
 mut("wf-doctype-external-missing", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest SYSTEM "missing.dtd">\n']]);
+// <!ELEMENT> with EMPTY or ANY content in the first (non-validating) parse; the serializer drops the
+// DOCTYPE, so the validating parse never sees these declarations
+mut("wf-doctype-element-any", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ELEMENT manifest ANY> ]>\n']]);
+mut("wf-doctype-element-empty", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ELEMENT manifest EMPTY> ]>\n']]);
+mut("wf-doctype-element-twice", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ELEMENT manifest ANY> <!ELEMENT manifest EMPTY> ]>\n']]);
+mut("wf-doctype-element-children", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ELEMENT organizations ANY>\n<!ELEMENT item EMPTY> <!ELEMENT title ANY> ]>\n']]);
+mut("wfr-subset-element-unterminated", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ELEMENT manifest ANY ]>\n']]);
 mut("wf-end-tag-extra", [["</manifest>\n", "</manifest>\n</extra>\n"]]);
 mut("wf-trailing-comment", [["</manifest>\n", "</manifest>\n<!-- end -->\n"]]);
 add("wf-empty-file", "");

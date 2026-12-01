@@ -4343,7 +4343,8 @@ export class TraverseSchema implements NamespacesHandler {
     if (this.fErrorReporter === null) {
       throw new XercesNotModeled("TraverseSchema.reportSchemaError with no error reporter (System.out), major " + major);
     } else {
-      this.fErrorReporter.reportError(SCHEMA_DOMAIN,
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(),
+        SCHEMA_DOMAIN,
         major,
         SchemaMessageProvider.MSG_NONE,
         args,

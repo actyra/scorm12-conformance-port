@@ -26,6 +26,7 @@ import { SchemaGrammar } from "../src/cp/xerces/schema/SchemaGrammar.ts";
 import { SubstitutionGroupComparator } from "../src/cp/xerces/schema/SubstitutionGroupComparator.ts";
 import { GrammarResolverImpl } from "../src/cp/xerces/common/GrammarResolverImpl.ts";
 import { DTDGrammar } from "../src/cp/xerces/DTDGrammar.ts";
+import { SimpleContentModel } from "../src/cp/xerces/common/SimpleContentModel.ts";
 
 type Node =
   | readonly ["leaf" | "leafn", string]
@@ -409,4 +410,57 @@ test("SubstitutionGroupComparator.isEquivalentTo", () => {
     "same true ; noResolver SAXException ; noResolverSame true ; unregisteredUri false ; notSchemaGrammar NullPointerException ; " +
     "noGroup false ; undeclared false ; aInB true ; aNotInC false ; dUndeclaredHead false ; aInBlockedB false ; aInRestrictionBlockedB true";
   assert.deepEqual(out, expected.split(" ; "));
+});
+
+test("SimpleContentModel.validateContentSpecial with a SubstitutionGroupComparator (a in b's group)", () => {
+  const { sp, sym } = setup();
+  const a = idx(sym, "a"), b = idx(sym, "b"), c = idx(sym, "c"), d = idx(sym, "d");
+  const q = (l: number, u: number): QName => new QName(-1, l, l, u);
+  const res = new GrammarResolverImpl();
+  const sg = new SchemaGrammar();
+  res.putGrammar("", sg);
+  res.putGrammar("urn:x", new DTDGrammar(sp));
+  const ea = sg.addElementDecl(q(a, 0), -1, 0, 4, -1, -1, null);
+  sg.addElementDecl(q(b, 0), -1, 0, 4, -1, -1, null);
+  sg.addElementDecl(q(c, 0), -1, 0, 4, -1, -1, null);
+  sg.addElementDecl(q(d, 0), -1, 0, 4, -1, -1, null);
+  sg.setElementDeclSubstitutionGroupAffFullName(ea, ",b");
+  const cmp = new SubstitutionGroupComparator(res, sp, null);
+  const OPS: [string, number, string[]][] = [
+    ["leaf", 0, ["", "b", "a", "c", "b b", "a c", "a@urn:y", "a@urn:x"]],
+    ["opt", 1, ["", "b", "a", "c", "a a"]],
+    ["star", 2, ["", "a b a", "a c", "c", "b a@urn:y"]],
+    ["plus", 3, ["", "a", "b a c", "c"]],
+    ["choice", 4, ["", "a", "d", "c", "a d"]],
+    ["seq", 5, ["a d", "b d", "d a", "a c", "c d", "a", "a d d"]],
+    ["any", 6, ["a"]],
+  ];
+  const out = OPS.map(([name, op, lists]) => {
+    const mdl = new SimpleContentModel(q(b, 0), q(d, 0), op, false);
+    mdl.setSubstitutionGroupComparator(cmp);
+    const r = lists.map((s) => {
+      const arr = kids(sym, s);
+      try {
+        return String(mdl.validateContentSpecial(arr, 0, arr.length));
+      } catch (e) {
+        return javaClass(e);
+      }
+    });
+    return "special " + name + " " + r.join(",");
+  });
+  const leaf = new SimpleContentModel(q(b, 0), null, 0, false);
+  leaf.setSubstitutionGroupComparator(cmp);
+  const arr2 = kids(sym, "c a");
+  out.push("special offset " + leaf.validateContentSpecial(arr2, 1, 1) + " " + leaf.validateContentSpecial(arr2, 0, 1));
+  // probe-grammar.js output, 2026-12-01 (the "special" lines)
+  assert.deepEqual(out, [
+    "special leaf 0,-1,-1,0,1,1,0,NullPointerException",
+    "special opt -1,-1,-1,0,1",
+    "special star -1,-1,1,0,1",
+    "special plus 0,-1,2,0",
+    "special choice 0,-1,-1,0,1",
+    "special seq -1,-1,0,1,0,1,2",
+    "special any CMException",
+    "special offset -1 0",
+  ]);
 });

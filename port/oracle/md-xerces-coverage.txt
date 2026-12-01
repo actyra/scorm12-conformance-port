@@ -1,0 +1,1303 @@
+Xerces 1.4.4 code the original executed on the Meta-data corpus: 11438 lines
+
+org.apache.xerces.dom  (670 lines executed)
+  AttributeMap  (55 lines executed; 5 methods run, 7 never run)
+    <init>(Lorg/apache/xerces/dom/ElementImpl;Lorg/apache/xerces/dom/NamedNodeMapImpl;)V  line 86  executed 3/6 lines
+    setNamedItem(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 109  executed 17/32 lines
+    setNamedItemNS(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 173  executed 19/36 lines
+    cloneMap(Lorg/apache/xerces/dom/NodeImpl;)Lorg/apache/xerces/dom/NamedNodeMapImpl;  line 433  executed 5/5 lines
+    cloneContent(Lorg/apache/xerces/dom/NamedNodeMapImpl;)V  line 443  executed 11/12 lines
+  AttrImpl  (47 lines executed; 12 methods run, 26 never run)
+    <clinit>()V  line 150  executed 2/2 lines
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 166  executed 6/6 lines
+    cloneNode(Z)Lorg/w3c/dom/Node;  line 231  executed 5/11 lines
+    getNodeType()S  line 259  executed 1/1 lines
+    getNodeName()Ljava/lang/String;  line 266  executed 2/3 lines
+    setNodeValue(Ljava/lang/String;)V  line 278  executed 2/2 lines
+    getName()Ljava/lang/String;  line 302  executed 2/3 lines
+    setValue(Ljava/lang/String;)V  line 314  executed 13/41 lines
+    getValue()Ljava/lang/String;  line 398  executed 4/15 lines
+    getSpecified()Z  line 434  executed 2/3 lines
+    setSpecified(Z)V  line 515  executed 3/4 lines
+    setReadOnly(ZZ)V  line 1003  executed 5/12 lines
+  AttrNSImpl  (15 lines executed; 3 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;Ljava/lang/String;)V  line 97  executed 11/31 lines
+    getNamespaceURI()Ljava/lang/String;  line 171  executed 2/3 lines
+    getLocalName()Ljava/lang/String;  line 259  executed 2/3 lines
+  CDATASectionImpl  (3 lines executed; 2 methods run, 1 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 104  executed 2/2 lines
+    getNodeType()S  line 117  executed 1/1 lines
+  CharacterDataImpl  (22 lines executed; 6 methods run, 8 never run)
+    <clinit>()V  line 80  executed 2/2 lines
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 107  executed 3/3 lines
+    getNodeValue()Ljava/lang/String;  line 125  executed 2/3 lines
+    setNodeValueInternal(Ljava/lang/String;)V  line 138  executed 8/12 lines
+    setNodeValue(Ljava/lang/String;)V  line 167  executed 3/3 lines
+    appendData(Ljava/lang/String;)V  line 213  executed 4/8 lines
+  ChildNode  (11 lines executed; 6 methods run, 2 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;)V  line 98  executed 2/2 lines
+    cloneNode(Z)Lorg/w3c/dom/Node;  line 134  executed 5/5 lines
+    getParentNode()Lorg/w3c/dom/Node;  line 151  executed 1/1 lines
+    parentNode()Lorg/apache/xerces/dom/NodeImpl;  line 160  executed 1/1 lines
+    getNextSibling()Lorg/w3c/dom/Node;  line 165  executed 1/1 lines
+    previousSibling()Lorg/apache/xerces/dom/ChildNode;  line 181  executed 1/1 lines
+  CommentImpl  (3 lines executed; 2 methods run, 1 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 86  executed 2/2 lines
+    getNodeType()S  line 99  executed 1/1 lines
+  CoreDocumentImpl  (73 lines executed; 24 methods run, 52 never run)
+    <clinit>()V  line 113  executed 18/18 lines
+    <init>(Z)V  line 186  executed 7/7 lines
+    <init>()V  line 238  executed 3/3 lines
+    insertBefore(Lorg/w3c/dom/Node;Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 377  executed 8/12 lines
+    createAttribute(Ljava/lang/String;)Lorg/w3c/dom/Attr;  line 465  executed 2/4 lines
+    createCDATASection(Ljava/lang/String;)Lorg/w3c/dom/CDATASection;  line 484  executed 1/1 lines
+    createComment(Ljava/lang/String;)Lorg/w3c/dom/Comment;  line 493  executed 1/1 lines
+    createElement(Ljava/lang/String;)Lorg/w3c/dom/Element;  line 519  executed 2/4 lines
+    createEntityReference(Ljava/lang/String;)Lorg/w3c/dom/EntityReference;  line 540  executed 2/4 lines
+    createProcessingInstruction(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/ProcessingInstruction;  line 565  executed 2/4 lines
+    createTextNode(Ljava/lang/String;)Lorg/w3c/dom/Text;  line 580  executed 1/1 lines
+    getDoctype()Lorg/w3c/dom/DocumentType;  line 591  executed 2/3 lines
+    getDocumentElement()Lorg/w3c/dom/Element;  line 634  executed 2/3 lines
+    setErrorChecking(Z)V  line 690  executed 2/2 lines
+    setEncoding(Ljava/lang/String;)V  line 707  executed 2/2 lines
+    setVersion(Ljava/lang/String;)V  line 716  executed 2/2 lines
+    setStandalone(Z)V  line 725  executed 2/2 lines
+    createDocumentType(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/DocumentType;  line 780  executed 2/4 lines
+    createEntity(Ljava/lang/String;)Lorg/w3c/dom/Entity;  line 803  executed 2/4 lines
+    createElementNS(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/Element;  line 1291  executed 2/4 lines
+    createAttributeNS(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/Attr;  line 1319  executed 2/4 lines
+    isXMLName(Ljava/lang/String;)Z  line 1371  executed 2/3 lines
+    isKidOK(Lorg/w3c/dom/Node;Lorg/w3c/dom/Node;)Z  line 1387  executed 2/4 lines
+    changed()V  line 1397  executed 2/2 lines
+  DocumentImpl  (27 lines executed; 12 methods run, 30 never run)
+    <init>()V  line 153  executed 3/3 lines
+    <init>(Z)V  line 153  executed 3/3 lines
+    replacedText(Lorg/apache/xerces/dom/NodeImpl;)V  line 396  executed 2/5 lines
+    setMutationEvents(Z)V  line 493  executed 2/2 lines
+    getMutationEvents()Z  line 501  executed 1/1 lines
+    modifyingCharacterData(Lorg/apache/xerces/dom/NodeImpl;)V  line 1028  executed 2/3 lines
+    modifiedCharacterData(Lorg/apache/xerces/dom/NodeImpl;Ljava/lang/String;Ljava/lang/String;)V  line 1037  executed 2/12 lines
+    insertingNode(Lorg/apache/xerces/dom/NodeImpl;Z)V  line 1060  executed 2/4 lines
+    insertedNode(Lorg/apache/xerces/dom/NodeImpl;Lorg/apache/xerces/dom/NodeImpl;Z)V  line 1071  executed 2/32 lines
+    removingNode(Lorg/apache/xerces/dom/NodeImpl;Lorg/apache/xerces/dom/NodeImpl;Z)V  line 1128  executed 4/37 lines
+    removedNode(Lorg/apache/xerces/dom/NodeImpl;Z)V  line 1195  executed 2/4 lines
+    setAttrNode(Lorg/apache/xerces/dom/AttrImpl;Lorg/apache/xerces/dom/AttrImpl;)V  line 1238  executed 2/8 lines
+  DocumentTypeImpl  (28 lines executed; 9 methods run, 6 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 130  executed 6/6 lines
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V  line 144  executed 4/4 lines
+    getPublicId()Ljava/lang/String;  line 164  executed 2/3 lines
+    getSystemId()Ljava/lang/String;  line 176  executed 2/3 lines
+    setInternalSubset(Ljava/lang/String;)V  line 187  executed 3/4 lines
+    getNodeType()S  line 216  executed 1/1 lines
+    getEntities()Lorg/w3c/dom/NamedNodeMap;  line 293  executed 2/3 lines
+    setReadOnly(ZZ)V  line 320  executed 6/7 lines
+    getElements()Lorg/w3c/dom/NamedNodeMap;  line 339  executed 2/3 lines
+  ElementImpl  (75 lines executed; 15 methods run, 15 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 117  executed 4/4 lines
+    getNodeType()S  line 136  executed 1/1 lines
+    getNodeName()Ljava/lang/String;  line 143  executed 2/3 lines
+    getAttributes()Lorg/w3c/dom/NamedNodeMap;  line 157  executed 4/5 lines
+    cloneNode(Z)Lorg/w3c/dom/Node;  line 176  executed 4/4 lines
+    getAttribute(Ljava/lang/String;)Ljava/lang/String;  line 212  executed 5/6 lines
+    getAttributeNode(Ljava/lang/String;)Lorg/w3c/dom/Attr;  line 233  executed 4/5 lines
+    getTagName()Ljava/lang/String;  line 271  executed 2/3 lines
+    setAttribute(Ljava/lang/String;Ljava/lang/String;)V  line 438  executed 11/14 lines
+    setAttributeNS(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V  line 582  executed 12/15 lines
+    getAttributeNodeNS(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/Attr;  line 657  executed 4/5 lines
+    setReadOnly(ZZ)V  line 776  executed 4/4 lines
+    synchronizeData()V  line 788  executed 6/6 lines
+    setupDefaultAttributes()V  line 806  executed 3/4 lines
+    getDefaultAttributes()Lorg/apache/xerces/dom/NamedNodeMapImpl;  line 824  executed 9/10 lines
+  ElementNSImpl  (16 lines executed; 3 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;Ljava/lang/String;)V  line 96  executed 10/22 lines
+    getNamespaceURI()Ljava/lang/String;  line 164  executed 3/3 lines
+    getLocalName()Ljava/lang/String;  line 241  executed 3/3 lines
+  EntityImpl  (6 lines executed; 2 methods run, 12 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 136  executed 4/4 lines
+    getNodeName()Ljava/lang/String;  line 158  executed 2/3 lines
+  EntityReferenceImpl  (15 lines executed; 7 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 150  executed 4/4 lines
+    getNodeType()S  line 165  executed 1/1 lines
+    getChildNodes()Lorg/w3c/dom/NodeList;  line 186  executed 2/2 lines
+    getFirstChild()Lorg/w3c/dom/Node;  line 196  executed 2/2 lines
+    getLength()I  line 218  executed 2/2 lines
+    item(I)Lorg/w3c/dom/Node;  line 233  executed 2/2 lines
+    synchronize()V  line 243  executed 2/15 lines
+  NamedNodeMapImpl  (59 lines executed; 13 methods run, 9 never run)
+    <init>(Lorg/apache/xerces/dom/NodeImpl;)V  line 123  executed 2/2 lines
+    getLength()I  line 138  executed 1/1 lines
+    item(I)Lorg/w3c/dom/Node;  line 156  executed 2/2 lines
+    getNamedItem(Ljava/lang/String;)Lorg/w3c/dom/Node;  line 169  executed 2/2 lines
+    getNamedItemNS(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/Node;  line 187  executed 2/2 lines
+    setNamedItem(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 212  executed 10/16 lines
+    setReadOnly(ZZ)V  line 389  executed 6/6 lines
+    isReadOnly()Z  line 427  executed 1/1 lines
+    isReadOnly(Z)V  line 430  executed 2/2 lines
+    hasDefaults()Z  line 443  executed 1/1 lines
+    hasDefaults(Z)V  line 446  executed 2/2 lines
+    findNamePoint(Ljava/lang/String;I)I  line 469  executed 15/15 lines
+    findNamePoint(Ljava/lang/String;Ljava/lang/String;)I  line 502  executed 13/15 lines
+  NodeImpl  (52 lines executed; 27 methods run, 34 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;)V  line 164  executed 2/2 lines
+    appendChild(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 224  executed 1/1 lines
+    cloneNode(Z)Lorg/w3c/dom/Node;  line 252  executed 8/10 lines
+    getOwnerDocument()Lorg/w3c/dom/Document;  line 285  executed 2/3 lines
+    ownerDocument()Lorg/apache/xerces/dom/CoreDocumentImpl;  line 299  executed 3/3 lines
+    getParentNode()Lorg/w3c/dom/Node;  line 328  executed 1/1 lines
+    getNamespaceURI()Ljava/lang/String;  line 605  executed 1/1 lines
+    setReadOnly(ZZ)V  line 715  executed 3/4 lines
+    changed()V  line 768  executed 2/2 lines
+    isReadOnly()Z  line 800  executed 1/1 lines
+    isReadOnly(Z)V  line 803  executed 2/2 lines
+    needsSyncData()Z  line 808  executed 1/1 lines
+    needsSyncData(Z)V  line 811  executed 2/2 lines
+    needsSyncChildren()Z  line 816  executed 1/1 lines
+    needsSyncChildren(Z)V  line 819  executed 2/2 lines
+    isOwned()Z  line 824  executed 1/1 lines
+    isOwned(Z)V  line 827  executed 2/2 lines
+    isFirstChild()Z  line 832  executed 1/1 lines
+    isFirstChild(Z)V  line 835  executed 2/2 lines
+    isSpecified()Z  line 840  executed 1/1 lines
+    isSpecified(Z)V  line 843  executed 2/2 lines
+    internalIsIgnorableWhitespace()Z  line 849  executed 1/1 lines
+    isIgnorableWhitespace(Z)V  line 852  executed 2/2 lines
+    hasStringValue()Z  line 857  executed 1/1 lines
+    hasStringValue(Z)V  line 860  executed 2/2 lines
+    isNormalized()Z  line 865  executed 1/1 lines
+    isNormalized(Z)V  line 868  executed 4/4 lines
+  ParentNode  (149 lines executed; 20 methods run, 9 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;)V  line 116  executed 6/6 lines
+    cloneNode(Z)Lorg/w3c/dom/Node;  line 169  executed 12/13 lines
+    getOwnerDocument()Lorg/w3c/dom/Document;  line 203  executed 1/1 lines
+    ownerDocument()Lorg/apache/xerces/dom/CoreDocumentImpl;  line 211  executed 1/1 lines
+    hasChildNodes()Z  line 235  executed 2/3 lines
+    getChildNodes()Lorg/w3c/dom/NodeList;  line 256  executed 2/3 lines
+    getFirstChild()Lorg/w3c/dom/Node;  line 266  executed 2/3 lines
+    getLastChild()Lorg/w3c/dom/Node;  line 276  executed 2/3 lines
+    lastChild()Lorg/apache/xerces/dom/ChildNode;  line 285  executed 1/1 lines
+    insertBefore(Lorg/w3c/dom/Node;Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 326  executed 1/1 lines
+    internalInsertBefore(Lorg/w3c/dom/Node;Lorg/w3c/dom/Node;Z)Lorg/w3c/dom/Node;  line 337  executed 35/78 lines
+    removeChild(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Node;  line 518  executed 1/1 lines
+    internalRemoveChild(Lorg/w3c/dom/Node;Z)Lorg/w3c/dom/Node;  line 529  executed 35/39 lines
+    nodeListGetLength()I  line 660  executed 7/9 lines
+    getLength()I  line 684  executed 1/1 lines
+    nodeListItem(I)Lorg/w3c/dom/Node;  line 694  executed 16/16 lines
+    item(I)Lorg/w3c/dom/Node;  line 728  executed 1/1 lines
+    setReadOnly(ZZ)V  line 800  executed 9/10 lines
+    checkNormalizationAfterInsert(Lorg/apache/xerces/dom/ChildNode;)V  line 849  executed 8/9 lines
+    checkNormalizationAfterRemove(Lorg/apache/xerces/dom/ChildNode;)V  line 882  executed 6/6 lines
+  ProcessingInstructionImpl  (6 lines executed; 3 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;Ljava/lang/String;)V  line 95  executed 3/3 lines
+    getNodeType()S  line 110  executed 1/1 lines
+    getNodeName()Ljava/lang/String;  line 117  executed 2/3 lines
+  TextImpl  (8 lines executed; 4 methods run, 2 never run)
+    <init>(Lorg/apache/xerces/dom/CoreDocumentImpl;Ljava/lang/String;)V  line 97  executed 2/2 lines
+    getNodeType()S  line 110  executed 1/1 lines
+    setIgnorableWhitespace(Z)V  line 121  executed 3/4 lines
+    isIgnorableWhitespace()Z  line 136  executed 2/3 lines
+
+org.apache.xerces.framework  (1228 lines executed)
+  XMLAttrList  (135 lines executed; 17 methods run, 13 never run)
+    <init>(Lorg/apache/xerces/utils/StringPool;)V  line 125  executed 15/15 lines
+    addAttr(Lorg/apache/xerces/utils/QName;IIZZ)I  line 188  executed 17/20 lines
+    startAttrList()I  line 225  executed 2/2 lines
+    endAttrList()[I  line 233  executed 24/34 lines
+    getAttrPrefix(I)I  line 286  executed 4/5 lines
+    getAttrLocalpart(I)I  line 297  executed 4/5 lines
+    getAttrName(I)I  line 312  executed 4/5 lines
+    setAttrURI(II)V  line 320  executed 5/6 lines
+    getAttrURI(I)I  line 330  executed 4/5 lines
+    getAttValue(I)I  line 344  executed 4/5 lines
+    setAttType(II)V  line 363  executed 5/6 lines
+    getAttType(I)I  line 378  executed 4/5 lines
+    isSpecified(I)Z  line 393  executed 4/5 lines
+    releaseAttrList(I)V  line 405  executed 19/21 lines
+    getFirstAttr(I)I  line 439  executed 3/3 lines
+    getNextAttr(I)I  line 455  executed 6/7 lines
+    ensureCapacity(II)V  line 691  executed 11/32 lines
+  XMLContentSpec  (74 lines executed; 4 methods run, 8 never run)
+    <init>()V  line 216  executed 2/2 lines
+    clear()V  line 246  executed 4/4 lines
+    toString(Lorg/apache/xerces/framework/XMLContentSpec$Provider;Lorg/apache/xerces/utils/StringPool;I)Ljava/lang/String;  line 293  executed 25/90 lines
+    appendContentSpec(Lorg/apache/xerces/framework/XMLContentSpec$Provider;Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLContentSpec;Ljava/lang/StringBuffer;ZI)V  line 475  executed 43/78 lines
+  XMLDocumentScanner  (305 lines executed; 31 methods run, 12 never run)
+    <clinit>()V  line 86  executed 7/7 lines
+    <init>(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/readers/XMLEntityHandler$CharBuffer;)V  line 156  executed 40/40 lines
+    setEventHandler(Lorg/apache/xerces/framework/XMLDocumentScanner$EventHandler;)V  line 319  executed 2/2 lines
+    setDTDHandler(Lorg/apache/xerces/framework/XMLDocumentHandler$DTDHandler;)V  line 324  executed 2/2 lines
+    setGrammarResolver(Lorg/apache/xerces/validators/common/GrammarResolver;)V  line 329  executed 2/2 lines
+    reset(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/readers/XMLEntityHandler$CharBuffer;)V  line 338  executed 12/12 lines
+    parseSome(Z)Z  line 381  executed 3/4 lines
+    readerChange(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;I)V  line 394  executed 6/8 lines
+    endOfInput(IZ)V  line 414  executed 4/4 lines
+    scanAttValue(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;Z)I  line 443  executed 11/88 lines
+    reportFatalXMLError(II)V  line 569  executed 7/7 lines
+    reportFatalXMLError(III)V  line 577  executed 8/8 lines
+    reportFatalXMLError(IILjava/lang/String;)V  line 586  executed 8/8 lines
+    reportFatalXMLError(IIII)V  line 595  executed 9/9 lines
+    abortMarkup(II)V  line 623  executed 3/3 lines
+    abortMarkup(III)V  line 627  executed 3/3 lines
+    skipPastEndOfCurrentMarkup()V  line 639  executed 4/4 lines
+    setScannerState(I)I  line 648  executed 3/3 lines
+    restoreScannerState(I)V  line 652  executed 3/3 lines
+    scanXMLDeclOrTextDecl(Z)V  line 1519  executed 45/136 lines
+    scanElement(Lorg/apache/xerces/utils/QName;)Z  line 1734  executed 35/53 lines
+    scanCharRef()I  line 1819  executed 7/26 lines
+    scanComment()V  line 1864  executed 23/38 lines
+    scanPI(I)V  line 1920  executed 24/45 lines
+    setNamespacesEnabled(Z)V  line 1981  executed 2/2 lines
+    setValidationEnabled(Z)V  line 1991  executed 4/4 lines
+    scanElementType(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;CLorg/apache/xerces/utils/QName;)V  line 2019  executed 5/15 lines
+    scanExpectedElementType(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;CI)Z  line 2053  executed 4/4 lines
+    scanAttributeName(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;)V  line 2066  executed 4/14 lines
+    scanDoctypeDecl(Z)V  line 2100  executed 14/17 lines
+    validEncName(Ljava/lang/String;)Z  line 2244  executed 1/1 lines
+  XMLDocumentScanner$ContentDispatcher  (138 lines executed; 3 methods run, 1 never run)
+    <init>(Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 86  executed 5/5 lines
+    dispatch(Z)Z  line 921  executed 123/262 lines
+    endOfInput(IZ)V  line 1337  executed 10/43 lines
+  XMLDocumentScanner$EndOfInputDispatcher  (6 lines executed; 2 methods run, 1 never run)
+    <init>(Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 86  executed 2/2 lines
+    dispatch(Z)Z  line 1498  executed 4/4 lines
+  XMLDocumentScanner$PrologDispatcher  (47 lines executed; 3 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 86  executed 2/2 lines
+    dispatch(Z)Z  line 800  executed 38/47 lines
+    endOfInput(IZ)V  line 864  executed 7/20 lines
+  XMLDocumentScanner$TrailingMiscDispatcher  (25 lines executed; 3 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 86  executed 2/2 lines
+    dispatch(Z)Z  line 1422  executed 18/39 lines
+    endOfInput(IZ)V  line 1474  executed 5/13 lines
+  XMLDocumentScanner$XMLDeclDispatcher  (40 lines executed; 3 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 86  executed 2/2 lines
+    dispatch(Z)Z  line 685  executed 31/56 lines
+    endOfInput(IZ)V  line 762  executed 7/20 lines
+  XMLDTDScanner  (316 lines executed; 32 methods run, 39 never run)
+    <clinit>()V  line 95  executed 24/24 lines
+    <init>(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/readers/XMLEntityHandler$CharBuffer;)V  line 184  executed 48/48 lines
+    setDTDHandler(Lorg/apache/xerces/framework/XMLDocumentHandler$DTDHandler;)V  line 249  executed 2/2 lines
+    setGrammarResolver(Lorg/apache/xerces/validators/common/GrammarResolver;)V  line 254  executed 2/2 lines
+    setNamespacesEnabled(Z)V  line 259  executed 2/2 lines
+    setValidationEnabled(Z)V  line 264  executed 2/2 lines
+    setLoadExternalDTD(Z)V  line 269  executed 2/2 lines
+    getReadingExternalEntity()Z  line 281  executed 1/1 lines
+    markupDepth()I  line 299  executed 1/1 lines
+    increaseMarkupDepth()I  line 302  executed 1/1 lines
+    decreaseMarkupDepth()I  line 305  executed 1/1 lines
+    init()V  line 361  executed 6/6 lines
+    reportFatalXMLError(II)V  line 650  executed 7/7 lines
+    reportFatalXMLError(III)V  line 658  executed 8/8 lines
+    abortMarkup(II)V  line 704  executed 3/3 lines
+    abortMarkup(III)V  line 708  executed 3/3 lines
+    skipPastEndOfCurrentMarkup()V  line 720  executed 4/4 lines
+    setScannerState(I)I  line 742  executed 3/3 lines
+    restoreScannerState(I)V  line 749  executed 3/3 lines
+    readerChange(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;I)V  line 760  executed 5/8 lines
+    endOfInput(IZ)V  line 777  executed 6/54 lines
+    scanDoctypeDecl()Z  line 1078  executed 42/56 lines
+    scanExternalID(Z)Z  line 1163  executed 8/35 lines
+    scanSystemLiteral()Z  line 1218  executed 15/34 lines
+    scanDecls(Z)V  line 1389  executed 43/113 lines
+    scanElementDecl()V  line 1731  executed 22/74 lines
+    scanEntityDecl()V  line 2604  executed 31/185 lines
+    scanEntityValue(Z)I  line 2864  executed 5/6 lines
+    checkForPEReference(Z)Z  line 2998  executed 6/24 lines
+    scanElementType(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;CLorg/apache/xerces/utils/QName;)V  line 3063  executed 4/15 lines
+    checkForElementTypeWithPEReference(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;CLorg/apache/xerces/utils/QName;)V  line 3085  executed 4/15 lines
+    checkForNameWithPEReference(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;C)I  line 3134  executed 2/2 lines
+  XMLParser  (142 lines executed; 17 methods run, 47 never run)
+    <clinit>()V  line 95  executed 26/26 lines
+    <init>(Lorg/apache/xerces/utils/StringPool;)V  line 160  executed 22/23 lines
+    <init>()V  line 204  executed 2/2 lines
+    initHandlers(ZLorg/apache/xerces/framework/XMLDocumentHandler;Lorg/apache/xerces/framework/XMLDocumentHandler$DTDHandler;)V  line 229  executed 3/3 lines
+    parseSomeSetup(Lorg/xml/sax/InputSource;)Z  line 310  executed 5/5 lines
+    getLocator()Lorg/xml/sax/Locator;  line 350  executed 1/1 lines
+    setValidation(Z)V  line 434  executed 5/8 lines
+    setNamespaces(Z)V  line 556  executed 4/5 lines
+    getNamespaces()Z  line 575  executed 1/1 lines
+    setContinueAfterFatalError(Z)V  line 938  executed 2/2 lines
+    resetOrCopy()V  line 1017  executed 9/9 lines
+    setEntityResolver(Lorg/xml/sax/EntityResolver;)V  line 1045  executed 2/2 lines
+    getEntityResolver()Lorg/xml/sax/EntityResolver;  line 1057  executed 1/1 lines
+    setErrorHandler(Lorg/xml/sax/ErrorHandler;)V  line 1065  executed 2/2 lines
+    parse(Lorg/xml/sax/InputSource;)V  line 1090  executed 12/13 lines
+    reportError(Lorg/xml/sax/Locator;Ljava/lang/String;II[Ljava/lang/Object;I)V  line 1206  executed 17/25 lines
+    setFeature(Ljava/lang/String;Z)V  line 1283  executed 28/55 lines
+
+org.apache.xerces.msg  (283 lines executed)
+  DatatypeMessages  (31 lines executed; 3 methods run, 0 never run)
+    <clinit>()V  line 69  executed 29/29 lines
+    <init>()V  line 69  executed 1/1 lines
+    getContents()[[Ljava/lang/Object;  line 105  executed 1/1 lines
+  ImplementationMessages  (22 lines executed; 3 methods run, 0 never run)
+    <clinit>()V  line 68  executed 20/20 lines
+    <init>()V  line 68  executed 1/1 lines
+    getContents()[[Ljava/lang/Object;  line 97  executed 1/1 lines
+  SchemaMessages  (61 lines executed; 3 methods run, 0 never run)
+    <clinit>()V  line 68  executed 59/59 lines
+    <init>()V  line 68  executed 1/1 lines
+    getContents()[[Ljava/lang/Object;  line 135  executed 1/1 lines
+  XMLMessages  (169 lines executed; 3 methods run, 0 never run)
+    <clinit>()V  line 68  executed 167/167 lines
+    <init>()V  line 68  executed 1/1 lines
+    getContents()[[Ljava/lang/Object;  line 289  executed 1/1 lines
+
+org.apache.xerces.parsers  (253 lines executed)
+  DOMParser  (253 lines executed; 32 methods run, 30 never run)
+    <clinit>()V  line 113  executed 9/9 lines
+    <init>()V  line 219  executed 8/10 lines
+    getDocument()Lorg/w3c/dom/Document;  line 246  executed 1/1 lines
+    resetOrCopy()V  line 331  executed 3/3 lines
+    init()V  line 346  executed 22/22 lines
+    setDeferNodeExpansion(Z)V  line 394  executed 2/2 lines
+    getDeferNodeExpansion()Z  line 407  executed 1/1 lines
+    setCreateEntityReferenceNodes(Z)V  line 425  executed 2/2 lines
+    setIncludeIgnorableWhitespace(Z)V  line 460  executed 2/2 lines
+    setDocumentClassName(Ljava/lang/String;)V  line 493  executed 6/11 lines
+    getDocumentClassName()Ljava/lang/String;  line 529  executed 1/1 lines
+    setFeature(Ljava/lang/String;Z)V  line 568  executed 12/19 lines
+    startDocument()V  line 894  executed 16/42 lines
+    endDocument()V  line 962  executed 5/5 lines
+    xmlDecl(III)V  line 975  executed 6/10 lines
+    startNamespaceDeclScope(II)V  line 1032  executed 1/1 lines
+    endNamespaceDeclScope(I)V  line 1035  executed 1/1 lines
+    startElement(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/framework/XMLAttrList;I)V  line 1040  executed 48/89 lines
+    endElement(Lorg/apache/xerces/utils/QName;)V  line 1197  executed 4/6 lines
+    characters(I)V  line 1215  executed 12/16 lines
+    ignorableWhitespace(I)V  line 1262  executed 9/21 lines
+    processingInstruction(II)V  line 1318  executed 6/8 lines
+    comment(I)V  line 1338  executed 5/8 lines
+    startCDATA()V  line 1375  executed 2/2 lines
+    endCDATA()V  line 1380  executed 2/2 lines
+    startEntityReference(III)V  line 1389  executed 16/20 lines
+    endEntityReference(III)V  line 1437  executed 25/44 lines
+    startDTD(Lorg/apache/xerces/utils/QName;II)V  line 1541  executed 10/48 lines
+    internalSubset(I)V  line 1610  executed 3/5 lines
+    endDTD()V  line 1630  executed 3/7 lines
+    elementDecl(Lorg/apache/xerces/utils/QName;IILorg/apache/xerces/framework/XMLContentSpec$Provider;)V  line 1648  executed 2/168 lines
+    internalEntityDecl(II)V  line 2388  executed 8/31 lines
+
+org.apache.xerces.readers  (2055 lines executed)
+  AbstractCharReader  (444 lines executed; 30 methods run, 2 never run)
+    <clinit>()V  line 80  executed 2/2 lines
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLorg/apache/xerces/utils/StringPool;)V  line 91  executed 13/13 lines
+    changeReaders()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 150  executed 4/4 lines
+    addString(II)I  line 190  executed 3/3 lines
+    addSymbol(II)I  line 204  executed 2/3 lines
+    lookingAtChar(CZ)Z  line 213  executed 13/13 lines
+    lookingAtValidChar(Z)Z  line 237  executed 16/38 lines
+    lookingAtSpace(Z)Z  line 292  executed 17/21 lines
+    skipToChar(C)V  line 327  executed 9/19 lines
+    skipPastSpaces()V  line 355  executed 11/11 lines
+    skipPastName(C)V  line 375  executed 10/21 lines
+    skipPastNmtoken(C)V  line 410  executed 8/14 lines
+    skippedString([C)Z  line 434  executed 13/39 lines
+    scanInvalidChar()I  line 486  executed 8/32 lines
+    scanCharRef(Z)I  line 532  executed 31/41 lines
+    scanStringLiteral()I  line 591  executed 8/10 lines
+    scanAttValue(CZ)I  line 615  executed 11/15 lines
+    scanEntityValue(IZ)I  line 650  executed 10/16 lines
+    scanName(C)I  line 680  executed 25/43 lines
+    scanExpectedName(CLorg/apache/xerces/utils/StringPool$CharArrayRange;)Z  line 739  executed 15/25 lines
+    scanQName(CLorg/apache/xerces/utils/QName;)V  line 775  executed 45/75 lines
+    scanContent(Lorg/apache/xerces/utils/QName;)I  line 888  executed 88/167 lines
+    recognizeMarkup(I)I  line 1144  executed 28/40 lines
+    recognizeReference(I)I  line 1207  executed 6/7 lines
+    skipMultiByteCharData(I)Z  line 1228  executed 8/21 lines
+    skipAsciiCharData()I  line 1261  executed 24/24 lines
+    callCharDataHandler(IIZ)V  line 1300  executed 7/31 lines
+    slowLoadNextChar()I  line 1362  executed 4/8 lines
+    loadNextChar()I  line 1381  executed 4/4 lines
+    atEOF(I)Z  line 1394  executed 1/1 lines
+  CharReader  (93 lines executed; 4 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLjava/io/Reader;Lorg/apache/xerces/utils/StringPool;)V  line 82  executed 11/11 lines
+    fillCurrentChunk()I  line 111  executed 42/80 lines
+    copyNormalize([CI[CI)Z  line 286  executed 37/45 lines
+    exitNormalize(IIZ)Z  line 350  executed 3/3 lines
+  DefaultEntityHandler  (294 lines executed; 32 methods run, 30 never run)
+    <init>(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;)V  line 111  executed 30/30 lines
+    setEventHandler(Lorg/apache/xerces/readers/DefaultEntityHandler$EventHandler;)V  line 144  executed 2/2 lines
+    setCharDataHandler(Lorg/apache/xerces/readers/XMLEntityHandler$CharDataHandler;)V  line 148  executed 2/2 lines
+    getCharDataHandler()Lorg/apache/xerces/readers/XMLEntityHandler$CharDataHandler;  line 153  executed 1/1 lines
+    setSendCharDataAsCharArray(Z)V  line 159  executed 3/3 lines
+    reset(Lorg/apache/xerces/utils/StringPool;)V  line 175  executed 16/16 lines
+    addInternalEntityDecl(IIZ)I  line 222  executed 2/2 lines
+    lookupEntity(I)I  line 261  executed 2/2 lines
+    externalReferenceInContent(I)Z  line 274  executed 3/11 lines
+    getEntityValue(I)I  line 302  executed 2/2 lines
+    getEntityReader()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 340  executed 1/1 lines
+    setEntityResolver(Lorg/xml/sax/EntityResolver;)V  line 359  executed 2/2 lines
+    getEntityResolver()Lorg/xml/sax/EntityResolver;  line 370  executed 1/1 lines
+    expandSystemId(Ljava/lang/String;)Ljava/lang/String;  line 387  executed 1/1 lines
+    expandSystemId(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;  line 390  executed 22/25 lines
+    fixURI(Ljava/lang/String;)Ljava/lang/String;  line 460  executed 8/8 lines
+    startReadingFromDocument(Lorg/xml/sax/InputSource;)Z  line 478  executed 45/73 lines
+    startReadingFromExternalSubset(Ljava/lang/String;Ljava/lang/String;I)V  line 560  executed 12/12 lines
+    startReadingFromEntity(III)Z  line 587  executed 33/67 lines
+    startReadingFromInternalEntity(IZ)V  line 705  executed 5/5 lines
+    startReadingFromExternalEntity(ZI)Z  line 741  executed 29/87 lines
+    pushNullReader()V  line 845  executed 18/18 lines
+    pushReader()V  line 865  executed 16/16 lines
+    popReader()V  line 883  executed 14/15 lines
+    pushEntity(ZI)Z  line 928  executed 11/18 lines
+    popEntity()V  line 968  executed 2/2 lines
+    getReaderId()I  line 979  executed 1/1 lines
+    getPublicId()Ljava/lang/String;  line 999  executed 1/1 lines
+    getSystemId()Ljava/lang/String;  line 1007  executed 1/1 lines
+    getLineNumber()I  line 1015  executed 1/1 lines
+    getColumnNumber()I  line 1023  executed 1/1 lines
+    changeReaders()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 1031  executed 6/6 lines
+  DefaultEntityHandler$EntityPool  (86 lines executed; 9 methods run, 11 never run)
+    <init>(Lorg/apache/xerces/readers/DefaultEntityHandler;Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;Z)V  line 84  executed 24/24 lines
+    reset(Lorg/apache/xerces/utils/StringPool;)V  line 1179  executed 11/12 lines
+    createInternalEntity(Ljava/lang/String;Ljava/lang/String;)V  line 1196  executed 11/11 lines
+    ensureCapacity(I)V  line 1211  executed 11/32 lines
+    addEntityDecl(IIIIIIZ)I  line 1250  executed 12/12 lines
+    lookupEntity(I)I  line 1286  executed 8/11 lines
+    isExternalEntity(I)Z  line 1301  executed 3/3 lines
+    isUnparsedEntity(I)Z  line 1306  executed 3/3 lines
+    getEntityValue(I)I  line 1321  executed 3/3 lines
+  DefaultEntityHandler$NullReader  (7 lines executed; 6 methods run, 20 never run)
+    <init>(Lorg/apache/xerces/readers/DefaultEntityHandler;)V  line 84  executed 2/2 lines
+    lookingAtChar(CZ)Z  line 1072  executed 1/1 lines
+    lookingAtValidChar(Z)Z  line 1075  executed 1/1 lines
+    lookingAtSpace(Z)Z  line 1078  executed 1/1 lines
+    skipPastSpaces()V  line 1082  executed 1/1 lines
+    scanInvalidChar()I  line 1092  executed 1/1 lines
+  DefaultEntityHandler$ReaderState  (2 lines executed; 1 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/readers/DefaultEntityHandler;)V  line 84  executed 2/2 lines
+  DefaultReaderFactory  (28 lines executed; 6 methods run, 3 never run)
+    <init>()V  line 80  executed 4/4 lines
+    setSendCharDataAsCharArray(Z)V  line 106  executed 2/2 lines
+    createReader(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;Lorg/xml/sax/InputSource;Ljava/lang/String;ZLorg/apache/xerces/utils/StringPool;)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 133  executed 17/19 lines
+    createCharReader(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLjava/io/Reader;Lorg/apache/xerces/utils/StringPool;)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 186  executed 1/1 lines
+    createUTF8Reader(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLjava/io/InputStream;Lorg/apache/xerces/utils/StringPool;)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 211  executed 2/2 lines
+    createStringReader(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZIIILorg/apache/xerces/utils/StringPool;Z)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 244  executed 2/2 lines
+  EBCDICRecognizer  (9 lines executed; 2 methods run, 0 never run)
+    <init>()V  line 72  executed 1/1 lines
+    recognize(Lorg/apache/xerces/readers/XMLEntityReaderFactory;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/ChunkyByteArray;ZZ)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 85  executed 8/31 lines
+  MIME2Java  (216 lines executed; 2 methods run, 1 never run)
+    <clinit>()V  line 524  executed 215/216 lines
+    convert(Ljava/lang/String;)Ljava/lang/String;  line 784  executed 1/1 lines
+  StringReader  (197 lines executed; 19 methods run, 10 never run)
+    <clinit>()V  line 85  executed 7/7 lines
+    createStringReader(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZIIILorg/apache/xerces/utils/StringPool;Z)Lorg/apache/xerces/readers/StringReader;  line 111  executed 10/10 lines
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZIIILorg/apache/xerces/utils/StringPool;Z)V  line 127  executed 14/17 lines
+    init(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZIIILorg/apache/xerces/utils/StringPool;Z)V  line 144  executed 10/13 lines
+    addString(II)I  line 167  executed 2/3 lines
+    loadNextChar()I  line 201  executed 5/7 lines
+    changeReaders()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 217  executed 7/7 lines
+    lookingAtChar(CZ)Z  line 231  executed 10/13 lines
+    lookingAtValidChar(Z)Z  line 256  executed 7/35 lines
+    lookingAtSpace(Z)Z  line 313  executed 7/10 lines
+    skipPastSpaces()V  line 349  executed 5/12 lines
+    scanCharRef(Z)I  line 455  executed 20/35 lines
+    scanAttValue(CZ)I  line 524  executed 10/15 lines
+    scanExpectedName(CLorg/apache/xerces/utils/StringPool$CharArrayRange;)Z  line 628  executed 11/16 lines
+    scanQName(CLorg/apache/xerces/utils/QName;)V  line 656  executed 24/31 lines
+    recognizeMarkup(I)I  line 744  executed 5/34 lines
+    recognizeReference(I)I  line 796  executed 4/6 lines
+    scanContent(Lorg/apache/xerces/utils/QName;)I  line 812  executed 32/87 lines
+    callCharDataHandler(IIZ)V  line 959  executed 7/11 lines
+  UCSRecognizer  (8 lines executed; 2 methods run, 0 never run)
+    <init>()V  line 70  executed 1/1 lines
+    recognize(Lorg/apache/xerces/readers/XMLEntityReaderFactory;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/ChunkyByteArray;ZZ)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 83  executed 7/26 lines
+  UTF8Reader  (515 lines executed; 27 methods run, 14 never run)
+    <clinit>()V  line 93  executed 11/11 lines
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLjava/io/InputStream;Lorg/apache/xerces/utils/StringPool;)V  line 102  executed 19/19 lines
+    addString(II)I  line 114  executed 2/3 lines
+    addSymbol(II)I  line 122  executed 2/3 lines
+    slowLoadNextByte()I  line 144  executed 4/8 lines
+    loadNextByte()I  line 156  executed 4/6 lines
+    atEOF(I)Z  line 176  executed 1/1 lines
+    changeReaders()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 182  executed 6/6 lines
+    lookingAtChar(CZ)Z  line 193  executed 17/37 lines
+    lookingAtValidChar(Z)Z  line 278  executed 10/98 lines
+    lookingAtSpace(Z)Z  line 461  executed 27/38 lines
+    skipPastSpaces()V  line 577  executed 22/29 lines
+    skipPastName(C)V  line 688  executed 9/21 lines
+    skippedString([C)Z  line 741  executed 13/37 lines
+    scanStringLiteral()I  line 887  executed 8/10 lines
+    scanAttValue(CZ)I  line 925  executed 21/29 lines
+    scanQName(CLorg/apache/xerces/utils/QName;)V  line 1305  executed 38/77 lines
+    scanName(C)I  line 1506  executed 10/64 lines
+    scanMatchingName(III)I  line 1627  executed 53/154 lines
+    recognizeMarkup(ILorg/apache/xerces/utils/QName;)I  line 1839  executed 60/113 lines
+    recognizeReference(I)I  line 2045  executed 3/7 lines
+    scanContent(Lorg/apache/xerces/utils/QName;)I  line 2062  executed 106/288 lines
+    skipMultiByteCharData(I)Z  line 2560  executed 12/28 lines
+    skipAsciiCharData()I  line 2652  executed 26/30 lines
+    characters(II)V  line 2705  executed 4/6 lines
+    whitespace(II)V  line 2716  executed 4/6 lines
+    fillCurrentChunk()I  line 2745  executed 23/33 lines
+  UTF8Recognizer  (29 lines executed; 2 methods run, 0 never run)
+    <init>()V  line 73  executed 2/2 lines
+    recognize(Lorg/apache/xerces/readers/XMLEntityReaderFactory;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/ChunkyByteArray;ZZ)Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 86  executed 27/46 lines
+  UTF8Recognizer$XMLDeclReader  (43 lines executed; 6 methods run, 15 never run)
+    <init>(Lorg/apache/xerces/readers/UTF8Recognizer;Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZLorg/apache/xerces/utils/ChunkyByteArray;Lorg/apache/xerces/utils/StringPool;)V  line 73  executed 7/7 lines
+    lookingAtChar(CZ)Z  line 175  executed 5/5 lines
+    lookingAtSpace(Z)Z  line 182  executed 5/6 lines
+    skipPastSpaces()V  line 190  executed 5/5 lines
+    skippedString([C)Z  line 198  executed 6/7 lines
+    scanStringLiteral()I  line 209  executed 15/17 lines
+  XMLDeclRecognizer  (27 lines executed; 4 methods run, 0 never run)
+    <clinit>()V  line 79  executed 4/4 lines
+    <init>()V  line 79  executed 1/1 lines
+    registerDefaultRecognizers(Ljava/util/Stack;)V  line 86  executed 4/4 lines
+    prescanXMLDeclOrTextDecl(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;Z)I  line 137  executed 18/28 lines
+  XMLEntityReader  (57 lines executed; 9 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;Z)V  line 72  executed 14/14 lines
+    <init>(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZII)V  line 72  executed 16/16 lines
+    init(Lorg/apache/xerces/readers/XMLEntityHandler;Lorg/apache/xerces/framework/XMLErrorReporter;ZII)V  line 105  executed 11/11 lines
+    currentOffset()I  line 124  executed 1/1 lines
+    getLineNumber()I  line 133  executed 3/3 lines
+    getColumnNumber()I  line 145  executed 1/1 lines
+    setInCDSect(Z)V  line 151  executed 2/2 lines
+    getInCDSect()Z  line 159  executed 1/1 lines
+    changeReaders()Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;  line 166  executed 8/8 lines
+
+org.apache.xerces.utils  (1436 lines executed)
+  CharDataChunk  (97 lines executed; 17 methods run, 2 never run)
+    <clinit>()V  line 71  executed 2/2 lines
+    createChunk(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/CharDataChunk;)Lorg/apache/xerces/utils/CharDataChunk;  line 93  executed 14/14 lines
+    toCharArray()[C  line 164  executed 1/1 lines
+    setCharArray([C)V  line 171  executed 2/2 lines
+    nextChunk()Lorg/apache/xerces/utils/CharDataChunk;  line 181  executed 1/1 lines
+    clearPreviousChunk()Z  line 198  executed 6/6 lines
+    releaseChunk()V  line 211  executed 2/2 lines
+    addString(II)I  line 222  executed 10/11 lines
+    addSymbol(III)I  line 245  executed 16/17 lines
+    toString(II)Ljava/lang/String;  line 304  executed 15/15 lines
+    releaseString(II)V  line 340  executed 2/2 lines
+    equalsString(II[CII)Z  line 354  executed 5/22 lines
+    <init>()V  line 398  executed 2/2 lines
+    addRef()V  line 402  executed 2/2 lines
+    removeRef()V  line 408  executed 9/9 lines
+    clearNextChunk()V  line 426  executed 4/4 lines
+    setNextChunk(Lorg/apache/xerces/utils/CharDataChunk;)V  line 434  executed 4/5 lines
+  ChunkyByteArray  (48 lines executed; 6 methods run, 2 never run)
+    <init>(Ljava/io/InputStream;)V  line 96  executed 7/7 lines
+    read([BII)I  line 129  executed 14/17 lines
+    rewind()V  line 155  executed 2/2 lines
+    byteAt(I)B  line 166  executed 3/13 lines
+    close()V  line 203  executed 4/4 lines
+    fill()V  line 214  executed 18/18 lines
+  ChunkyCharArray  (8 lines executed; 1 methods run, 7 never run)
+    <init>(Lorg/apache/xerces/utils/StringPool;)V  line 71  executed 8/8 lines
+  Hash2intTable  (39 lines executed; 3 methods run, 0 never run)
+    <init>()V  line 65  executed 2/2 lines
+    put(IIII)V  line 73  executed 25/34 lines
+    get(III)I  line 118  executed 12/12 lines
+  ImplementationMessages  (37 lines executed; 3 methods run, 2 never run)
+    <clinit>()V  line 68  executed 21/21 lines
+    <init>()V  line 68  executed 3/3 lines
+    createMessage(Ljava/util/Locale;II[Ljava/lang/Object;)Ljava/lang/String;  line 98  executed 13/20 lines
+  IntStack  (13 lines executed; 6 methods run, 2 never run)
+    <init>()V  line 67  executed 1/1 lines
+    size()I  line 85  executed 1/1 lines
+    push(I)V  line 89  executed 3/3 lines
+    pop()I  line 101  executed 1/1 lines
+    clear()V  line 105  executed 2/2 lines
+    ensureCapacity(I)Z  line 137  executed 5/9 lines
+  NamespacesScope  (40 lines executed; 5 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/utils/NamespacesScope$NamespacesHandler;)V  line 94  executed 7/7 lines
+    setNamespaceForPrefix(II)V  line 120  executed 11/11 lines
+    getNamespaceForPrefix(I)I  line 139  executed 6/6 lines
+    increaseDepth()V  line 152  executed 9/9 lines
+    decreaseDepth()V  line 166  executed 7/7 lines
+  QName  (21 lines executed; 6 methods run, 6 never run)
+    <init>()V  line 99  executed 2/2 lines
+    <init>(IIII)V  line 109  executed 2/2 lines
+    setValues(Lorg/apache/xerces/utils/QName;)V  line 123  executed 5/5 lines
+    setValues(III)V  line 141  executed 2/2 lines
+    setValues(IIII)V  line 146  executed 5/5 lines
+    clear()V  line 164  executed 5/5 lines
+  StringHasher  (17 lines executed; 4 methods run, 1 never run)
+    hashString(Ljava/lang/String;I)I  line 82  executed 6/6 lines
+    hashChars([CII)I  line 99  executed 6/6 lines
+    hashChar(II)I  line 118  executed 3/3 lines
+    finishHash(I)I  line 130  executed 2/2 lines
+  StringPool  (244 lines executed; 19 methods run, 11 never run)
+    <init>()V  line 106  executed 16/17 lines
+    ensureCapacity(II)V  line 169  executed 26/41 lines
+    addString(Ljava/lang/String;)I  line 218  executed 15/15 lines
+    addString(Lorg/apache/xerces/utils/StringPool$StringProducer;II)I  line 243  executed 15/15 lines
+    getSymbolCache()Lorg/apache/xerces/utils/SymbolCache;  line 267  executed 1/1 lines
+    resetShuffleCount()V  line 271  executed 2/2 lines
+    createNonMatchingSymbol(II[II)I  line 293  executed 17/21 lines
+    hashSymbol([IIII)V  line 320  executed 22/22 lines
+    addSymbol(Ljava/lang/String;)I  line 347  executed 35/37 lines
+    lookupSymbol(Lorg/apache/xerces/utils/StringPool$StringProducer;III)I  line 447  executed 13/13 lines
+    addNewSymbol(Ljava/lang/String;I)I  line 466  executed 19/19 lines
+    addSymbol(I)I  line 495  executed 12/13 lines
+    createCharArrayRange()Lorg/apache/xerces/utils/StringPool$CharArrayRange;  line 519  executed 1/1 lines
+    getCharArrayRange(ILorg/apache/xerces/utils/StringPool$CharArrayRange;)V  line 521  executed 7/11 lines
+    equalNames(II)Z  line 535  executed 3/3 lines
+    releaseStringInternal(II)V  line 644  executed 7/7 lines
+    releaseString(I)V  line 658  executed 7/9 lines
+    toString(I)Ljava/lang/String;  line 673  executed 15/16 lines
+    orphanString(I)Ljava/lang/String;  line 697  executed 11/12 lines
+  StringPool$CharArrayRange  (2 lines executed; 1 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/utils/StringPool;)V  line 64  executed 2/2 lines
+  SymbolCache  (89 lines executed; 4 methods run, 2 never run)
+    <init>()V  line 79  executed 7/7 lines
+    getSymbolChars()[C  line 156  executed 1/1 lines
+    createSymbol(III[II)Ljava/lang/String;  line 163  executed 5/7 lines
+    addSymbolToCache(Ljava/lang/String;II)I  line 173  executed 76/94 lines
+  URI  (243 lines executed; 30 methods run, 12 never run)
+    <clinit>()V  line 94  executed 2/2 lines
+    <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V  line 138  executed 20/31 lines
+    <init>(Lorg/apache/xerces/utils/URI;Ljava/lang/String;)V  line 138  executed 9/9 lines
+    <init>(Ljava/lang/String;)V  line 192  executed 2/2 lines
+    <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V  line 260  executed 2/2 lines
+    initialize(Lorg/apache/xerces/utils/URI;Ljava/lang/String;)V  line 362  executed 60/85 lines
+    initializeScheme(Ljava/lang/String;)V  line 548  executed 13/15 lines
+    initializeAuthority(Ljava/lang/String;)V  line 581  executed 30/40 lines
+    initializePath(Ljava/lang/String;)V  line 652  executed 16/59 lines
+    getScheme()Ljava/lang/String;  line 747  executed 1/1 lines
+    getSchemeSpecificPart()Ljava/lang/String;  line 757  executed 12/20 lines
+    getUserinfo()Ljava/lang/String;  line 800  executed 1/1 lines
+    getHost()Ljava/lang/String;  line 809  executed 1/1 lines
+    getPort()I  line 818  executed 1/1 lines
+    getPath()Ljava/lang/String;  line 858  executed 1/1 lines
+    setScheme(Ljava/lang/String;)V  line 892  executed 4/7 lines
+    setUserinfo(Ljava/lang/String;)V  line 913  executed 4/23 lines
+    setHost(Ljava/lang/String;)V  line 958  executed 7/8 lines
+    setPort(I)V  line 981  executed 5/8 lines
+    setPath(Ljava/lang/String;)V  line 1008  executed 3/6 lines
+    setQueryString(Ljava/lang/String;)V  line 1080  executed 3/13 lines
+    setFragment(Ljava/lang/String;)V  line 1112  executed 3/13 lines
+    toString()Ljava/lang/String;  line 1175  executed 6/6 lines
+    isConformantSchemeName(Ljava/lang/String;)Z  line 1206  executed 6/10 lines
+    isWellFormedAddress(Ljava/lang/String;)Z  line 1238  executed 24/34 lines
+    isDigit(C)Z  line 1314  executed 1/1 lines
+    isAlpha(C)Z  line 1335  executed 2/2 lines
+    isAlphanum(C)Z  line 1345  executed 1/1 lines
+    isReservedCharacter(C)Z  line 1355  executed 1/1 lines
+    isUnreservedCharacter(C)Z  line 1364  executed 2/2 lines
+  URI$MalformedURIException  (2 lines executed; 1 methods run, 1 never run)
+    <init>(Ljava/lang/String;)V  line 118  executed 2/2 lines
+  UTF8DataChunk  (155 lines executed; 18 methods run, 3 never run)
+    <clinit>()V  line 66  executed 4/4 lines
+    createChunk(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/UTF8DataChunk;)Lorg/apache/xerces/utils/UTF8DataChunk;  line 78  executed 9/9 lines
+    toByteArray()[B  line 94  executed 1/1 lines
+    setByteArray([B)V  line 99  executed 2/2 lines
+    nextChunk()Lorg/apache/xerces/utils/UTF8DataChunk;  line 106  executed 1/1 lines
+    clearPreviousChunk()Z  line 112  executed 6/6 lines
+    releaseChunk()V  line 125  executed 2/2 lines
+    releaseString(II)V  line 132  executed 2/2 lines
+    toString(II)Ljava/lang/String;  line 140  executed 45/115 lines
+    equalsString(II[CII)Z  line 282  executed 15/62 lines
+    addString(II)I  line 364  executed 11/13 lines
+    addSymbol(III)I  line 384  executed 17/19 lines
+    getHashcode(II)I  line 486  executed 9/26 lines
+    init(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/UTF8DataChunk;)V  line 522  executed 10/10 lines
+    <init>(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/utils/UTF8DataChunk;)V  line 537  executed 3/3 lines
+    addRef()V  line 558  executed 2/2 lines
+    removeRef()V  line 565  executed 9/9 lines
+    setNextChunk(Lorg/apache/xerces/utils/UTF8DataChunk;)V  line 586  executed 7/8 lines
+  XMLCharacterProperties  (190 lines executed; 6 methods run, 4 never run)
+    <clinit>()V  line 72  executed 149/149 lines
+    validEncName(Ljava/lang/String;)Z  line 108  executed 8/11 lines
+    validName(Ljava/lang/String;)Z  line 153  executed 10/17 lines
+    validNCName(Ljava/lang/String;)Z  line 185  executed 10/17 lines
+    initCharFlags()V  line 339  executed 6/6 lines
+    setFlagForRange([CB)V  line 347  executed 7/7 lines
+  XMLMessages  (191 lines executed; 3 methods run, 2 never run)
+    <clinit>()V  line 69  executed 175/175 lines
+    <init>()V  line 69  executed 3/3 lines
+    createMessage(Ljava/util/Locale;II[Ljava/lang/Object;)Ljava/lang/String;  line 100  executed 13/20 lines
+
+org.apache.xerces.utils.regex  (683 lines executed)
+  Op  (9 lines executed; 6 methods run, 18 never run)
+    <clinit>()V  line 65  executed 2/2 lines
+    createChar(I)Lorg/apache/xerces/utils/regex/Op$CharOp;  line 96  executed 1/1 lines
+    createUnion(I)Lorg/apache/xerces/utils/regex/Op$UnionOp;  line 111  executed 1/1 lines
+    createClosure(I)Lorg/apache/xerces/utils/regex/Op$ChildOp;  line 115  executed 1/1 lines
+    createRange(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Op$RangeOp;  line 127  executed 1/1 lines
+    <init>(I)V  line 166  executed 3/3 lines
+  Op$CharOp  (4 lines executed; 2 methods run, 0 never run)
+    <init>(II)V  line 198  executed 3/3 lines
+    getData()I  line 203  executed 1/1 lines
+  Op$ChildOp  (5 lines executed; 3 methods run, 0 never run)
+    <init>(I)V  line 228  executed 2/2 lines
+    setChild(Lorg/apache/xerces/utils/regex/Op;)V  line 231  executed 2/2 lines
+    getChild()Lorg/apache/xerces/utils/regex/Op;  line 235  executed 1/1 lines
+  Op$ModifierOp  (5 lines executed; 2 methods run, 1 never run)
+    <init>(III)V  line 242  executed 4/4 lines
+    getData()I  line 248  executed 1/1 lines
+  Op$RangeOp  (4 lines executed; 2 methods run, 0 never run)
+    <init>(ILorg/apache/xerces/utils/regex/Token;)V  line 257  executed 3/3 lines
+    getToken()Lorg/apache/xerces/utils/regex/RangeToken;  line 262  executed 1/1 lines
+  Op$UnionOp  (7 lines executed; 4 methods run, 0 never run)
+    <init>(II)V  line 210  executed 3/3 lines
+    addElement(Lorg/apache/xerces/utils/regex/Op;)V  line 214  executed 2/2 lines
+    size()I  line 218  executed 1/1 lines
+    elementAt(I)Lorg/apache/xerces/utils/regex/Op;  line 221  executed 1/1 lines
+  ParserForXMLSchema  (55 lines executed; 7 methods run, 32 never run)
+    <clinit>()V  line 70  executed 3/3 lines
+    <init>()V  line 72  executed 1/1 lines
+    processStar(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token;  line 121  executed 2/2 lines
+    processPlus(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token;  line 126  executed 2/2 lines
+    checkQuestion(I)Z  line 138  executed 1/1 lines
+    processParen()Lorg/apache/xerces/utils/regex/Token;  line 141  executed 5/5 lines
+    parseCharacterClass(Z)Lorg/apache/xerces/utils/regex/RangeToken;  line 209  executed 41/78 lines
+  RangeToken  (104 lines executed; 11 methods run, 7 never run)
+    <init>(I)V  line 69  executed 5/5 lines
+    addRange(II)V  line 79  executed 24/26 lines
+    isSorted()Z  line 116  executed 1/1 lines
+    setSorted(Z)V  line 118  executed 3/3 lines
+    isCompacted()Z  line 123  executed 1/1 lines
+    setCompacted()V  line 125  executed 2/2 lines
+    sortRanges()V  line 129  executed 14/16 lines
+    compactRanges()V  line 159  executed 16/61 lines
+    complementRanges(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token;  line 451  executed 22/25 lines
+    match(I)Z  line 526  executed 4/15 lines
+    createMap()V  line 549  executed 12/16 lines
+  RegexParser  (110 lines executed; 11 methods run, 39 never run)
+    <init>()V  line 115  executed 5/5 lines
+    setLocale(Ljava/util/Locale;)V  line 127  executed 3/6 lines
+    isSet(I)Z  line 141  executed 1/1 lines
+    parse(Ljava/lang/String;I)Lorg/apache/xerces/utils/regex/Token;  line 146  executed 13/20 lines
+    setContext(I)V  line 179  executed 2/2 lines
+    read()I  line 184  executed 1/1 lines
+    next()V  line 187  executed 29/88 lines
+    parseRegex()Lorg/apache/xerces/utils/regex/Token;  line 323  executed 10/10 lines
+    parseTerm()Lorg/apache/xerces/utils/regex/Token;  line 342  executed 11/12 lines
+    parseFactor()Lorg/apache/xerces/utils/regex/Token;  line 616  executed 26/59 lines
+    parseAtom()Lorg/apache/xerces/utils/regex/Token;  line 714  executed 9/40 lines
+  RegularExpression  (129 lines executed; 11 methods run, 42 never run)
+    <clinit>()V  line 522  executed 2/2 lines
+    compile(Lorg/apache/xerces/utils/regex/Token;)V  line 528  executed 4/5 lines
+    compile(Lorg/apache/xerces/utils/regex/Token;Lorg/apache/xerces/utils/regex/Op;Z)Lorg/apache/xerces/utils/regex/Op;  line 540  executed 36/95 lines
+    matches(Ljava/lang/String;)Z  line 1412  executed 1/1 lines
+    matches(Ljava/lang/String;IILorg/apache/xerces/utils/regex/Match;)Z  line 1448  executed 19/93 lines
+    matchString(Lorg/apache/xerces/utils/regex/RegularExpression$Context;Lorg/apache/xerces/utils/regex/Op;III)I  line 1622  executed 35/262 lines
+    <init>(Ljava/lang/String;Ljava/lang/String;)V  line 2796  executed 9/9 lines
+    prepare()V  line 2855  executed 10/36 lines
+    isSet(II)Z  line 2996  executed 1/1 lines
+    setPattern(Ljava/lang/String;I)V  line 3035  executed 10/10 lines
+    setPattern(Ljava/lang/String;Ljava/lang/String;)V  line 3050  executed 2/2 lines
+  RegularExpression$Context  (14 lines executed; 3 methods run, 2 never run)
+    <init>()V  line 2818  executed 2/2 lines
+    resetCommon(I)V  line 2824  executed 7/7 lines
+    reset(Ljava/lang/String;III)V  line 2838  executed 5/5 lines
+  REUtil  (15 lines executed; 4 methods run, 12 never run)
+    <clinit>()V  line 63  executed 2/2 lines
+    isHighSurrogate(I)Z  line 76  executed 1/1 lines
+    getOptionValue(I)I  line 97  executed 5/23 lines
+    parseOptions(Ljava/lang/String;)I  line 135  executed 7/8 lines
+  Token  (172 lines executed; 12 methods run, 37 never run)
+    <clinit>()V  line 66  executed 137/137 lines
+    createParen(Lorg/apache/xerces/utils/regex/Token;I)Lorg/apache/xerces/utils/regex/Token$ParenToken;  line 153  executed 2/2 lines
+    createClosure(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token$ClosureToken;  line 157  executed 2/2 lines
+    createConcat(Lorg/apache/xerces/utils/regex/Token;Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token$ConcatToken;  line 165  executed 2/2 lines
+    createConcat()Lorg/apache/xerces/utils/regex/Token$UnionToken;  line 169  executed 2/2 lines
+    createUnion()Lorg/apache/xerces/utils/regex/Token$UnionToken;  line 173  executed 2/2 lines
+    createRange()Lorg/apache/xerces/utils/regex/RangeToken;  line 180  executed 2/2 lines
+    createChar(I)Lorg/apache/xerces/utils/regex/Token$CharToken;  line 188  executed 2/2 lines
+    createAnchor(I)Lorg/apache/xerces/utils/regex/Token$CharToken;  line 192  executed 2/2 lines
+    <init>(I)V  line 213  executed 2/2 lines
+    complementRanges(Lorg/apache/xerces/utils/regex/Token;)Lorg/apache/xerces/utils/regex/Token;  line 250  executed 1/1 lines
+    getMinLength()I  line 289  executed 16/22 lines
+  Token$CharToken  (4 lines executed; 2 methods run, 2 never run)
+    <init>(II)V  line 1132  executed 3/3 lines
+    getChar()I  line 1138  executed 1/1 lines
+  Token$ClosureToken  (12 lines executed; 6 methods run, 2 never run)
+    <init>(ILorg/apache/xerces/utils/regex/Token;)V  line 1195  executed 5/5 lines
+    getChild(I)Lorg/apache/xerces/utils/regex/Token;  line 1206  executed 1/1 lines
+    setMin(I)V  line 1209  executed 2/2 lines
+    setMax(I)V  line 1212  executed 2/2 lines
+    getMin()I  line 1216  executed 1/1 lines
+    getMax()I  line 1219  executed 1/1 lines
+  Token$ConcatToken  (6 lines executed; 3 methods run, 1 never run)
+    <init>(Lorg/apache/xerces/utils/regex/Token;Lorg/apache/xerces/utils/regex/Token;)V  line 1101  executed 4/4 lines
+    size()I  line 1108  executed 1/1 lines
+    getChild(I)Lorg/apache/xerces/utils/regex/Token;  line 1111  executed 1/1 lines
+  Token$ParenToken  (6 lines executed; 3 methods run, 2 never run)
+    <init>(ILorg/apache/xerces/utils/regex/Token;I)V  line 1260  executed 4/4 lines
+    getChild(I)Lorg/apache/xerces/utils/regex/Token;  line 1270  executed 1/1 lines
+    getParenNumber()I  line 1274  executed 1/1 lines
+  Token$UnionToken  (22 lines executed; 4 methods run, 1 never run)
+    <init>(I)V  line 1397  executed 2/2 lines
+    addChild(Lorg/apache/xerces/utils/regex/Token;)V  line 1401  executed 18/37 lines
+    size()I  line 1458  executed 1/1 lines
+    getChild(I)Lorg/apache/xerces/utils/regex/Token;  line 1461  executed 1/1 lines
+
+org.apache.xerces.validators.common  (1940 lines executed)
+  CMAny  (14 lines executed; 5 methods run, 4 never run)
+    <init>(III)V  line 98  executed 6/6 lines
+    getURI()I  line 123  executed 1/1 lines
+    getPosition()I  line 128  executed 1/1 lines
+    calcFirstPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 179  executed 3/4 lines
+    calcLastPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 190  executed 3/4 lines
+  CMBinOp  (23 lines executed; 6 methods run, 0 never run)
+    <init>(ILorg/apache/xerces/validators/common/CMNode;Lorg/apache/xerces/validators/common/CMNode;)V  line 72  executed 6/7 lines
+    getLeft()Lorg/apache/xerces/validators/common/CMNode;  line 94  executed 1/1 lines
+    getRight()Lorg/apache/xerces/validators/common/CMNode;  line 99  executed 1/1 lines
+    isNullable()Z  line 113  executed 3/5 lines
+    calcFirstPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 125  executed 6/9 lines
+    calcLastPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 150  executed 6/9 lines
+  CMLeaf  (21 lines executed; 7 methods run, 2 never run)
+    <init>(Lorg/apache/xerces/utils/QName;)V  line 78  executed 5/5 lines
+    <init>(Lorg/apache/xerces/utils/QName;I)V  line 78  executed 6/6 lines
+    getElement()Lorg/apache/xerces/utils/QName;  line 114  executed 1/1 lines
+    setPosition(I)V  line 122  executed 2/2 lines
+    isNullable()Z  line 136  executed 1/1 lines
+    calcFirstPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 161  executed 3/4 lines
+    calcLastPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 172  executed 3/4 lines
+  CMNode  (17 lines executed; 5 methods run, 1 never run)
+    <init>(I)V  line 69  executed 6/6 lines
+    type()I  line 86  executed 1/1 lines
+    firstPos()Lorg/apache/xerces/validators/common/CMStateSet;  line 91  executed 4/4 lines
+    lastPos()Lorg/apache/xerces/validators/common/CMStateSet;  line 101  executed 4/4 lines
+    setMaxStates(I)V  line 114  executed 2/2 lines
+  CMStateSet  (40 lines executed; 10 methods run, 2 never run)
+    <init>(I)V  line 83  executed 5/10 lines
+    getBit(I)Z  line 154  executed 5/10 lines
+    isEmpty()Z  line 178  executed 2/6 lines
+    isSameSet(Lorg/apache/xerces/validators/common/CMStateSet;)Z  line 195  executed 4/9 lines
+    union(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 212  executed 4/6 lines
+    setBit(I)V  line 226  executed 7/14 lines
+    setTo(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 257  executed 5/8 lines
+    zeroBits()V  line 275  executed 4/6 lines
+    equals(Ljava/lang/Object;)Z  line 314  executed 2/2 lines
+    hashCode()I  line 319  executed 2/6 lines
+  CMUniOp  (12 lines executed; 5 methods run, 0 never run)
+    <init>(ILorg/apache/xerces/validators/common/CMNode;)V  line 72  executed 5/7 lines
+    getChild()Lorg/apache/xerces/validators/common/CMNode;  line 94  executed 1/1 lines
+    isNullable()Z  line 107  executed 2/3 lines
+    calcFirstPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 117  executed 2/2 lines
+    calcLastPos(Lorg/apache/xerces/validators/common/CMStateSet;)V  line 123  executed 2/2 lines
+  ContentLeafNameTypeVector  (11 lines executed; 2 methods run, 2 never run)
+    <init>()V  line 72  executed 4/4 lines
+    setValues([Lorg/apache/xerces/utils/QName;[II)V  line 94  executed 7/7 lines
+  DFAContentModel  (246 lines executed; 13 methods run, 4 never run)
+    <clinit>()V  line 75  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/common/CMNode;IZZ)V  line 101  executed 27/27 lines
+    validateContent([Lorg/apache/xerces/utils/QName;II)I  line 355  executed 25/44 lines
+    isEqual(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;)Z  line 483  executed 2/2 lines
+    validateContentSpecial([Lorg/apache/xerces/utils/QName;II)I  line 491  executed 20/39 lines
+    isFinalState(I)Z  line 606  executed 2/3 lines
+    oneTransition(Lorg/apache/xerces/utils/QName;[II)I  line 623  executed 26/38 lines
+    setSubstitutionGroupComparator(Lorg/apache/xerces/validators/schema/SubstitutionGroupComparator;)V  line 687  executed 2/2 lines
+    getContentLeafNameTypeVector()Lorg/apache/xerces/validators/common/ContentLeafNameTypeVector;  line 833  executed 1/1 lines
+    buildDFA(Lorg/apache/xerces/validators/common/CMNode;)V  line 890  executed 92/109 lines
+    calcFollowList(Lorg/apache/xerces/validators/common/CMNode;)V  line 1282  executed 20/22 lines
+    makeDefStateList()[I  line 1469  executed 4/4 lines
+    postTreeBuildInit(Lorg/apache/xerces/validators/common/CMNode;I)I  line 1479  executed 23/24 lines
+  Grammar  (284 lines executed; 27 methods run, 17 never run)
+    <init>()V  line 77  executed 29/29 lines
+    getElementDeclIndex(II)I  line 155  executed 2/3 lines
+    getElementDeclIndex(III)I  line 162  executed 2/3 lines
+    getElementDeclIndex(Lorg/apache/xerces/utils/QName;I)I  line 169  executed 2/3 lines
+    getElementDecl(ILorg/apache/xerces/validators/common/XMLElementDecl;)Z  line 176  executed 23/28 lines
+    getFirstAttributeDeclIndex(I)I  line 219  executed 3/3 lines
+    getNextAttributeDeclIndex(I)I  line 226  executed 3/3 lines
+    getContentSpec(ILorg/apache/xerces/framework/XMLContentSpec;)Z  line 233  executed 7/8 lines
+    existContentModel(I)Z  line 256  executed 4/5 lines
+    getElementContentModel(ILorg/apache/xerces/validators/schema/SubstitutionGroupComparator;)Lorg/apache/xerces/validators/common/XMLContentModel;  line 267  executed 6/7 lines
+    getContentModel(IILorg/apache/xerces/validators/schema/SubstitutionGroupComparator;)Lorg/apache/xerces/validators/common/XMLContentModel;  line 280  executed 19/28 lines
+    getAttributeDecl(ILorg/apache/xerces/validators/common/XMLAttributeDecl;)Z  line 351  executed 12/15 lines
+    setGrammarDocument(Lorg/w3c/dom/Document;)V  line 379  executed 2/2 lines
+    createElementDecl()I  line 390  executed 10/10 lines
+    setElementDecl(ILorg/apache/xerces/validators/common/XMLElementDecl;)V  line 402  executed 18/35 lines
+    putElementNameMapping(Lorg/apache/xerces/utils/QName;II)V  line 462  executed 5/5 lines
+    setFirstAttributeDeclIndex(II)V  line 470  executed 7/8 lines
+    createContentSpec()I  line 486  executed 8/8 lines
+    setContentSpec(ILorg/apache/xerces/framework/XMLContentSpec;)V  line 498  executed 6/6 lines
+    createAttributeDecl()I  line 508  executed 11/11 lines
+    setAttributeDecl(IILorg/apache/xerces/validators/common/XMLAttributeDecl;)V  line 523  executed 18/27 lines
+    isDTD()Z  line 566  executed 1/1 lines
+    createChildModel(IZ)Lorg/apache/xerces/validators/common/XMLContentModel;  line 627  executed 35/56 lines
+    buildSyntaxTree(ILorg/apache/xerces/framework/XMLContentSpec;)Lorg/apache/xerces/validators/common/CMNode;  line 819  executed 19/21 lines
+    ensureElementDeclCapacity(I)V  line 1002  executed 13/22 lines
+    ensureContentSpecCapacity(I)V  line 1027  executed 8/12 lines
+    ensureAttributeDeclCapacity(I)V  line 1042  executed 11/18 lines
+  GrammarResolverImpl  (12 lines executed; 5 methods run, 6 never run)
+    <init>()V  line 87  executed 2/2 lines
+    getGrammar(Ljava/lang/String;)Lorg/apache/xerces/validators/common/Grammar;  line 112  executed 1/1 lines
+    getDatatypeRegistry()Lorg/apache/xerces/validators/datatype/DatatypeValidatorFactory;  line 116  executed 3/3 lines
+    putGrammar(Ljava/lang/String;Lorg/apache/xerces/validators/common/Grammar;)V  line 144  executed 2/2 lines
+    clearGrammarResolver()V  line 207  executed 4/4 lines
+  SimpleContentModel  (54 lines executed; 5 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;IZ)V  line 101  executed 10/10 lines
+    validateContent([Lorg/apache/xerces/utils/QName;II)I  line 220  executed 22/67 lines
+    validateContentSpecial([Lorg/apache/xerces/utils/QName;II)I  line 395  executed 19/54 lines
+    setSubstitutionGroupComparator(Lorg/apache/xerces/validators/schema/SubstitutionGroupComparator;)V  line 532  executed 2/2 lines
+    getContentLeafNameTypeVector()Lorg/apache/xerces/validators/common/ContentLeafNameTypeVector;  line 771  executed 1/1 lines
+  XMLAttributeDecl  (22 lines executed; 4 methods run, 2 never run)
+    <init>()V  line 120  executed 3/3 lines
+    <init>(Lorg/apache/xerces/validators/common/XMLAttributeDecl;)V  line 120  executed 3/3 lines
+    clear()V  line 158  executed 8/8 lines
+    setValues(Lorg/apache/xerces/validators/common/XMLAttributeDecl;)V  line 168  executed 8/8 lines
+  XMLElementDecl  (16 lines executed; 2 methods run, 4 never run)
+    <init>()V  line 87  executed 6/6 lines
+    clear()V  line 128  executed 10/10 lines
+  XMLValidator  (1074 lines executed; 58 methods run, 49 never run)
+    <clinit>()V  line 132  executed 2/2 lines
+    <init>(Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;Lorg/apache/xerces/readers/DefaultEntityHandler;Lorg/apache/xerces/framework/XMLDocumentScanner;)V  line 165  executed 143/143 lines
+    setGrammarResolver(Lorg/apache/xerces/validators/common/GrammarResolver;)V  line 455  executed 2/2 lines
+    initHandlers(ZLorg/apache/xerces/framework/XMLDocumentHandler;Lorg/apache/xerces/framework/XMLDocumentHandler$DTDHandler;)V  line 466  executed 5/5 lines
+    resetOrCopy(Lorg/apache/xerces/utils/StringPool;)V  line 478  executed 3/3 lines
+    setValidationEnabled(Z)V  line 502  executed 9/13 lines
+    getSchemaFullCheckingEnabled()Z  line 559  executed 1/1 lines
+    setNamespacesEnabled(Z)V  line 606  executed 2/2 lines
+    getNamespacesEnabled()Z  line 612  executed 1/1 lines
+    startEntityReference(III)V  line 701  executed 2/2 lines
+    endEntityReference(III)V  line 706  executed 2/2 lines
+    sendEndOfInputNotifications(IZ)V  line 711  executed 2/2 lines
+    sendReaderChangeNotifications(Lorg/apache/xerces/readers/XMLEntityHandler$EntityReader;I)V  line 721  executed 2/2 lines
+    externalEntityStandaloneCheck()Z  line 732  executed 1/1 lines
+    normalizeValue(Ljava/lang/String;)Ljava/lang/String;  line 745  executed 4/4 lines
+    normalizeWhitespace(Ljava/lang/StringBuffer;Z)I  line 767  executed 21/25 lines
+    processCharacters(I)V  line 899  executed 15/34 lines
+    processWhitespace(I)V  line 1004  executed 16/29 lines
+    callStartDocument()V  line 1125  executed 6/6 lines
+    callEndDocument()V  line 1137  executed 5/5 lines
+    callXMLDecl(III)V  line 1151  executed 2/2 lines
+    element(Lorg/apache/xerces/utils/QName;)V  line 1172  executed 2/2 lines
+    attribute(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;I)Z  line 1184  executed 3/3 lines
+    callStartElement(Lorg/apache/xerces/utils/QName;)V  line 1194  executed 61/81 lines
+    pushContentLeafStack()V  line 1366  executed 14/14 lines
+    ensureStackCapacity(I)V  line 1389  executed 39/39 lines
+    callEndElement(I)V  line 1445  executed 70/102 lines
+    callStartCDATA()V  line 1641  executed 3/4 lines
+    callEndCDATA()V  line 1649  executed 2/2 lines
+    callCharacters(I)V  line 1654  executed 15/21 lines
+    callProcessingInstruction(II)V  line 1695  executed 2/2 lines
+    callComment(I)V  line 1700  executed 2/2 lines
+    startNamespaceDeclScope(II)V  line 1709  executed 2/2 lines
+    endNamespaceDeclScope(I)V  line 1714  executed 2/2 lines
+    getContentSpecType(I)I  line 1752  executed 5/5 lines
+    reportRecoverableXMLError(III)V  line 1802  executed 8/8 lines
+    reportRecoverableXMLError(IILjava/lang/String;)V  line 1817  executed 8/8 lines
+    reportRecoverableXMLError(IILjava/lang/String;Ljava/lang/String;)V  line 1846  executed 8/8 lines
+    getLocatorImpl(Lorg/xml/sax/helpers/LocatorImpl;)Lorg/xml/sax/helpers/LocatorImpl;  line 1985  executed 8/8 lines
+    poolReset()V  line 2000  executed 4/4 lines
+    resetCommon(Lorg/apache/xerces/utils/StringPool;)V  line 2008  executed 37/37 lines
+    init()V  line 2063  executed 22/22 lines
+    initDataTypeValidators()V  line 2104  executed 13/13 lines
+    addDefaultAttributes(ILorg/apache/xerces/framework/XMLAttrList;IZZ)I  line 2140  executed 46/74 lines
+    addDTDDefaultAttributes(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/framework/XMLAttrList;IZZ)I  line 2254  executed 10/79 lines
+    getElementContentModel(I)Lorg/apache/xerces/validators/common/XMLContentModel;  line 2394  executed 7/7 lines
+    getAttDefByElementIndex(ILorg/apache/xerces/utils/QName;)I  line 2439  executed 10/23 lines
+    rootElementSpecified(Lorg/apache/xerces/utils/QName;)V  line 2480  executed 19/30 lines
+    switchGrammar(I)Z  line 2535  executed 11/13 lines
+    bindNamespacesToElementAndAttributes(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/framework/XMLAttrList;)V  line 2557  executed 75/96 lines
+    parseSchemas()V  line 2738  executed 8/8 lines
+    parseSchemaLocation(Ljava/lang/String;)V  line 2751  executed 10/16 lines
+    resolveSchemaGrammar(Ljava/lang/String;Ljava/lang/String;)V  line 2775  executed 48/87 lines
+    attributeTypeName(Lorg/apache/xerces/validators/common/XMLAttributeDecl;)I  line 3078  executed 2/9 lines
+    validateElementAndAttributes(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/framework/XMLAttrList;)V  line 3103  executed 188/443 lines
+    charDataInContent()V  line 4162  executed 6/12 lines
+    checkContent(I[Lorg/apache/xerces/utils/QName;II)I  line 4227  executed 51/111 lines
+    validateUsingDV(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/lang/String;Z)V  line 4534  executed 7/11 lines
+  XMLValidator$1  (2 lines executed; 1 methods run, 2 never run)
+    setDatatypeObject(Ljava/lang/Object;)V  line 176  executed 2/2 lines
+  XMLValidator$2  (4 lines executed; 3 methods run, 0 never run)
+    getDatatypeObject()Ljava/lang/Object;  line 184  executed 1/1 lines
+    getDatatypeState()I  line 187  executed 1/1 lines
+    setDatatypeObject(Ljava/lang/Object;)V  line 189  executed 2/2 lines
+  XMLValidator$3  (2 lines executed; 1 methods run, 2 never run)
+    setDatatypeObject(Ljava/lang/Object;)V  line 202  executed 2/2 lines
+  XMLValidator$AttValidatorENUMERATION  (2 lines executed; 1 methods run, 2 never run)
+    <init>(Lorg/apache/xerces/validators/common/XMLValidator;)V  line 132  executed 2/2 lines
+  XMLValidator$AttValidatorNOTATION  (2 lines executed; 1 methods run, 2 never run)
+    <init>(Lorg/apache/xerces/validators/common/XMLValidator;)V  line 132  executed 2/2 lines
+  XMLValidator$ErrorHandler  (21 lines executed; 4 methods run, 1 never run)
+    <init>()V  line 3028  executed 1/1 lines
+    error(Lorg/xml/sax/SAXParseException;)V  line 3038  executed 4/4 lines
+    fatalError(Lorg/xml/sax/SAXParseException;)V  line 3045  executed 4/4 lines
+    getLocationString(Lorg/xml/sax/SAXParseException;)Ljava/lang/String;  line 3058  executed 12/12 lines
+  XMLValidator$Resolver  (16 lines executed; 3 methods run, 0 never run)
+    <clinit>()V  line 2964  executed 9/9 lines
+    <init>(Lorg/apache/xerces/readers/DefaultEntityHandler;)V  line 2991  executed 2/2 lines
+    resolveEntity(Ljava/lang/String;Ljava/lang/String;)Lorg/xml/sax/InputSource;  line 3003  executed 5/12 lines
+  XMLValidator$ValueStoreCache  (32 lines executed; 6 methods run, 5 never run)
+    <init>(Lorg/apache/xerces/validators/common/XMLValidator;)V  line 132  executed 6/6 lines
+    startDocument()V  line 5284  executed 5/5 lines
+    startElement()V  line 5296  executed 3/3 lines
+    endElement()V  line 5303  executed 5/13 lines
+    initValueStoresFor(Lorg/apache/xerces/validators/common/XMLElementDecl;)V  line 5326  executed 10/26 lines
+    endDocument()V  line 5429  executed 3/5 lines
+  XMLValidator$XPathMatcherStack  (13 lines executed; 6 methods run, 3 never run)
+    <init>()V  line 4706  executed 3/3 lines
+    clear()V  line 4726  executed 4/5 lines
+    size()I  line 4736  executed 1/1 lines
+    getMatcherCount()I  line 4741  executed 1/1 lines
+    pushContext()V  line 4756  executed 2/2 lines
+    popContext()V  line 4761  executed 2/2 lines
+
+org.apache.xerces.validators.datatype  (678 lines executed)
+  AbstractDatatypeValidator  (10 lines executed; 3 methods run, 2 never run)
+    <init>()V  line 74  executed 8/8 lines
+    getWSFacet()S  line 109  executed 1/1 lines
+    getErrorString(II[Ljava/lang/Object;)Ljava/lang/String;  line 119  executed 1/3 lines
+  AbstractNumericFacetValidator  (82 lines executed; 2 methods run, 4 never run)
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 79  executed 81/208 lines
+    initializeValues()V  line 441  executed 1/1 lines
+  AbstractNumericValidator  (31 lines executed; 3 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 83  executed 2/2 lines
+    validate(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;  line 102  executed 2/2 lines
+    boundsCheck(Ljava/lang/Object;)V  line 136  executed 27/41 lines
+  AbstractStringValidator  (88 lines executed; 8 methods run, 4 never run)
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 78  executed 51/136 lines
+    derivationList(Z)Z  line 355  executed 1/1 lines
+    validate(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;  line 368  executed 2/2 lines
+    checkContent(Ljava/lang/String;Ljava/lang/Object;Z)V  line 373  executed 20/32 lines
+    getLength(Ljava/lang/String;)I  line 431  executed 1/1 lines
+    checkValueSpace(Ljava/lang/String;)V  line 434  executed 1/1 lines
+    setTokenType(Ljava/lang/String;)V  line 446  executed 2/2 lines
+    validateToken(Ljava/lang/String;Ljava/lang/String;)V  line 451  executed 10/19 lines
+  AnySimpleType  (1 lines executed; 1 methods run, 5 never run)
+    <init>()V  line 68  executed 1/1 lines
+  AnyURIDatatypeValidator  (9 lines executed; 2 methods run, 3 never run)
+    <init>()V  line 77  executed 3/3 lines
+    checkValueSpace(Ljava/lang/String;)V  line 93  executed 6/8 lines
+  Base64BinaryDatatypeValidator  (2 lines executed; 1 methods run, 5 never run)
+    <init>()V  line 80  executed 2/2 lines
+  BooleanDatatypeValidator  (19 lines executed; 5 methods run, 3 never run)
+    <clinit>()V  line 76  executed 2/2 lines
+    <init>()V  line 80  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 84  executed 4/14 lines
+    validate(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;  line 119  executed 2/2 lines
+    checkContent(Ljava/lang/String;Z)V  line 167  executed 9/18 lines
+  DatatypeMessageProvider  (74 lines executed; 3 methods run, 2 never run)
+    <clinit>()V  line 70  executed 58/58 lines
+    <init>()V  line 70  executed 3/3 lines
+    createMessage(Ljava/util/Locale;II[Ljava/lang/Object;)Ljava/lang/String;  line 104  executed 13/20 lines
+  DatatypeValidatorFactoryImpl  (171 lines executed; 13 methods run, 1 never run)
+    <init>()V  line 104  executed 6/6 lines
+    initializeDTDRegistry()V  line 126  executed 17/19 lines
+    expandRegistryToFullSchemaSet()V  line 163  executed 99/102 lines
+    resetRegistry()V  line 312  executed 3/3 lines
+    createDatatypeValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 319  executed 4/5 lines
+    getDatatypeValidator(Ljava/lang/String;)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 347  executed 8/9 lines
+    createSchemaDatatypeValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 367  executed 3/3 lines
+    createDTDDatatypeValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 374  executed 3/3 lines
+    createSchemaValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 382  executed 15/21 lines
+    registerUserDefinedValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;)V  line 418  executed 3/3 lines
+    registerSchemaValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;)V  line 423  executed 3/3 lines
+    registerDTDValidator(Ljava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;)V  line 428  executed 3/3 lines
+    createDatatypeValidator(Ljava/lang/reflect/Constructor;[Ljava/lang/Object;)Ljava/lang/Object;  line 438  executed 4/9 lines
+  DateDatatypeValidator  (2 lines executed; 1 methods run, 2 never run)
+    <init>()V  line 71  executed 2/2 lines
+  DateTimeDatatypeValidator  (2 lines executed; 1 methods run, 2 never run)
+    <init>()V  line 71  executed 2/2 lines
+  DateTimeValidator  (10 lines executed; 2 methods run, 41 never run)
+    <init>()V  line 138  executed 2/2 lines
+    initializeValues()V  line 148  executed 8/8 lines
+  DayDatatypeValidator  (2 lines executed; 1 methods run, 3 never run)
+    <init>()V  line 75  executed 2/2 lines
+  DecimalDatatypeValidator  (62 lines executed; 13 methods run, 7 never run)
+    <init>()V  line 84  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 88  executed 2/2 lines
+    inheritAdditionalFacets()V  line 108  executed 6/9 lines
+    checkFacetConstraints()V  line 124  executed 3/6 lines
+    checkBaseFacetConstraints()V  line 134  executed 4/20 lines
+    assignAdditionalFacets(Ljava/lang/String;Ljava/util/Hashtable;)V  line 166  executed 8/19 lines
+    compareValues(Ljava/lang/Object;Ljava/lang/Object;)I  line 198  executed 1/1 lines
+    setMaxInclusive(Ljava/lang/String;)V  line 201  executed 2/2 lines
+    setMinInclusive(Ljava/lang/String;)V  line 204  executed 2/2 lines
+    getMaxInclusive(Z)Ljava/lang/String;  line 235  executed 2/2 lines
+    getMinInclusive(Z)Ljava/lang/String;  line 239  executed 2/2 lines
+    checkContent(Ljava/lang/String;Ljava/lang/Object;Ljava/util/Vector;Z)V  line 256  executed 24/47 lines
+    stripPlusIfPresent(Ljava/lang/String;)Ljava/lang/String;  line 341  executed 4/4 lines
+  DoubleDatatypeValidator  (4 lines executed; 2 methods run, 18 never run)
+    <init>()V  line 76  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 80  executed 2/2 lines
+  DurationDatatypeValidator  (9 lines executed; 2 methods run, 6 never run)
+    <clinit>()V  line 69  executed 6/6 lines
+    <init>()V  line 83  executed 3/3 lines
+  ENTITYDatatypeValidator  (6 lines executed; 2 methods run, 4 never run)
+    <init>()V  line 117  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 121  executed 4/5 lines
+  FloatDatatypeValidator  (4 lines executed; 2 methods run, 17 never run)
+    <init>()V  line 79  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 83  executed 2/2 lines
+  HexBinaryDatatypeValidator  (2 lines executed; 1 methods run, 6 never run)
+    <init>()V  line 79  executed 2/2 lines
+  IDDatatypeValidator  (9 lines executed; 3 methods run, 4 never run)
+    <clinit>()V  line 75  executed 2/2 lines
+    <init>()V  line 78  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 82  executed 5/7 lines
+  IDREFDatatypeValidator  (17 lines executed; 5 methods run, 3 never run)
+    <clinit>()V  line 76  executed 2/2 lines
+    <init>()V  line 82  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 86  executed 5/7 lines
+    validate(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;  line 127  executed 5/8 lines
+    checkIdRefs(Ljava/util/Hashtable;Ljava/util/Hashtable;)V  line 166  executed 3/9 lines
+  InvalidDatatypeValueException  (3 lines executed; 1 methods run, 7 never run)
+    <init>(Ljava/lang/String;)V  line 67  executed 3/3 lines
+  ListDatatypeValidator  (7 lines executed; 1 methods run, 7 never run)
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 77  executed 7/64 lines
+  MonthDatatypeValidator  (2 lines executed; 1 methods run, 4 never run)
+    <init>()V  line 71  executed 2/2 lines
+  MonthDayDatatypeValidator  (2 lines executed; 1 methods run, 3 never run)
+    <init>()V  line 75  executed 2/2 lines
+  NOTATIONDatatypeValidator  (4 lines executed; 2 methods run, 3 never run)
+    <init>()V  line 81  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 85  executed 2/2 lines
+  QNameDatatypeValidator  (15 lines executed; 5 methods run, 2 never run)
+    <clinit>()V  line 79  executed 2/2 lines
+    <init>()V  line 86  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 90  executed 2/2 lines
+    checkValueSpace(Ljava/lang/String;)V  line 102  executed 6/8 lines
+    setNCNameValidator(Lorg/apache/xerces/validators/datatype/DatatypeValidator;)V  line 121  executed 3/3 lines
+  StringDatatypeValidator  (21 lines executed; 6 methods run, 3 never run)
+    <init>()V  line 80  executed 2/2 lines
+    <init>(Lorg/apache/xerces/validators/datatype/DatatypeValidator;Ljava/util/Hashtable;Z)V  line 84  executed 2/2 lines
+    assignAdditionalFacets(Ljava/lang/String;Ljava/util/Hashtable;)V  line 91  executed 10/15 lines
+    inheritAdditionalFacets()V  line 119  executed 3/5 lines
+    checkBaseFacetConstraints()V  line 132  executed 3/15 lines
+    getWSFacet()S  line 161  executed 1/1 lines
+  TimeDatatypeValidator  (2 lines executed; 1 methods run, 3 never run)
+    <init>()V  line 71  executed 2/2 lines
+  XMLException  (2 lines executed; 1 methods run, 4 never run)
+    <init>(Ljava/lang/String;)V  line 70  executed 2/2 lines
+  YearDatatypeValidator  (2 lines executed; 1 methods run, 3 never run)
+    <init>()V  line 74  executed 2/2 lines
+  YearMonthDatatypeValidator  (2 lines executed; 1 methods run, 2 never run)
+    <init>()V  line 73  executed 2/2 lines
+
+org.apache.xerces.validators.dtd  (77 lines executed)
+  DTDGrammar  (77 lines executed; 14 methods run, 27 never run)
+    <init>(Lorg/apache/xerces/utils/StringPool;)V  line 127  executed 13/13 lines
+    reset(Lorg/apache/xerces/utils/StringPool;)V  line 181  executed 2/2 lines
+    callStartDTD()V  line 190  executed 5/5 lines
+    callEndDTD()V  line 201  executed 2/2 lines
+    doctypeDecl(Lorg/apache/xerces/utils/QName;II)V  line 233  executed 8/10 lines
+    startReadingFromExternalSubset(II)V  line 259  executed 6/6 lines
+    addElementDecl(Lorg/apache/xerces/utils/QName;IIZ)I  line 329  executed 16/18 lines
+    putElementNameMapping(Lorg/apache/xerces/utils/QName;II)V  line 360  executed 4/4 lines
+    getElementDeclIndex(Lorg/apache/xerces/utils/QName;I)I  line 381  executed 1/1 lines
+    startEntityDecl(ZI)Z  line 612  executed 6/6 lines
+    endEntityDecl()V  line 627  executed 2/2 lines
+    addInternalEntityDecl(II)I  line 697  executed 6/6 lines
+    internalSubset(I)V  line 894  executed 1/1 lines
+    ensureElementDeclCapacity(I)V  line 908  executed 5/10 lines
+
+org.apache.xerces.validators.schema  (2135 lines executed)
+  GeneralAttrCheck  (597 lines executed; 5 methods run, 3 never run)
+    <clinit>()V  line 77  executed 516/516 lines
+    <init>(Lorg/apache/xerces/framework/XMLErrorReporter;Lorg/apache/xerces/validators/datatype/DatatypeValidatorFactoryImpl;)V  line 864  executed 19/19 lines
+    checkAttributes(Lorg/w3c/dom/Element;I)Ljava/util/Hashtable;  line 912  executed 47/77 lines
+    validate(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;  line 1055  executed 12/89 lines
+    checkNonSchemaAttributes(Lorg/apache/xerces/validators/common/GrammarResolver;)V  line 1237  executed 3/27 lines
+  OneAttr  (5 lines executed; 1 methods run, 0 never run)
+    <init>(Ljava/lang/String;IILjava/lang/String;)V  line 1339  executed 5/5 lines
+  OneElement  (10 lines executed; 2 methods run, 0 never run)
+    <init>(Ljava/util/Hashtable;)V  line 1355  executed 2/2 lines
+    <init>(Ljava/util/Hashtable;Z)V  line 1359  executed 8/8 lines
+  SchemaGrammar  (227 lines executed; 43 methods run, 21 never run)
+    <init>()V  line 86  executed 34/34 lines
+    getNamespacesScope()Lorg/apache/xerces/utils/NamespacesScope;  line 164  executed 1/1 lines
+    getDeferContentSpecExpansion()Z  line 168  executed 1/1 lines
+    getAttributeDeclRegistry()Ljava/util/Hashtable;  line 180  executed 1/1 lines
+    getComplexTypeRegistry()Ljava/util/Hashtable;  line 184  executed 1/1 lines
+    getDatatypeRegistry()Lorg/apache/xerces/validators/datatype/DatatypeValidatorFactoryImpl;  line 188  executed 1/1 lines
+    getElementDefinedScope(I)I  line 193  executed 4/5 lines
+    getElementDeclMiscFlags(I)I  line 235  executed 4/5 lines
+    getElementFromAnotherSchemaURI(I)Ljava/lang/String;  line 245  executed 4/5 lines
+    getElementDefaultValue(I)Ljava/lang/String;  line 256  executed 4/5 lines
+    getElementDeclSubstitutionGroupAffFullName(I)Ljava/lang/String;  line 266  executed 5/5 lines
+    getElementComplexTypeInfo(I)Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;  line 410  executed 4/5 lines
+    convertContentSpecTree(I)I  line 426  executed 2/42 lines
+    getContentModel(IILorg/apache/xerces/validators/schema/SubstitutionGroupComparator;)Lorg/apache/xerces/validators/common/XMLContentModel;  line 501  executed 4/10 lines
+    setAttributeDeclRegistry(Ljava/util/Hashtable;)V  line 550  executed 2/2 lines
+    setComplexTypeRegistry(Ljava/util/Hashtable;)V  line 554  executed 2/2 lines
+    setDatatypeRegistry(Lorg/apache/xerces/validators/datatype/DatatypeValidatorFactoryImpl;)V  line 558  executed 2/2 lines
+    setNamespacesScope(Lorg/apache/xerces/utils/NamespacesScope;)V  line 562  executed 2/2 lines
+    setTargetNamespaceURI(Ljava/lang/String;)V  line 566  executed 2/2 lines
+    createElementDecl()I  line 572  executed 1/1 lines
+    setElementDecl(ILorg/apache/xerces/validators/common/XMLElementDecl;)V  line 575  executed 2/2 lines
+    createContentSpec()I  line 585  executed 1/1 lines
+    setContentSpec(ILorg/apache/xerces/framework/XMLContentSpec;)V  line 588  executed 2/2 lines
+    createAttributeDecl()I  line 593  executed 1/1 lines
+    setElementDefinedScope(II)V  line 600  executed 6/6 lines
+    setElementFromAnotherSchemaURI(ILjava/lang/String;)V  line 609  executed 6/6 lines
+    setElementComplexTypeInfo(ILorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;)V  line 618  executed 6/6 lines
+    setElementDefault(ILjava/lang/String;)V  line 627  executed 6/6 lines
+    setElementDeclBlockSet(II)V  line 636  executed 6/6 lines
+    setElementDeclFinalSet(II)V  line 645  executed 6/6 lines
+    setElementDeclMiscFlags(II)V  line 654  executed 6/6 lines
+    setElementDeclSubstitutionGroupAffFullName(ILjava/lang/String;)V  line 663  executed 6/6 lines
+    setContentSpecMinOccurs(II)V  line 687  executed 6/6 lines
+    setContentSpecMaxOccurs(II)V  line 716  executed 6/6 lines
+    addElementDecl(Lorg/apache/xerces/utils/QName;IIIIILorg/apache/xerces/validators/datatype/DatatypeValidator;)I  line 733  executed 13/13 lines
+    addAttDef(ILorg/apache/xerces/utils/QName;IIILjava/lang/String;Lorg/apache/xerces/validators/datatype/DatatypeValidator;Z)V  line 795  executed 10/10 lines
+    getAttributeDeclIndex(ILorg/apache/xerces/utils/QName;)I  line 812  executed 3/4 lines
+    findAttributeDecl(ILorg/apache/xerces/utils/QName;)I  line 822  executed 3/8 lines
+    setFirstAttributeDeclIndex(II)V  line 837  executed 2/2 lines
+    addContentSpecNode(IIIZ)I  line 845  executed 8/8 lines
+    expandContentModel(III)I  line 858  executed 18/53 lines
+    ensureContentSpecCapacity(I)Z  line 952  executed 6/11 lines
+    ensureElementDeclCapacity(I)Z  line 968  executed 17/31 lines
+  SchemaMessageProvider  (76 lines executed; 3 methods run, 2 never run)
+    <clinit>()V  line 70  executed 60/60 lines
+    <init>()V  line 70  executed 3/3 lines
+    createMessage(Ljava/util/Locale;II[Ljava/lang/Object;)Ljava/lang/String;  line 100  executed 13/20 lines
+  SubstitutionGroupComparator  (28 lines executed; 2 methods run, 4 never run)
+    <init>(Lorg/apache/xerces/validators/common/GrammarResolver;Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/framework/XMLErrorReporter;)V  line 89  executed 8/8 lines
+    isEquivalentTo(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/utils/QName;)Z  line 116  executed 20/85 lines
+  TraverseSchema  (1154 lines executed; 44 methods run, 90 never run)
+    <clinit>()V  line 134  executed 5/5 lines
+    <init>(Lorg/w3c/dom/Element;Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/validators/schema/SchemaGrammar;Lorg/apache/xerces/validators/common/GrammarResolver;Lorg/apache/xerces/framework/XMLErrorReporter;Ljava/lang/String;Lorg/xml/sax/EntityResolver;ZLorg/apache/xerces/validators/schema/GeneralAttrCheck;Ljava/lang/String;Ljava/lang/String;)V  line 149  executed 65/75 lines
+    resolvePrefixToURI(Ljava/lang/String;)Ljava/lang/String;  line 500  executed 3/5 lines
+    doTraverseSchema(Lorg/w3c/dom/Element;Lorg/apache/xerces/utils/StringPool;Lorg/apache/xerces/validators/schema/SchemaGrammar;Lorg/apache/xerces/validators/common/GrammarResolver;)V  line 570  executed 85/136 lines
+    extractTopLevel3Components(Lorg/w3c/dom/Element;)V  line 828  executed 22/36 lines
+    expandSystemId(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;  line 956  executed 9/25 lines
+    fixURI(Ljava/lang/String;)Ljava/lang/String;  line 1019  executed 5/8 lines
+    traverseImport(Lorg/w3c/dom/Element;)V  line 1965  executed 27/46 lines
+    openImportedSchema(Ljava/lang/String;)Lorg/w3c/dom/Element;  line 2042  executed 34/45 lines
+    getTargetNamespaceString(Lorg/w3c/dom/Element;)Ljava/lang/String;  line 2135  executed 6/7 lines
+    traverseAnnotationDecl(Lorg/w3c/dom/Element;)V  line 2152  executed 9/10 lines
+    checkContent(Lorg/w3c/dom/Element;Lorg/w3c/dom/Element;Z)Lorg/w3c/dom/Element;  line 2184  executed 11/18 lines
+    findDTValidator(Lorg/w3c/dom/Element;Ljava/lang/String;I)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 2219  executed 18/33 lines
+    checkEnumerationRequiredNotation(Ljava/lang/String;Ljava/lang/String;)V  line 2264  executed 6/8 lines
+    resetSimpleTypeNameStack(I)I  line 2281  executed 3/3 lines
+    traverseSimpleTypeDecl(Lorg/w3c/dom/Element;)I  line 2331  executed 90/234 lines
+    traverseAny(Lorg/w3c/dom/Element;)I  line 2786  executed 14/58 lines
+    getDatatypeValidator(Ljava/lang/String;Ljava/lang/String;)Lorg/apache/xerces/validators/datatype/DatatypeValidator;  line 2880  executed 5/5 lines
+    traverseComplexTypeDecl(Lorg/w3c/dom/Element;)I  line 3286  executed 1/1 lines
+    traverseComplexTypeDecl(Lorg/w3c/dom/Element;Z)I  line 3312  executed 63/93 lines
+    traverseSimpleContentDecl(ILorg/w3c/dom/Element;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;)V  line 3543  executed 47/139 lines
+    parseBase(Ljava/lang/String;)Lorg/apache/xerces/utils/QName;  line 4054  executed 11/11 lines
+    baseFromAnotherSchema(Lorg/apache/xerces/utils/QName;)Z  line 4077  executed 4/6 lines
+    processBaseTypeInfo(Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;)V  line 4098  executed 15/36 lines
+    processComplexContent(ILorg/w3c/dom/Element;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;Lorg/apache/xerces/utils/QName;Z)V  line 4188  executed 29/101 lines
+    processAttributes(Lorg/w3c/dom/Element;Lorg/apache/xerces/utils/QName;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;)V  line 4420  executed 22/84 lines
+    isAttrOrAttrGroup(Lorg/w3c/dom/Element;)Z  line 4652  executed 4/6 lines
+    checkRecursingComplexType()V  line 4662  executed 3/22 lines
+    handleOccurrences(ILorg/w3c/dom/Element;)I  line 5582  executed 1/1 lines
+    handleOccurrences(ILorg/w3c/dom/Element;I)I  line 5591  executed 28/65 lines
+    traverseAttributeDecl(Lorg/w3c/dom/Element;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;Z)I  line 5742  executed 122/240 lines
+    addAttributeDeclFromAnotherSchema(Ljava/lang/String;Ljava/lang/String;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;ZZLjava/lang/String;I)I  line 6214  executed 25/56 lines
+    traverseAttributeGroupDecl(Lorg/w3c/dom/Element;Lorg/apache/xerces/validators/schema/TraverseSchema$ComplexTypeInfo;Ljava/util/Vector;)I  line 6329  executed 34/57 lines
+    findAttributeSimpleType(Lorg/w3c/dom/Element;)Lorg/w3c/dom/Element;  line 6519  executed 7/10 lines
+    traverseElementDecl(Lorg/w3c/dom/Element;)Lorg/apache/xerces/utils/QName;  line 6592  executed 177/389 lines
+    getTopLevelComponentByName(Ljava/lang/String;Ljava/lang/String;)Lorg/w3c/dom/Element;  line 7878  executed 21/35 lines
+    isTopLevel(Lorg/w3c/dom/Element;)Z  line 7936  executed 3/3 lines
+    traverseGroupDecl(Lorg/w3c/dom/Element;)Lorg/apache/xerces/validators/schema/TraverseSchema$GroupInfo;  line 8140  executed 49/84 lines
+    findAndCreateElements(II)V  line 8298  executed 14/30 lines
+    traverseSequence(Lorg/w3c/dom/Element;)I  line 8441  executed 45/56 lines
+    hasAllContent(I)Z  line 8709  executed 5/7 lines
+    generalCheck(Lorg/w3c/dom/Element;I)Ljava/util/Hashtable;  line 8728  executed 3/4 lines
+    parseBlockSet(Ljava/lang/String;)I  line 8827  executed 2/25 lines
+    parseFinalSet(Ljava/lang/String;)I  line 8874  executed 2/30 lines
+  TraverseSchema$ComplexTypeInfo  (17 lines executed; 4 methods run, 3 never run)
+    <init>(Lorg/apache/xerces/validators/schema/TraverseSchema;)V  line 134  executed 10/10 lines
+    isAbstractType()Z  line 291  executed 2/2 lines
+    declSeen()Z  line 297  executed 2/2 lines
+    setDeclSeen()V  line 306  executed 3/3 lines
+  TraverseSchema$ErrorHandler  (1 lines executed; 1 methods run, 4 never run)
+    <init>()V  line 9040  executed 1/1 lines
+  TraverseSchema$GroupInfo  (4 lines executed; 1 methods run, 0 never run)
+    <init>(Lorg/apache/xerces/validators/schema/TraverseSchema;)V  line 134  executed 4/4 lines
+  TraverseSchema$IgnoreWhitespaceParser  (1 lines executed; 1 methods run, 2 never run)
+    <init>()V  line 9089  executed 1/1 lines
+  XUtil  (15 lines executed; 3 methods run, 18 never run)
+    getFirstChildElement(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Element;  line 181  executed 6/6 lines
+    getNextSiblingElement(Lorg/w3c/dom/Node;)Lorg/w3c/dom/Element;  line 215  executed 6/6 lines
+    getFirstChildElementNS(Lorg/w3c/dom/Node;[[Ljava/lang/String;)Lorg/w3c/dom/Element;  line 419  executed 3/10 lines
+

@@ -17,7 +17,9 @@
  *     stays empty; XPathMatcherStack and ValueStoreCache keep only the bookkeeping that runs
  *   - schema full checking (UPA), external schema properties, dynamic validation, char[] callbacks
  *     (DOMParser asks for string handles), union datatypes in xsi:type checks
- * Locators are dropped from reportError (messages do not include them); getLocatorImpl is not needed.
+ * Every reportError passes the locator the Java passes: fErrorReporter.getLocator() (the live entity
+ * handler), or at the three attribute-not-declared reports the fAttrNameLocator snapshot getLocatorImpl
+ * refills just before them.
  */
 import { QName } from "./CharDataChunk.ts";
 import type { DefaultEntityHandler, EntityResolver, EventHandler, InputSource } from "./DefaultEntityHandler.ts";
@@ -32,7 +34,7 @@ import { XMLAttrList } from "./XMLAttrList.ts";
 import type { ScannerEventHandler, XMLDocumentScanner } from "./XMLDocumentScanner.ts";
 import type { DTDHandler, XMLDocumentHandler } from "./XMLDocumentHandler.ts";
 import * as EH from "./XMLEntityHandler.ts";
-import type { CharDataHandler, EntityReader, XMLErrorReporter } from "./XMLEntityHandler.ts";
+import { LocatorImpl, type CharDataHandler, type EntityReader, type XMLErrorReporter } from "./XMLEntityHandler.ts";
 import * as XM from "./XMLMessagesData.ts";
 import * as SM from "./SchemaMessagesData.ts";
 import { IntStack } from "./IntStack.ts";
@@ -261,6 +263,8 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
   private fSeenRootElement = false;
   private fAttrList: XMLAttrList;
   private fXMLLang = -1;
+  /** LocatorImpl fAttrNameLocator (Java line 327): never reset, so a reused parser refills the same one */
+  private fAttrNameLocator: LocatorImpl | null = null;
   private fCheckedForSchema = false;
   private fSendCharDataAsCharArray = false;
   private fBufferDatatype = false;
@@ -382,6 +386,18 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
   }
   private str(index: number): string | null {
     return this.fStringPool.toString(index);
+  }
+  /**
+   * getLocatorImpl(LocatorImpl) (Java line 1983): a snapshot of where the parser is now, in a new
+   * LocatorImpl or refilled into the given one (public and system ids are copied too in the Java; nothing
+   * here reads them).
+   */
+  private getLocatorImpl(fillin: LocatorImpl | null): LocatorImpl {
+    const here = this.fErrorReporter.getLocator();
+    if (fillin === null) return new LocatorImpl(here);
+    fillin.setLineNumber(here.getLineNumber());
+    fillin.setColumnNumber(here.getColumnNumber());
+    return fillin;
   }
   /** String.valueOf(s) in a concatenation: null prints as "null" */
   private cat(index: number): string {
@@ -560,7 +576,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
       const args: (string | null)[] = [this.str(element.rawname), null];
       for (let i = 0; i < dupAttrs.length; i++) {
         args[1] = this.str(dupAttrs[i]!);
-        this.fErrorReporter.reportError(XMLNS_DOMAIN, XM.MSG_ATTRIBUTE_NOT_UNIQUE, XM.WFC_UNIQUE_ATT_SPEC, [...args], EH.ERRORTYPE_RECOVERABLE_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XMLNS_DOMAIN, XM.MSG_ATTRIBUTE_NOT_UNIQUE, XM.WFC_UNIQUE_ATT_SPEC, [...args], EH.ERRORTYPE_RECOVERABLE_ERROR);
       }
     }
   }
@@ -691,7 +707,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
   callEndElement(readerId: number): void {
     const elementType = this.fCurrentElement.rawname;
     if (this.fCurrentElementEntity !== readerId) {
-      this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ELEMENT_ENTITY_MISMATCH, XM.P78_NOT_WELLFORMED,
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_ELEMENT_ENTITY_MISMATCH, XM.P78_NOT_WELLFORMED,
         [this.str(elementType)], EH.ERRORTYPE_FATAL_ERROR);
     }
     this.fElementDepth--;
@@ -859,22 +875,22 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
   }
 
   protected reportRecoverableXMLError_II(majorCode: number, minorCode: number): void {
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, null, EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
 
   protected reportRecoverableXMLError_III(majorCode: number, minorCode: number, stringIndex1: number): void {
     const args = [this.str(stringIndex1)];
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
 
   protected reportRecoverableXMLError_IIS(majorCode: number, minorCode: number, string1: string | null): void {
     const args = [string1];
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
 
   protected reportRecoverableXMLError_IISS(majorCode: number, minorCode: number, string1: string | null, string2: string | null): void {
     const args = [string1, string2];
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
 
   private poolReset(): void {
@@ -989,7 +1005,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
                  this.fStringPool.equalNames(attrList.getAttrURI(i), this.fTempAttDecl.name.uri))) {
               if (prohibited && validationEnabled) {
                 const args = [this.str(elementNameIndex), this.str(attName)];
-                this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.ProhibitedAttributePresent, SM.MSG_NONE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+                this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.ProhibitedAttributePresent, SM.MSG_NONE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
               }
               specified = true;
               break;
@@ -1002,7 +1018,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
         if (required) {
           if (validationEnabled) {
             const args = [this.str(elementNameIndex), this.str(attName)];
-            this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_REQUIRED_ATTRIBUTE_NOT_SPECIFIED, XM.VC_REQUIRED_ATTRIBUTE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+            this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_REQUIRED_ATTRIBUTE_NOT_SPECIFIED, XM.VC_REQUIRED_ATTRIBUTE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
           }
         } else if (attValue !== -1) {
           if (validationEnabled && standalone) {
@@ -1033,7 +1049,17 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
     if (elementIndex === -1) {
       return attrIndex;
     }
-    throw new XercesNotModeled("XMLValidator.addDTDDefaultAttributes for a declared element");
+
+    this.grammar().getElementDecl(elementIndex, this.fTempElementDecl);
+
+    const attlistIndex = this.grammar().getFirstAttributeDeclIndex(elementIndex);
+    // Java: int elementNameIndex = fTempElementDecl.name.rawname; int firstCheck = attrIndex; int lastCheck = -1;
+    // read only inside the loop below
+    while (attlistIndex !== -1) {
+      // an attribute declaration needs <!ATTLIST>, which the DTD scanner does not model
+      throw new XercesNotModeled("XMLValidator.addDTDDefaultAttributes: an element with declared attributes");
+    }
+    return attrIndex;
   }
 
   private getElementContentModel(elementIndex: number): XMLContentModel | null {
@@ -1147,7 +1173,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
             const nsPrefix = attrList.getAttrLocalpart(index);
             const uri = this.fStringPool.addSymbolForString(attrList.getAttValue(index));
             if (uri === EMPTY_STRING) {
-              this.fErrorReporter.reportError(XMLNS_DOMAIN, XM.MSG_NAMESPACE_NAME_EMPTY, XM.NC_NAMESPACE_NAME_EMPTY,
+              this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XMLNS_DOMAIN, XM.MSG_NAMESPACE_NAME_EMPTY, XM.NC_NAMESPACE_NAME_EMPTY,
                 [this.str(nsPrefix)], EH.ERRORTYPE_RECOVERABLE_ERROR);
             }
             scope.setNamespaceForPrefix(nsPrefix, uri);
@@ -1208,7 +1234,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
     if (element.prefix !== -1 || uri !== EMPTY_STRING) {
       element.uri = uri;
       if (element.uri === EMPTY_STRING) {
-        this.fErrorReporter.reportError(XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
           [this.str(element.prefix)], EH.ERRORTYPE_RECOVERABLE_ERROR);
       }
     }
@@ -1222,7 +1248,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
             if (attPrefix !== -1) {
               const attrUri = scope.getNamespaceForPrefix(attPrefix);
               if (attrUri === -1) {
-                this.fErrorReporter.reportError(XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
+                this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
                   [this.str(attPrefix)], EH.ERRORTYPE_RECOVERABLE_ERROR);
               }
               attrList.setAttrURI(index, attrUri);
@@ -1246,7 +1272,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
     const tokens = stringTokens(schemaLocationStr, " \n\t\r");
     const tokenTotal = tokens.length;
     if (tokenTotal % 2 !== 0) {
-      this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.SchemaLocation, SM.MSG_NONE, [schemaLocationStr], EH.ERRORTYPE_RECOVERABLE_ERROR);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.SchemaLocation, SM.MSG_NONE, [schemaLocationStr], EH.ERRORTYPE_RECOVERABLE_ERROR);
     } else {
       for (let t = 0; t < tokens.length; t += 2) {
         const uri = tokens[t]!;
@@ -1260,7 +1286,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
     let grammar: Grammar | null = null;
     if (uri !== null) {
       if (this.fGrammarIsDTDGrammar && uri.length === 0) {
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_DTD_SCHEMA_ERROR, XM.MSG_DTD_SCHEMA_ERROR, null, EH.ERRORTYPE_WARNING);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_DTD_SCHEMA_ERROR, XM.MSG_DTD_SCHEMA_ERROR, null, EH.ERRORTYPE_WARNING);
       } else {
         grammar = this.resolver().getGrammar(uri);
       }
@@ -1561,7 +1587,9 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
                 if (attDefIndex === -1) {
                   if (this.fValidating) {
                     const args = [this.str(element.rawname), this.str(attrList.getAttrName(index))];
-                    this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+                    // Java 3695-3697: the attribute-name locator, refilled just before the report
+                    this.fAttrNameLocator = this.getLocatorImpl(this.fAttrNameLocator);
+                    this.fErrorReporter.reportError(this.fAttrNameLocator, XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
                   }
                 } else {
                   this.validateDeclaredAttribute(element, attrList, index, attDefIndex);
@@ -1583,7 +1611,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
             if (attPrefix !== -1) {
               const uri = this.scope().getNamespaceForPrefix(attPrefix);
               if (uri === EMPTY_STRING) {
-                this.fErrorReporter.reportError(XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
+                this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XMLNS_DOMAIN, XM.MSG_PREFIX_DECLARED, XM.NC_PREFIX_DECLARED,
                   [this.str(attPrefix)], EH.ERRORTYPE_RECOVERABLE_ERROR);
               }
               attrList.setAttrURI(index, uri);
@@ -1652,7 +1680,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
                     }
                   } catch (idve) {
                     if (!isIDVE(idve)) throw idve;
-                    this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE, [idve.javaMessage], EH.ERRORTYPE_RECOVERABLE_ERROR);
+                    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE, [idve.javaMessage], EH.ERRORTYPE_RECOVERABLE_ERROR);
                   }
                 }
               }
@@ -1660,12 +1688,16 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
           }
           if (reportError) {
             const args = [this.str(element.rawname), "ANY---" + this.cat(attrList.getAttrName(index))];
-            this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+            // Java 3800-3802
+            this.fAttrNameLocator = this.getLocatorImpl(this.fAttrNameLocator);
+            this.fErrorReporter.reportError(this.fAttrNameLocator, XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
           }
         }
       } else if (this.fTempAttDecl.datatypeValidator === null) {
         const args = [this.str(element.rawname), this.str(attrList.getAttrName(index))];
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+        // Java 3818-3820 (its System.out.println of "[Error] Datatypevalidator ..." is not modeled)
+        this.fAttrNameLocator = this.getLocatorImpl(this.fAttrNameLocator);
+        this.fErrorReporter.reportError(this.fAttrNameLocator, XML_DOMAIN, XM.MSG_ATTRIBUTE_NOT_DECLARED, XM.VC_ATTRIBUTE_VALUE_TYPE, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
       } else {
         try {
           let value = this.str(attrList.getAttValue(index)) ?? npe("XMLValidator: attribute value");
@@ -1677,7 +1709,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
           if ((this.fTempAttDecl.defaultType & XMLAttributeDecl.DEFAULT_TYPE_FIXED) > 0 &&
               tempDV.compare(value, this.fTempAttDecl.defaultValue) !== 0) {
             const args = [this.str(element.rawname), this.str(attrList.getAttrName(index)), value, this.fTempAttDecl.defaultValue];
-            this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_FIXED_ATTVALUE_INVALID, XM.VC_FIXED_ATTRIBUTE_DEFAULT, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+            this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_FIXED_ATTVALUE_INVALID, XM.VC_FIXED_ATTRIBUTE_DEFAULT, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
           }
           this.validateUsingDV(tempDV, value, false);
           if (this.fNormalizeContents) {
@@ -1685,7 +1717,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
           }
         } catch (idve) {
           if (!isIDVE(idve)) throw idve;
-          this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE, [idve.javaMessage], EH.ERRORTYPE_RECOVERABLE_ERROR);
+          this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE, [idve.javaMessage], EH.ERRORTYPE_RECOVERABLE_ERROR);
         }
       }
     }
@@ -1845,13 +1877,13 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
       } catch (excToCatch) {
         if (!(excToCatch instanceof CMException)) throw excToCatch;
         const majorCode = excToCatch.getErrorCode();
-        this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, majorCode, 0, null, EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XERCES_IMPLEMENTATION_DOMAIN, majorCode, 0, null, EH.ERRORTYPE_FATAL_ERROR);
       }
     } else if (contentType === -1) {
       this.reportRecoverableXMLError_III(XM.MSG_ELEMENT_NOT_DECLARED, XM.VC_ELEMENT_VALID, elementType);
     } else if (contentType === XMLElementDecl.TYPE_SIMPLE) {
       if (childCount > 0) {
-        this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE,
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE,
           ["In element '" + this.cat(elementType) + "' : " + "Can not have element children within a simple type content"], EH.ERRORTYPE_RECOVERABLE_ERROR);
       } else {
         try {
@@ -1896,7 +1928,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
           }
         } catch (idve) {
           if (!isIDVE(idve)) throw idve;
-          this.fErrorReporter.reportError(SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE,
+          this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), SCHEMA_DOMAIN, SM.DatatypeError, SM.MSG_NONE,
             ["In element '" + this.cat(elementType) + "' : " + String(idve.javaMessage)], EH.ERRORTYPE_RECOVERABLE_ERROR);
         }
         this.fCurrentDV = null;
@@ -1904,7 +1936,7 @@ export class XMLValidator implements EventHandler, CharDataHandler, ScannerEvent
         this.fTrailing = false;
       }
     } else {
-      this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IM.VAL_CST, 0, null, EH.ERRORTYPE_FATAL_ERROR);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XERCES_IMPLEMENTATION_DOMAIN, IM.VAL_CST, 0, null, EH.ERRORTYPE_FATAL_ERROR);
     }
     return -1;
   }

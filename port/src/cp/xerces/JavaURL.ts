@@ -15,11 +15,15 @@
  *     (WinNTFileSystem.normalizePrefix), and the file is looked up with Windows rules (PackageFiles:
  *     case-insensitive, dot segments resolved). The only files are the four XSDs in USER_DIR; anything
  *     else throws FileNotFoundException "<path> (The system cannot find the file specified)"
+ *   - a file: URL naming the working directory itself: FileURLConnection.getInputStream hands back a
+ *     directory listing, File.list() sorted with Collator.getInstance() (en_US), each name followed by
+ *     a newline, encoded in the default charset. The order of the four names was read off the JRE
+ *     (oracle/xerces-probes/readers/probe-dirlist.js); they are ASCII, so the Cp1252 bytes are the characters.
  *   - http: URLs: HttpURLConnection goes to the proxy (http.proxyHost=127.0.0.1, http.proxyPort=9), which
  *     refuses: java.net.ConnectException "Connection refused: connect"
  *
- * Not modeled (XercesNotModeled): a file: URL naming a host, the working directory itself (Java would
- * hand back a directory listing), https/ftp (the oracle does not proxy them, so the original would
+ * Not modeled (XercesNotModeled): a file: URL naming a host, the root of drive C: (its listing is the
+ * machine's), https/ftp (the oracle does not proxy them, so the original would
  * reach the network) and the other protocols.
  */
 import { checkJavaUrl, PackageFiles } from "../platform.ts";
@@ -30,6 +34,9 @@ import { XercesNotModeled, throwJava } from "./java.ts";
 export const USER_DIR = "C:\\Desktop";
 
 const DESKTOP = new PackageFiles(Object.keys(DESKTOP_XSD_BASE64), USER_DIR);
+
+/** FileURLConnection's listing of USER_DIR: the four names in java.text.Collator (en_US) order, one per line. */
+export const USER_DIR_LISTING = "adlcp_rootv1p2.xsd\nims_xml.xsd\nimscp_rootv1p1p2.xsd\nimsmd_rootv1p2p1.xsd\n";
 
 function base64Bytes(b64: string): Uint8Array {
   const bin = atob(b64);
@@ -96,6 +103,7 @@ export function openURLStream(spec: string): Uint8Array {
     return desktopFile(name);
   }
   const dirCheck = normalized.replace(/[\\]+$/, "").toLowerCase();
-  if (dirCheck === USER_DIR.toLowerCase() || dirCheck === "c:") throw new XercesNotModeled("a file: URL naming a folder (" + spec + ")");
+  if (dirCheck === USER_DIR.toLowerCase()) return new TextEncoder().encode(USER_DIR_LISTING);
+  if (dirCheck === "c:") throw new XercesNotModeled("a file: URL naming a folder (" + spec + ")");
   throwJava("FileNotFoundException", file + " (The system cannot find the file specified)");
 }
