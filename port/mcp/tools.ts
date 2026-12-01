@@ -16,7 +16,7 @@ import {
   type LogLine,
 } from "./engine.ts";
 import { SessionServer, logLine, type Session, type CallEvent } from "./sessions.ts";
-import { NOTABLE, FAILING, notable, failed, groupFailures, finishVerdict, type Item, type FailureGroup } from "./report.ts";
+import { NOTABLE, FAILING, notable, failed, groupFailures, finishVerdict, packageScoResult, type Item, type FailureGroup } from "./report.ts";
 import { openInBrowser, shouldOpenBrowser } from "./open.ts";
 import { checkContentPackage, checkMetadata } from "./conformance.ts";
 
@@ -143,7 +143,7 @@ export const TOOLS: ToolDef[] = [
     name: "finish_sco_session",
     title: "Finish a SCO test session and get the verdict",
     description:
-      "Waits until the harness has sent every recorded call, closes the session and returns the verdict. Press End SCO in the harness first (see start_sco_session). If the course called LMSFinish(\"\") successfully, the verdict is the one the suite's conformance reporter wrote. If it never did, the result is NON-CONFORMANT with \"LMSFinish() was never called\", exactly what the original suite reports when a test is ended without LMSFinish. Failures are grouped by message with the first call indexes; page through all of them with get_sco_log only_failures.",
+      "Waits until the harness has sent every recorded call, closes the session and returns the verdict. Press End SCO in the harness first (see start_sco_session). If the course called LMSFinish(\"\") successfully, the verdict is the one the suite's conformance reporter wrote. If it never did, the result is NON-CONFORMANT with \"LMSFinish() was never called\", exactly what the original suite reports when a test is ended without LMSFinish. Failures are grouped by message with the first call indexes; page through all of them with get_sco_log only_failures. For a SCO tested as part of a package, content_package_sco_result is what the original's Content Package page makes of this test: passed false on any failed or terminate line, whatever the verdict.",
     inputSchema: {
       type: "object",
       properties: { session_id: { type: "string" } },
@@ -155,14 +155,14 @@ export const TOOLS: ToolDef[] = [
     name: "check_content_package",
     title: "Run the Content Package conformance test on a course package",
     description:
-      "Replays the original suite's Content Package Conformance Test on a package and returns what the original prints: its screen log word for word, failed and warning lines of CP_Log.htm and of each meta-data log, its list of SCOs in its own order, and its verdict line when it prints one. A .zip runs the \"pif\" option (the zip is extracted the way the original's Java 8 and Windows extract it, without writing anything to disk); a folder runs \"media\" (or \"manifest\"). A package with SCOs gets no verdict until its SCO tests have run: the result lists each SCO's launch_href for start_sco_session; run them, then call this tool again with sco_verdict. Anything the port cannot replay exactly is reported as not checked, with the reason. The result is a replay of the original's test, not ADL certification.",
+      "Replays the original suite's Content Package Conformance Test on a package and returns what the original prints: its screen log word for word, failed and warning lines of CP_Log.htm and of each meta-data log, its list of SCOs in its own order, and its verdict line when it prints one. A .zip runs the \"pif\" option (the zip is extracted the way the original's Java 8 and Windows extract it, without writing anything to disk); a folder runs \"media\" (or \"manifest\"). A package with SCOs gets no verdict until its SCO tests have run: the result gives sco_package_path and each SCO's launch_href for start_sco_session (for a zip, a folder holding the extraction as the original leaves it); run each, then call this tool again with sco_verdict as next_step says. A SCO no launch_href can stand for has launch_href null and a launch_note, and the package verdict then cannot be completed with these tools. Anything the port cannot replay exactly is reported as not checked, with the reason. The result is a replay of the original's test, not ADL certification.",
     inputSchema: {
       type: "object",
       properties: {
         package_path: { type: "string", description: "Absolute path to the course .zip, or to the folder with imsmanifest.xml at its root" },
         option: { type: "string", enum: ["pif", "media", "manifest"], description: "The original's test option. Default: pif for a .zip, media for a folder. manifest tests the manifest alone and can never give a conformance verdict." },
         pif_type: { type: "string", enum: ["aggregation", "resource"], description: "What the package is, as the original's page asks: a content aggregation package (default) or a resource package" },
-        sco_verdict: { type: "boolean", description: "Outcome of the SCO tests of every SCO listed: true if all passed, false otherwise. Omit until they have run." },
+        sco_verdict: { type: "boolean", description: "The SCO tests' outcome by the original page's rule: false if any listed SCO's finish_sco_session gave content_package_sco_result.passed false; true only if every one gave true. If any gave null, do not guess: follow its reason. Omit until they have run." },
         verbose: { type: "boolean", description: "List every log line (within a size budget), not only failed, warning and verdict lines. Default false." },
       },
       required: ["package_path"],
@@ -400,6 +400,9 @@ export async function callTool(server: SessionServer, name: string, rawArgs: unk
       const notes = runNotes(s);
       if (!wait.settled) notes.push(`events were still arriving after ${wait.waitedMs} ms; the record may be incomplete (${st.inFlight} out of order)`);
       const { verdict, basis } = finishVerdict(st.finish);
+      // every line the run-time test wrote: each call's (the reporter's lines are on LMSFinish's) and the session's own
+      const written = [...st.items.flatMap((i) => i.log), ...st.sessionMessages.flatMap((m) => (m.event === "log" && "type" in m ? [{ type: String(m.type), message: String(m.message) }] : []))];
+      const forPackage = packageScoResult(written, Boolean(st.finish));
       if (!st.finish) {
         if (!st.scoEnded) {
           notes.push(
@@ -438,6 +441,7 @@ export async function callTool(server: SessionServer, name: string, rawArgs: unk
           more_failures: failing.length > details.length ? "use get_sco_log with only_failures and next_offset to page through the rest" : null,
           session_failures: sessionFailures,
           reporter_log: st.finish ? st.finish.log : [],
+          content_package_sco_result: forPackage,
           caveat: "Only calls made along the paths taken in the browser were tested. Content Package and Meta-data conformance are checked by check_content_package and check_metadata, not by this tool.",
         },
       };

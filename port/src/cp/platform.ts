@@ -177,7 +177,7 @@ export function checkJavaUrl(spec: string): { ok: true; protocol: string } | { o
   return { ok: true, protocol };
 }
 
-const INVALID_NAME_CHARS = /[<>:"|?*\u0000-\u001f]/;
+export const INVALID_NAME_CHARS = /[<>:"|?*\u0000-\u001f]/;
 
 /**
  * A package's files as java.io.File sees them on Windows: names compare the way NTFS compares them

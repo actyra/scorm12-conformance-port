@@ -15,12 +15,14 @@
  * TestSuite\contentpackage\tempdir and ...\metadata\tempdir), and the package is taken to be where it is
  * on Windows, or at C:\pkg elsewhere. Every result names the paths it assumed. Java 8 only.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve, win32 } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { InputError } from "./engine.ts";
 import { CpNotPorted, runManifestTest, runMediaTest, runPifTest, type MediaTestResult } from "../src/cp/manifest-test.ts";
-import { PackageFiles } from "../src/cp/platform.ts";
+import { INVALID_NAME_CHARS, PackageFiles } from "../src/cp/platform.ts";
+import { NameFoldNotModeled, winNameKey } from "../src/cp/win-names.ts";
 import { startValidateTest as startMdTest } from "../src/md/driver.ts";
 import { setJavaProfile } from "../src/java/runtime.ts";
 
@@ -58,14 +60,26 @@ function timestamp(d = new Date()): string {
   return `${p(d.getFullYear(), 4)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/** Every file under a folder, by its path inside it ("/" separators). Symbolic links are not followed. */
+/**
+ * Every file under a folder, by its path inside it ("/" separators). The original reads the package from a
+ * Windows folder, so the folder must be one Windows could hold. A symbolic link, a name Windows forbids or
+ * trims (a forbidden character, a trailing dot or space), and two names Windows takes for one (a folder on
+ * a case-sensitive disk can hold both SCO1.htm and sco1.htm) are refused (CpNotPorted), never skipped: a
+ * skipped file would turn into a "missing file" failure the original might not give.
+ */
 export function readFolder(root: string): Map<string, Uint8Array> {
   const out = new Map<string, Uint8Array>();
+  /** winNameKey of every file and folder path -> the path */
+  const seen = new Map<string, string>();
   let total = 0;
   const walk = (dir: string, prefix: string): void => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.isSymbolicLink()) continue;
       const rel = prefix + e.name;
+      if (e.isSymbolicLink()) throw new CpNotPorted(`"${rel}" is a symbolic link; how the original reads through one is not modeled`);
+      if (INVALID_NAME_CHARS.test(e.name) || /[. ]$/.test(e.name)) throw new CpNotPorted(`"${rel}" is a name a Windows folder cannot hold`);
+      const had = seen.get(winNameKey(rel));
+      if (had !== undefined) throw new CpNotPorted(`the folder holds both "${had}" and "${rel}", which Windows takes for one name`);
+      seen.set(winNameKey(rel), rel);
       if (e.isDirectory()) walk(join(dir, e.name), rel + "/");
       else if (e.isFile()) {
         if (out.size >= MAX_FILES) throw new InputError(`the package has more than ${MAX_FILES} files (refused)`);
@@ -73,27 +87,36 @@ export function readFolder(root: string): Map<string, Uint8Array> {
         total += b.length;
         if (total > MAX_BYTES) throw new InputError("the package is larger than 1 GB (refused)");
         out.set(rel, new Uint8Array(b.buffer, b.byteOffset, b.length));
-      }
+      } else throw new CpNotPorted(`"${rel}" is neither a file nor a folder`);
     }
   };
   walk(root, "");
   return out;
 }
 
-/** Keeps a log under the character budget: notable lines always, the rest while room is left. */
-function budgeted(all: Line[], verbose: boolean, budget: { left: number }): { lines: Line[]; omitted: number } {
+/**
+ * Keeps a log under the character budget. Without verbose only notable lines are wanted; a wanted line that
+ * no longer fits is cut, and a cut notable line is counted apart, so a failure lost to size is never
+ * mistaken for an info line left out on purpose.
+ */
+function budgeted(all: Line[], verbose: boolean, budget: { left: number }): { lines: Line[]; omitted_lines: number; notable_lines_cut: number } {
   const keep: Line[] = [];
   let omitted = 0;
+  let cut = 0;
   for (const l of all) {
-    const wanted = verbose || NOTABLE.has(l.type);
-    if (!wanted || budget.left - l.text.length < 0) {
+    if (!verbose && !NOTABLE.has(l.type)) {
       omitted++;
+      continue;
+    }
+    if (budget.left - l.text.length < 0) {
+      omitted++;
+      if (NOTABLE.has(l.type)) cut++;
       continue;
     }
     budget.left -= l.text.length;
     keep.push(l);
   }
-  return { lines: keep, omitted };
+  return { lines: keep, omitted_lines: omitted, notable_lines_cut: cut };
 }
 
 export type CpOption = "manifest" | "media" | "pif";
@@ -129,7 +152,7 @@ const PACKAGE_VERDICTS: readonly (readonly [string, string])[] = [
 ];
 
 const SCO_STEP =
-  "Run each SCO listed through start_sco_session (package_path as here, launch_href as listed; the original tests them one after another in this order), then call check_content_package again with sco_verdict true if every SCO passed and false otherwise.";
+  "Run each SCO listed through start_sco_session (package_path: sco_package_path, launch_href as listed; the original tests them one after another in this order) and finish_sco_session. Then call check_content_package again with sco_verdict false if any SCO's content_package_sco_result.passed is false, true only if every one is true. If any is null, do not guess: follow its reason. The original page counts any failed or terminate line in any SCO's test against the package, even under a conformant SCO verdict.";
 
 /** check_content_package */
 export function checkContentPackage(a: CheckPackageArgs): CheckResult {
@@ -160,12 +183,16 @@ export function checkContentPackage(a: CheckPackageArgs): CheckResult {
   const scoVerdict = a.scoVerdict ?? null;
 
   let r: MediaTestResult & { extracted?: [string, Uint8Array | null][]; opened?: boolean; stoppedBy?: string | null };
+  /** the files the original's SCO test would find: the folder, or what the extraction left in PackageImport\ */
+  let tree: [string, Uint8Array][] = [];
   try {
     if (option === "pif") {
       const b = readFileSync(local);
       r = runPifTest({ ...common, zip: new Uint8Array(b.buffer, b.byteOffset, b.length), zipName: basename(local), inflate: (raw) => new Uint8Array(inflateRawSync(raw)), scoVerdict });
+      tree = (r.extracted ?? []).flatMap(([p, b]) => (b === null ? [] : [[p, b] as [string, Uint8Array]]));
     } else {
       const files = readFolder(local);
+      tree = [...files];
       const input = { ...common, files, manifest: "imsmanifest.xml" };
       if (option === "manifest") {
         const m = runManifestTest(input);
@@ -186,24 +213,56 @@ export function checkContentPackage(a: CheckPackageArgs): CheckResult {
   // prints CONFORMANT and TERMINATE lines of its own ("Meta-data is ... Conformant<br>"), so the type
   // alone does not pick the package verdict out.
   const verdictLine = [...screen].reverse().find((l) => PACKAGE_VERDICTS.some(([type, text]) => l.type === type && l.text === text)) ?? null;
-  // the launch lines as the original hands them to its page (paths shown as <pkg> and <ts>), each with the
-  // href inside the package that start_sco_session takes
-  const scos = r.jsCalls
-    .filter((c) => c[0] === "addTestSCO")
-    .map((c) => {
-      const line = c[1]!;
-      const m = /^(?:<pkg>\/|<ts>\/+PackageImport\/)(.*)$/.exec(line);
-      return { launch_line: line, launch_href: m === null ? null : m[1]! };
-    });
+  // The launch lines as the original hands them to its page (paths shown as <pkg> and <ts>), each with the
+  // href start_sco_session takes, or null and the reason when no href makes it test what the original's
+  // page would open (its page launches the line as given, after "file:///")
+  const byKey = new Map(tree.map(([p]) => [PackageFiles.keyOf(p), p]));
+  const pkgFiles = new PackageFiles(byKey.values(), STAND_IN_FOLDER);
+  const handOn = (line: string): { launch_href: string | null; launch_note: string | null } => {
+    const m = /^(?:<pkg>\/|<ts>\/+PackageImport\/)(.*)$/.exec(line);
+    if (m === null) return { launch_href: null, launch_note: "the original launches this line as given, which is not a path inside the package; no start_sco_session run tests what its page would open" };
+    const rest = m[1]!;
+    if (rest.startsWith("/")) return { launch_href: null, launch_note: "the line has a doubled separator after the package folder; how the original's browser resolves it is not modeled" };
+    if (/[\u0000-\u001f]/.test(rest)) return { launch_href: null, launch_note: "the line holds a control character; how the original's browser opens it is not modeled" };
+    const path = rest.split(/[?#]/)[0]!;
+    let key: string | null;
+    try {
+      key = pkgFiles.resolve(STAND_IN_FOLDER + "\\" + path.replace(/\//g, "\\"));
+    } catch (e) {
+      if (!(e instanceof NameFoldNotModeled)) throw e;
+      return { launch_href: null, launch_note: `which file Windows would open is not modeled: ${e.message}` };
+    }
+    if (key === null) return { launch_href: null, launch_note: "no file of the package has this name, so the original's page would open a missing page" };
+    // the file's own name (its case as stored), URL-encoded per segment, then the line's query or fragment
+    const stored = byKey.get(key)!;
+    return { launch_href: stored.split("/").map(encodeURIComponent).join("/") + rest.slice(path.length), launch_note: null };
+  };
+  const scos = r.jsCalls.filter((c) => c[0] === "addTestSCO").map((c) => ({ launch_line: c[1]!, ...handOn(c[1]!) }));
   const withheld = option !== "manifest" && r.scoCount > 0 && scoVerdict === null;
+  // For a zip, start_sco_session gets the folder the original's SCO test reads: the extraction as the
+  // original leaves it, written out (start_sco_session's own zip reader is not the Java 8 / Windows model)
+  let scoPackagePath: string | null = null;
+  if (withheld) {
+    if (option === "pif") {
+      scoPackagePath = mkdtempSync(join(tmpdir(), "scorm12-packageimport-"));
+      for (const [p, b] of tree) {
+        mkdirSync(dirname(join(scoPackagePath, p)), { recursive: true });
+        writeFileSync(join(scoPackagePath, p), b);
+      }
+    } else scoPackagePath = local;
+  }
   const log = r.log === null ? null : budgeted(lines(r.log), a.verbose === true, budget);
-  const mdLogs = r.mdLogs.map((f) => ({ name: f.name, ...(f.log === null ? { lines: [], omitted: 0, aborted: true } : budgeted(lines(f.log), a.verbose === true, budget)) }));
+  const mdLogs = r.mdLogs.map((f) => ({ name: f.name, ...(f.log === null ? { lines: [], omitted_lines: 0, notable_lines_cut: 0, aborted: true } : budgeted(lines(f.log), a.verbose === true, budget)) }));
+  const cut = (log?.notable_lines_cut ?? 0) + mdLogs.reduce((n, f) => n + f.notable_lines_cut, 0);
+  const unusable = scos.filter((s) => s.launch_href === null).length;
 
   let summary: string;
   if (r.exception !== null) {
     summary = `The original's test stops with ${r.exception} on this package (its run() catches it and prints nothing more), so it gives no verdict.`;
   } else if (option === "manifest") {
     summary = "Manifest option: the original tests the manifest only and states that conformance cannot be achieved with this option.";
+  } else if (withheld && unusable > 0) {
+    summary = `The original found ${r.scoCount} SCO(s) and prints no package verdict until their SCO tests have run, but ${unusable} of them cannot be tested here as the original would (see launch_note), so these tools cannot complete the package verdict. Report that rather than a verdict.`;
   } else if (withheld) {
     summary = `The original found ${r.scoCount} SCO(s) and prints no package verdict until their SCO tests have run. ${SCO_STEP}`;
   } else if (verdictLine !== null) {
@@ -213,6 +272,7 @@ export function checkContentPackage(a: CheckPackageArgs): CheckResult {
   }
   const failures = screen.filter((l) => l.type === "failed").length;
   if (failures > 0) summary += ` Its screen log has ${failures} failed check(s).`;
+  if (cut > 0) summary += ` ${cut} failed, warning or verdict line(s) of the log files were cut for size (the screen log is complete).`;
 
   return {
     summary,
@@ -226,10 +286,12 @@ export function checkContentPackage(a: CheckPackageArgs): CheckResult {
       sco_verdict_given: scoVerdict,
       aborted_with: r.exception,
       scos,
-      next_step: withheld ? SCO_STEP : null,
+      sco_package_path: scoPackagePath,
+      next_step: withheld ? (unusable > 0 ? null : SCO_STEP) : null,
       screen,
-      cp_log: log === null ? null : { lines: log.lines, omitted_lines: log.omitted, finished: r.logFinished },
+      cp_log: log === null ? null : { ...log, finished: r.logFinished },
       metadata_logs: mdLogs,
+      placeholders: { "<pkg>": folder.path, "<ts>": tempdir, "Log_<time>": "the log file names carry the time of the run" },
       ...(option === "pif"
         ? { extraction: { opened: r.opened ?? null, stopped_by: r.stoppedBy ?? null, files: (r.extracted ?? []).filter(([, b]) => b !== null).map(([p, b]) => ({ path: p, bytes: b!.length })) } }
         : {}),
@@ -307,7 +369,7 @@ export function checkMetadata(a: CheckMetadataArgs): CheckResult {
       return_value: run.ret,
       caught: run.caught,
       screen,
-      md_log: a.verbose === true ? { lines: logLines.lines.map((l) => l.text), omitted_lines: logLines.omitted } : null,
+      md_log: a.verbose === true ? { lines: logLines.lines.map((l) => l.text), omitted_lines: logLines.omitted_lines } : null,
       note: a.verbose === true ? "MD_Log.htm is listed while the budget lasts" : "pass verbose for the MD_Log.htm text",
     },
   };

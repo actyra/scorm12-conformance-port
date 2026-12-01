@@ -57,14 +57,44 @@ Or a project `.mcp.json`:
 ### How an agent checks a package
 
 1. Call `check_content_package` with the `.zip` or the folder. A zip is extracted in memory the way the original's
-   Java 8 `ZipFile` and Windows write it; nothing is written to disk.
+   Java 8 `ZipFile` and Windows write it.
 2. If the package has SCOs, the result has no verdict. The original prints none until its page has run the SCO tests,
-   so neither does the tool. `verdict_withheld` says so, and `scos` lists each SCO's `launch_href` in the original's
-   order.
-3. Run each listed SCO through `start_sco_session` (with `launch_href`) and `finish_sco_session`.
-4. Call `check_content_package` again with `sco_verdict: true` if every SCO passed, `false` otherwise. The result's
+   so neither does the tool. `verdict_withheld` says so. `scos` lists each SCO in the original's order with its
+   `launch_href`, and `sco_package_path` is the folder to test them from. For a zip, that is a new temporary folder
+   holding the extraction as the original leaves it, because `start_sco_session`'s own zip reader is not the Java 8 /
+   Windows model.
+3. Run each listed SCO through `start_sco_session` (`package_path: sco_package_path`, `launch_href`) and
+   `finish_sco_session`.
+4. Call `check_content_package` again with `sco_verdict`, worked out from each `finish_sco_session` result's
+   `content_package_sco_result`: `false` if any `passed` is false, `true` only if every one is true. The result's
    `original_verdict` is then the original's own line: "Package is SCORM Version 1.2 ADLCP-PIF1 Conformant" or
    "The Package is Non-Conformant.".
+
+The rule in step 4 is the original page's (`ContentPackageInstructions.htm`), not the SCO verdict. Once the SCO
+tests start, its `writeLogEntry` counts any line of type failed or terminate against the package (lines 533-544),
+and every line the run-time test writes reaches it (`LogWriterLocal.writeMsg` evals `writeLogEntry` in the page).
+So a SCO whose verdict is SCO-RTE1 can still fail the package: two of the 117 recorded run-time scenarios do exactly
+that. `passed` is `null`, with the reason, when the record cannot tell:
+
+- **The SCO never called `LMSFinish`.** The original leaves this to the person: Complete Test writes no failure;
+  Abort Test ends the test with no package verdict at all.
+- **Every failed line holds text the original's log writer does not escape.** That is a message containing `href`
+  with a quote or backslash, or U+2028/U+2029. Its `eval` can throw, so the page may never see the line.
+
+A SCO whose launch line no `launch_href` can stand for has `launch_href: null` and a `launch_note`, and the summary
+says the package verdict cannot be completed with these tools. This covers three kinds of line in the corpus:
+
+- **A bare line** such as `nothere.htm`, which the original prints for an href whose file it does not find and for
+  some `xml:base` cases.
+- **A doubled separator** after the package folder, from an absolute href.
+- **A name that matches no file.**
+
+Every other SCO line in the corpus (1,409 of them) is handed on. For each, `start_sco_session` serves a file
+byte-identical to the one the original's SCO test reads.
+
+Paths in the log text are shown as `<pkg>` (the package folder) and `<ts>` (the suite's tempdir), and log file names
+as `Log_<time>`; `placeholders` in each result maps them. A folder that no Windows folder could be (a symbolic link,
+a name Windows forbids or trims, two names Windows takes for one) is refused rather than read with files skipped.
 
 What the result is not: a verdict of this server's own, or ADL certification. The original says the latter itself
 in the line it prints after every verdict. Whatever the port cannot replay exactly (a zip the original would write
@@ -127,6 +157,8 @@ Each result below can be reproduced with the command shown. All results are from
 | A course that calls `LMSFinish` only from `pagehide`/`unload` | `npm run verify:mcp-e2e -- unload`, open, press End SCO | verdict SCO-RTE1+Mandatory = engine; 9/9 calls equal; finish waited 1,315 ms for the late `LMSFinish` |
 | Control: the same course with End SCO not pressed | `npm run verify:mcp-e2e -- unload-noend`, open only | NON-CONFORMANT ("LMSFinish() was never called") plus the End SCO note; 8/8 calls equal |
 | `check_content_package` and `check_metadata` on every corpus case, written to disk and given as a path | `node --test test/mcp-conformance.test.ts` | the original's screen log, package verdict line and SCO list on 428 manifest, 507 media and 553 pif cases; its return value and screen log on 369 Meta-data files; the cases it never finishes and the pif refusals come back "not checked". A dropped screen line, a verdict given while SCO tests are pending, or the verdict taken from the meta-data step's own Conformant line, each made the check fail |
+| The handoff to `start_sco_session`, for every SCO the original lists in a media or pif case | same file | 1,409 launch hrefs open, through `start_sco_session`'s package opener, a file whose SHA-256 equals that of the file the original's SCO test reads (the case's file, or what the original's extraction wrote); the other 55 lines carry a `launch_note` (47 bare, 6 doubled separators, 2 matching no file). Handing on the text after the package folder unchecked, or giving `start_sco_session` the zip itself (its reader rejects a zip the original opens: "corrupt zip central directory"), each made the check fail |
+| A SCO's part in the package verdict | same file | a recorded scenario with verdict SCO-RTE1 and 6 failed lines gives `passed: false`; a SCO that never finished, and failed lines the original's log writer may not deliver, give `null` with the reason |
 | The packed Claude Desktop extension: unpacked with `mcpb unpack`, started with the manifest's command, args and env, all four cases above driven in headless Chrome | `npm run build:mcpb`, then `npm run verify:mcpb` | tools/list equals the manifest; harness loads compiled `.js` only; replay 0 divergent from the live record and the engine, 3 planted differences caught; good, unload, unload-noend as above; no request off the local server. Serving `.ts` from the compiled server, or a tool missing from the manifest, each made the check fail |
 
 The e2e script calls `finish_sco_session` as soon as it sees End SCO, without knowing how many calls to expect, so
@@ -145,6 +177,9 @@ that the check catches real differences, not only planted ones.
 - **A Java runtime other than Java 8.** The SCO order of `check_content_package` is the one a Java 8 plug-in gives.
 - **Files left in `PackageImport\` by an earlier run.** The original never empties that folder between zips, so a
   later manifest can find an earlier zip's files. `check_content_package` starts every run from an empty folder.
+- **How the original's browser opens a SCO.** Its page launches `file:///` plus the launch line in Internet
+  Explorer; `start_sco_session` serves the same file over a loopback web server to a current browser. The file is the
+  same (see the handoff check); what a browser does with it differently is outside the Content Package test.
 - **Paths through the course that were not taken.**
 - **Multi-SCO packages.** A session launches one SCO: the default organization's first item, or `launch_href` if
   given. Start one session per SCO.

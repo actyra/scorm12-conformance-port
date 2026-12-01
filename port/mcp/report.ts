@@ -64,6 +64,42 @@ export function groupFailures(items: Item[]): FailureGroup[] {
  * reporter wrote at that moment. If it never did, the original suite's End Test path writes
  * "LMSFinish() was never called" and NON-CONFORMANT, so this reports the same.
  */
+/**
+ * One SCO's part in a Content Package verdict, by the rule of the original's Content Package page
+ * (ContentPackageInstructions.htm). Once the SCO tests start, its writeLogEntry sets overallSCOResult false
+ * on any line of type FAILED (3) or TERMINATE (4) (lines 533-544), and every line the run-time test writes
+ * passes through it: org.adl.util.LogWriterLocal.writeMsg evals writeLogEntry("<type>", "<message>") in
+ * the page. The verdict a SCO's reporter writes plays no part of its own; only line types do.
+ * Complete Test (endTest) writes nothing of its own. Abort Test (abortTest) writes FAILED and TERMINATE and
+ * never calls setSCOConformance, so after it the package gets no verdict at all.
+ */
+export interface PackageScoResult {
+  /** true: counts as passed; false: fails the package; null: the original's outcome cannot be told from the record */
+  passed: boolean | null;
+  reason: string;
+}
+
+export function packageScoResult(lines: readonly { type: string; message: string }[], lmsFinishSucceeded: boolean): PackageScoResult {
+  const failing = lines.filter((l) => FAILING.has(l.type));
+  // LogWriterLocal does not escape quotes or backslashes in a message containing "href", and JScript ends a
+  // string literal at U+2028/U+2029: the eval of such a line can throw, and the page never sees it
+  const unsure = failing.filter((l) => /[\u2028\u2029]/.test(l.message) || (l.message.includes("href") && /["\\]/.test(l.message)));
+  if (failing.length > unsure.length) {
+    return { passed: false, reason: `${failing.length - unsure.length} failed or terminate line(s) logged; the original's page counts the SCO test as failed` };
+  }
+  if (unsure.length > 0) {
+    return { passed: null, reason: `every failed or terminate line (${unsure.length}) holds text the original's log writer does not escape, so whether its page saw them cannot be told from the record` };
+  }
+  if (!lmsFinishSucceeded) {
+    return {
+      passed: null,
+      reason:
+        "LMSFinish never succeeded. In the original the person decides: Complete Test writes no failure, so this SCO would not count against the package; Abort Test ends the test with no package verdict at all. Ask the person, or report that the package has no verdict.",
+    };
+  }
+  return { passed: true, reason: "no failed or terminate line was logged" };
+}
+
 export function finishVerdict(finish: { verdict?: string | null } | null | undefined): { verdict: string; basis: string } {
   if (finish) {
     return { verdict: finish.verdict ?? "NON-CONFORMANT", basis: "Written by the suite's conformance reporter when LMSFinish(\"\") succeeded." };

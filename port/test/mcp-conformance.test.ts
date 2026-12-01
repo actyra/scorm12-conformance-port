@@ -14,13 +14,17 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkContentPackage, checkMetadata, CP_TEMPDIR, MD_TEMPDIR } from "../mcp/conformance.ts";
 import { callTool } from "../mcp/tools.ts";
-import { InputError } from "../mcp/engine.ts";
+import { InputError, runApiScript } from "../mcp/engine.ts";
+import { packageScoResult } from "../mcp/report.ts";
+import { openPackage } from "../mcp/package.ts";
+import { createHash } from "node:crypto";
+import type { Scenario } from "../oracle/scenarios.ts";
 import { buildCorpus } from "../oracle/cp-corpus.ts";
 import { buildMediaCorpus } from "../oracle/cp-media-corpus.ts";
 import { buildPifCorpus } from "../oracle/cp-pif-corpus.ts";
@@ -279,4 +283,103 @@ test("bad input is an input error, not a result", async () => {
   await assert.rejects(callTool(server, "check_content_package", { package_path: zip, option: "zip" }), /option must be/);
   const viaTool = await callTool(server, "check_content_package", { package_path: zip, sco_verdict: true });
   assert.equal(viaTool.data.original_verdict, "Package is SCORM Version 1.2 ADLCP-PIF1 Conformant");
+});
+
+// ---- the handoff to start_sco_session
+
+test("every SCO the original lists: start_sco_session gets the very file the original's SCO test reads, or a reason it cannot", async () => {
+  const media = new Map(readGolden<CpGolden>("cp-media-golden.json").map((g) => [g.id, g]));
+  const pif = new Map(readGolden<CpGolden>("cp-pif-golden.json").map((g) => [g.id, g]));
+  const sha = (b: Uint8Array): string => createHash("sha256").update(b).digest("hex");
+  const wrong: string[] = [];
+  const notes = new Map<string, number>();
+  let handed = 0;
+  for (const [cases, goldens, zip] of [[mediaCorpus, media, false], [pifCorpus, pif, true]] as const) {
+    for (const k of cases) {
+      const g = goldens.get(k.id)!;
+      if ((g.scoCount ?? 0) === 0 || g.thr !== null || k.manifest !== (zip ? "course.zip" : "imsmanifest.xml")) continue;
+      const dir = writeCase(k);
+      const r = checkContentPackage({ path: zip ? join(dir, "course.zip") : dir, pifType: k.pifType, paths: pinned(k.id) });
+      if (r.data.checked === false) continue;
+      const d = r.data as Data & { sco_package_path: string };
+      // what the original's SCO test reads: the case's files, or what its extraction left (path -> sha256)
+      const original = new Map<string, string>(
+        zip
+          ? (g.extracted ?? []).filter((row) => !String(row[0]).endsWith("/")).map((row) => [String(row[0]).toLowerCase(), String(row[2])])
+          : [...Object.entries(k.files).map(([p, t]) => [p.toLowerCase(), sha(Buffer.from(t, "utf8"))] as const), ...Object.entries(k.filesB64 ?? {}).map(([p, b]) => [p.toLowerCase(), sha(Buffer.from(b, "base64"))] as const)],
+      );
+      for (const s of d.scos) {
+        if (s.launch_href === null) {
+          const why = String((s as { launch_note?: string }).launch_note).split(";")[0]!.split(",")[0]!;
+          notes.set(why, (notes.get(why) ?? 0) + 1);
+          continue;
+        }
+        const opened = openPackage(d.sco_package_path, join(work, "sco-" + dirs++), s.launch_href);
+        const file = decodeURIComponent(opened.launch!.split(/[?#]/)[0]!);
+        if (opened.notes.some((n) => n.includes("does not exist"))) wrong.push(`${k.id}: start_sco_session finds no ${s.launch_href}`);
+        else if (original.get(file.toLowerCase()) !== sha(readFileSync(join(opened.root, file)))) wrong.push(`${k.id}: ${s.launch_href} is not the file the original's test reads`);
+        else handed++;
+      }
+      if (zip) rmSync(d.sco_package_path, { recursive: true, force: true });
+    }
+  }
+  assert.deepEqual(wrong, []);
+  // the lines no href can stand for: the original's own bare lines (an href with no folder, or under an
+  // xml:base it does not join), a doubled separator from an absolute href, and names that match no file
+  assert.deepEqual(Object.fromEntries(notes), {
+    "the original launches this line as given": 47,
+    "the line has a doubled separator after the package folder": 6,
+    "no file of the package has this name": 2,
+  });
+  assert.equal(handed, 1409);
+});
+
+test("a folder no Windows folder could be is refused, never read with files skipped", (t) => {
+  const base = buildMediaCase();
+  // a symbolic link (a junction on Windows, which needs no special rights)
+  const linked = writeCase(base);
+  symlinkSync(writeCase({ files: { "x.htm": "x" } }), join(linked, "linked"), process.platform === "win32" ? "junction" : "dir");
+  const r = checkContentPackage({ path: linked });
+  assert.equal(r.data.checked, false);
+  assert.match(String(r.data.reason), /"linked" is a symbolic link/);
+
+  // two names Windows takes for one, and a name Windows trims: only a case-sensitive disk holds them
+  const twin = writeCase(base);
+  writeFileSync(join(twin, "SCO1.htm"), "other");
+  if (readdirSync(twin).length === Object.keys(base.files).length) {
+    t.skip("this disk compares names as Windows does, so neither folder can be made here (CI runs it on Linux)");
+    return;
+  }
+  const r2 = checkContentPackage({ path: twin });
+  assert.equal(r2.data.checked, false);
+  assert.match(String(r2.data.reason), /both "(SCO1|sco1)\.htm" and "(SCO1|sco1)\.htm", which Windows takes for one name/);
+  const dotted = writeCase(base);
+  writeFileSync(join(dotted, "notes."), "x");
+  assert.match(String(checkContentPackage({ path: dotted }).data.reason), /"notes\." is a name a Windows folder cannot hold/);
+});
+
+// ---- one SCO's part in the package verdict (report.ts packageScoResult, returned by finish_sco_session)
+
+test("a SCO's part in the package verdict follows the original page's rule: line types, not the SCO verdict", () => {
+  // a recorded scenario whose reporter verdict is conformant (SCO-RTE1) while calls logged FAILED lines
+  const sc = (JSON.parse(readFileSync(join(here, "..", "oracle", "sco-scenarios.json"), "utf8")) as Scenario[]).find((x) => x.name === "write/cmi.core.nonexistent")!;
+  const v = sc.config;
+  const r = runApiScript(sc.calls, { student_id: v[0], student_name: v[1], credit: v[2], lesson_mode: v[3], launch_data: v[4], comments_from_lms: v[5], mastery_score: v[6], max_time_allowed: v[7], time_limit_action: v[8] });
+  assert.equal(r.verdict, "SCO-RTE1");
+  const part = packageScoResult(r.records.flatMap((x) => x.log), true);
+  assert.equal(part.passed, false);
+  assert.match(part.reason, /^6 failed or terminate line/);
+
+  const line = (type: string, message = "m") => ({ type, message });
+  assert.equal(packageScoResult([line("0"), line("1"), line("2"), line("5")], true).passed, true, "info, warning, passed and conformant lines do not count");
+  assert.equal(packageScoResult([line("4")], true).passed, false, "a terminate line counts");
+  // never finished, nothing failed: Complete Test would pass it, Abort Test would leave no package verdict
+  const open = packageScoResult([line("0")], false);
+  assert.equal(open.passed, null);
+  assert.match(open.reason, /Complete Test .* Abort Test/);
+  // a failed line the original's log writer may never deliver to its page
+  assert.equal(packageScoResult([line("3", 'value "<a href=x>"')], true).passed, null);
+  assert.equal(packageScoResult([line("3", "a b")], true).passed, null);
+  assert.equal(packageScoResult([line("3", "href without quotes")], true).passed, false, "an href line with nothing to escape reaches the page");
+  assert.equal(packageScoResult([line("3", 'value "<a href=x>"'), line("3", "LMSSetValue() call was NOT successful")], true).passed, false, "one certain failed line decides");
 });
