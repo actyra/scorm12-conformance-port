@@ -41,7 +41,11 @@ Ask Claude to check a course and give it the path of the course .zip or folder. 
 your browser: go through the course, press End SCO in the bar at the top, then tell Claude you are done.
 Claude reads the verdict and every failed call from the extension.
 
-Only the SCO Run-Time Environment test is ported. The Content Package, Meta-data and LMS tests are not.
+Claude can also check a package's zip or folder (the suite's Content Package test, meta-data included) and a
+single meta-data file (the Meta-data test). It reports what the original suite prints, never a verdict of its own,
+and a package with SCOs gets its verdict only after each SCO has been through the run-time test.
+
+The LMS test is not ported.
 
 Contact: hello@actyra.com, +1 (407) 222-5432, https://actyra.com
 `);
@@ -56,7 +60,8 @@ const manifest = {
     "Runs the SCO Run-Time Environment test of the ADL SCORM 1.2 Conformance Test Suite 1.2.7, ported to TypeScript and " +
     "verified call by call against the original. Give Claude a course .zip or folder: the course opens in your browser, " +
     "you go through it, and Claude gets the verdict and every failed API call with the original suite's messages. " +
-    "Runs entirely on your computer. The Content Package, Meta-data and LMS tests are not ported.",
+    "It also replays the suite's Content Package and Meta-data tests on a package or meta-data file and returns the original's own output. " +
+    "Runs entirely on your computer. The LMS test is not ported.",
   author: { name: "Actyra", email: "hello@actyra.com", url: "https://actyra.com" },
   repository: { type: "git", url: "https://github.com/actyra/scorm12-conformance-port" },
   homepage: "https://github.com/actyra/scorm12-conformance-port",

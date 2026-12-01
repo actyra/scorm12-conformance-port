@@ -11,7 +11,7 @@ import { TOOLS, callTool } from "./tools.ts";
 import { InputError } from "./engine.ts";
 import { SessionServer } from "./sessions.ts";
 
-const SERVER_INFO = { name: "scorm12-conformance", title: "SCORM 1.2 Conformance (ADL Test Suite 1.2.7 port)", version: "0.21.0" };
+const SERVER_INFO = { name: "scorm12-conformance", title: "SCORM 1.2 Conformance (ADL Test Suite 1.2.7 port)", version: "0.22.0" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST = SUPPORTED_VERSIONS[0];
 
@@ -20,7 +20,9 @@ const INSTRUCTIONS = [
   "Quick checks without a browser: check_value (one element/value), explain_error, run_api_script (an exact call sequence).",
   "Full course test: start_sco_session with the package folder or zip, open the returned harness_url once in a browser tool, go through every path of the course, press End SCO in the harness bar,",
   "then get_sco_log and finish_sco_session. Fix the calls named in the failures and repeat until the verdict is not NON-CONFORMANT.",
-  "Not covered: Content Package and Metadata conformance, and paths through the course that were not taken.",
+  "Package test: check_content_package with the .zip or folder replays the original's Content Package test (manifest, files, meta-data). A package with SCOs gets no verdict until each listed SCO has been through start_sco_session; then call it again with sco_verdict.",
+  "check_metadata replays the original's Meta-data test on one meta-data file. These results are the original's own output, replayed; never report them as ADL certification.",
+  "Not covered: the LMS test, and paths through the course that were not taken.",
 ].join(" ");
 
 type Id = string | number;

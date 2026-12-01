@@ -18,6 +18,7 @@ import {
 import { SessionServer, logLine, type Session, type CallEvent } from "./sessions.ts";
 import { NOTABLE, FAILING, notable, failed, groupFailures, finishVerdict, type Item, type FailureGroup } from "./report.ts";
 import { openInBrowser, shouldOpenBrowser } from "./open.ts";
+import { checkContentPackage, checkMetadata } from "./conformance.ts";
 
 export { groupFailures, type FailureGroup };
 
@@ -147,6 +148,40 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: { session_id: { type: "string" } },
       required: ["session_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "check_content_package",
+    title: "Run the Content Package conformance test on a course package",
+    description:
+      "Replays the original suite's Content Package Conformance Test on a package and returns what the original prints: its screen log word for word, failed and warning lines of CP_Log.htm and of each meta-data log, its list of SCOs in its own order, and its verdict line when it prints one. A .zip runs the \"pif\" option (the zip is extracted the way the original's Java 8 and Windows extract it, without writing anything to disk); a folder runs \"media\" (or \"manifest\"). A package with SCOs gets no verdict until its SCO tests have run: the result lists each SCO's launch_href for start_sco_session; run them, then call this tool again with sco_verdict. Anything the port cannot replay exactly is reported as not checked, with the reason. The result is a replay of the original's test, not ADL certification.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        package_path: { type: "string", description: "Absolute path to the course .zip, or to the folder with imsmanifest.xml at its root" },
+        option: { type: "string", enum: ["pif", "media", "manifest"], description: "The original's test option. Default: pif for a .zip, media for a folder. manifest tests the manifest alone and can never give a conformance verdict." },
+        pif_type: { type: "string", enum: ["aggregation", "resource"], description: "What the package is, as the original's page asks: a content aggregation package (default) or a resource package" },
+        sco_verdict: { type: "boolean", description: "Outcome of the SCO tests of every SCO listed: true if all passed, false otherwise. Omit until they have run." },
+        verbose: { type: "boolean", description: "List every log line (within a size budget), not only failed, warning and verdict lines. Default false." },
+      },
+      required: ["package_path"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "check_metadata",
+    title: "Run the Meta-data conformance test on a meta-data file",
+    description:
+      "Replays the original suite's Meta-data Conformance Test on one IMS meta-data XML file and returns the original's return value and screen log word for word (and, with verbose, its MD_Log.htm). Meta-data inside or referenced by a content package is tested by check_content_package instead. The result is a replay of the original's test, not ADL certification.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Absolute path to the meta-data .xml file" },
+        test_type: { type: "string", enum: ["asset", "sco", "contentaggregation"], description: "What the meta-data describes, as the original's page asks" },
+        verbose: { type: "boolean", description: "Include the MD_Log.htm text. Default false." },
+      },
+      required: ["path", "test_type"],
       additionalProperties: false,
     },
   },
@@ -403,10 +438,27 @@ export async function callTool(server: SessionServer, name: string, rawArgs: unk
           more_failures: failing.length > details.length ? "use get_sco_log with only_failures and next_offset to page through the rest" : null,
           session_failures: sessionFailures,
           reporter_log: st.finish ? st.finish.log : [],
-          caveat: "Only calls made along the paths taken in the browser were tested. Content Package and Metadata conformance are not checked by this tool.",
+          caveat: "Only calls made along the paths taken in the browser were tested. Content Package and Meta-data conformance are checked by check_content_package and check_metadata, not by this tool.",
         },
       };
     }
+
+    case "check_content_package": {
+      const option = str(args, "option", false);
+      if (option !== undefined && option !== "pif" && option !== "media" && option !== "manifest") throw new InputError('option must be "pif", "media" or "manifest"');
+      const v = args.sco_verdict;
+      if (v !== undefined && typeof v !== "boolean") throw new InputError("sco_verdict must be a boolean");
+      return checkContentPackage({
+        path: str(args, "package_path", true)!,
+        option,
+        pifType: str(args, "pif_type", false),
+        scoVerdict: v as boolean | undefined,
+        verbose: boolArg(args, "verbose"),
+      });
+    }
+
+    case "check_metadata":
+      return checkMetadata({ path: str(args, "path", true)!, testType: str(args, "test_type", true)!, verbose: boolArg(args, "verbose") });
   }
   throw new InputError(`unknown tool ${name}`);
 }

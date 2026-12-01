@@ -103,10 +103,10 @@ test("initialize negotiates the protocol and advertises tools", async () => {
   assert.equal(unsolicited.length, 0, "notifications must not be answered");
 });
 
-test("tools/list returns the six tools with schemas", async () => {
+test("tools/list returns the eight tools with schemas", async () => {
   const r = await rpc("tools/list");
   const names = r.result.tools.map((t: any) => t.name).sort();
-  assert.deepEqual(names, ["check_value", "explain_error", "finish_sco_session", "get_sco_log", "run_api_script", "start_sco_session"]);
+  assert.deepEqual(names, ["check_content_package", "check_metadata", "check_value", "explain_error", "finish_sco_session", "get_sco_log", "run_api_script", "start_sco_session"]);
   for (const t of r.result.tools) assert.equal(t.inputSchema.type, "object");
 });
 
