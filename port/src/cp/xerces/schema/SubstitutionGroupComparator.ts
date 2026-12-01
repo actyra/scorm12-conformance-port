@@ -4,8 +4,8 @@
  *
  * Translated: the public constructor and isEquivalentTo. Java's (SchemaGrammar) cast of the resolver's
  * Grammar, caught as ClassCastException, is an instanceof test with the same report-and-return-false;
- * the reportError call drops Java's first argument (fErrorReporter.getLocator()), which the TS
- * XMLErrorReporter interface does not take. The SAXException is thrown with throwJava.
+ * the reportError call passes fErrorReporter.getLocator() first, as the Java does (lines 150 and 187).
+ * The SAXException is thrown with throwJava.
  * Left out (never run on the corpus): the private no-argument constructor, getStringPool,
  * getErrorReporter and isAllowedByWildcard.
  */
@@ -72,7 +72,7 @@ export class SubstitutionGroupComparator {
         //since the return Grammar is not a SchemaGrammar, bail out
         const er = "Grammar with URI " + uri + " is not a schema grammar!";
         const a = [er];
-        this.#errorReporter().reportError(XML_DOMAIN, MSG_GENERIC_SCHEMA_ERROR, SCHEMA_GENERIC_ERROR, a, ERRORTYPE_RECOVERABLE_ERROR);
+        this.#errorReporter().reportError(this.#errorReporter().getLocator(), XML_DOMAIN, MSG_GENERIC_SCHEMA_ERROR, SCHEMA_GENERIC_ERROR, a, ERRORTYPE_RECOVERABLE_ERROR);
         return false;
       }
       sGrammar = g;
@@ -103,7 +103,7 @@ export class SubstitutionGroupComparator {
           //since the return Grammar is not a SchemaGrammar, bail out
           const er = "Grammar with URI " + uri + " is not a schema grammar!";
           const a = [er];
-          this.#errorReporter().reportError(XML_DOMAIN, MSG_GENERIC_SCHEMA_ERROR, SCHEMA_GENERIC_ERROR, a, ERRORTYPE_RECOVERABLE_ERROR);
+          this.#errorReporter().reportError(this.#errorReporter().getLocator(), XML_DOMAIN, MSG_GENERIC_SCHEMA_ERROR, SCHEMA_GENERIC_ERROR, a, ERRORTYPE_RECOVERABLE_ERROR);
           return false;
         }
         sGrammar = g;

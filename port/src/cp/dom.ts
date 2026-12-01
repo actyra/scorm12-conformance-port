@@ -117,6 +117,11 @@ export class Text {
   value: string;
   /** CDATA section (4) or ordinary text (3) */
   readonly nodeType: typeof TEXT_NODE | typeof CDATA_SECTION_NODE;
+  /**
+   * TextImpl.isIgnorableWhitespace(): set only on a node DOMParser.ignorableWhitespace creates (with
+   * include-ignorable-whitespace on); text appended to an existing node later keeps that node's flag
+   */
+  ignorable = false;
 
   constructor(value: string, nodeType: typeof TEXT_NODE | typeof CDATA_SECTION_NODE = TEXT_NODE) {
     this.value = value;

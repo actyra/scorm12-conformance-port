@@ -13,7 +13,7 @@
  */
 import { DOMParser } from "./DOMParser.ts";
 import { JavaThrowable, XercesHang, XercesNotModeled } from "./java.ts";
-import type { XercesError, XercesResult } from "./index.ts";
+import { collectingHandler, type XercesError, type XercesResult } from "./index.ts";
 import { SAXExceptionWrapping } from "./XMLParser.ts";
 
 export function parseBytesLikeAdl(bytes: Uint8Array): XercesResult {
@@ -22,11 +22,7 @@ export function parseBytesLikeAdl(bytes: Uint8Array): XercesResult {
   parser.setFeatureValidation(false);
   parser.setDeferNodeExpansion(false);
   parser.setFeatureContinueAfterFatalError(true);
-  parser.setErrorHandler({
-    warning: (message: string) => void errors.push({ severity: "warning", message }),
-    error: (message: string) => void errors.push({ severity: "error", message }),
-    fatalError: (message: string) => void errors.push({ severity: "fatal", message }),
-  });
+  parser.setErrorHandler(collectingHandler(() => errors));
   parser.setIncludeIgnorableWhitespace(false);
   let threw: XercesResult["threw"] = null;
   let threwCause: string | null = null;
@@ -45,5 +41,5 @@ export function parseBytesLikeAdl(bytes: Uint8Array): XercesResult {
     }
   }
   const doc = parser.getDocument();
-  return { errors, threw, threwCause, root: doc === null ? null : doc.getDocumentElement() };
+  return { errors, threw, threwCause, root: doc === null ? null : doc.getDocumentElement(), hasDocument: doc !== null };
 }

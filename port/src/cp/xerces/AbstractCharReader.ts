@@ -362,7 +362,7 @@ export abstract class AbstractCharReader extends XMLEntityReader implements Enti
         for (let i = 0; i < this.fDeferredErrors.length; i++) {
           const de = this.fDeferredErrors[i]!;
           if (de.offset === this.fCurrentIndex) {
-            nn(this.fErrorReporter).reportError(XERCES_IMPLEMENTATION_DOMAIN, de.errorCode, 0, de.args, EH.ERRORTYPE_FATAL_ERROR);
+            nn(this.fErrorReporter).reportError(nn(this.fErrorReporter).getLocator(), XERCES_IMPLEMENTATION_DOMAIN, de.errorCode, 0, de.args, EH.ERRORTYPE_FATAL_ERROR);
             this.fDeferredErrors.splice(i, 1);
             this.fCharacterCounter++;
             this.loadNextChar();

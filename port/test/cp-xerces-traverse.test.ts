@@ -284,7 +284,8 @@ class ValidatorResolver implements EntityResolver {
 function buildGrammars(): { gr: GrammarResolverImpl; sp: StringPool; rec: Recorded } {
   const rec: Recorded = { reports: [], parserMessages: [] };
   const reporter: XMLErrorReporter = {
-    reportError(domain, majorCode, minorCode, args, errorType) {
+    getLocator: () => ({ getLineNumber: () => -1, getColumnNumber: () => -1 }),
+    reportError(_locator, domain, majorCode, minorCode, args, errorType) {
       rec.reports.push(domain + " " + majorCode + "/" + minorCode + " " + errorType + " " + JSON.stringify(args));
     },
   };

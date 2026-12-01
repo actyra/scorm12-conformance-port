@@ -2,8 +2,8 @@
  * Translated from Apache Xerces-J 1.4.4 (src/org/apache/xerces/framework/XMLParser.java),
  * Apache Software License 1.1. Copyright (c) 1999-2001 The Apache Software Foundation.
  *
- * The constructor wiring, initHandlers, parseSomeSetup, parse(InputSource), reportError and the
- * feature setters ADLDOMParser uses (namespaces, validation, continue-after-fatal-error).
+ * The constructor wiring, initHandlers, parseSomeSetup, parse(InputSource), getLocator, reportError and
+ * the feature setters ADLDOMParser uses (namespaces, validation, continue-after-fatal-error).
  *
  * Left out: parse(String systemId), parseSome() (incremental parsing), reset() (ADL reuses its parser,
  * which goes through resetOrCopy instead), locale changes, the entity
@@ -21,14 +21,18 @@ import { StringPool } from "./StringPool.ts";
 import { XMLDocumentScanner } from "./XMLDocumentScanner.ts";
 import type { DTDHandler, XMLDocumentHandler } from "./XMLDocumentHandler.ts";
 import * as EH from "./XMLEntityHandler.ts";
-import type { XMLErrorReporter } from "./XMLEntityHandler.ts";
+import type { Locator, XMLErrorReporter } from "./XMLEntityHandler.ts";
 import { XMLValidator } from "./XMLValidator.ts";
 
-/** org.xml.sax.ErrorHandler: each method receives SAXParseException.getMessage() */
+/**
+ * org.xml.sax.ErrorHandler: each method receives the SAXParseException as its getMessage(),
+ * getLineNumber() and getColumnNumber(). An implementation that reads only the message may declare only
+ * the first parameter.
+ */
 export interface ErrorHandler {
-  warning(message: string): void;
-  error(message: string): void;
-  fatalError(message: string): void;
+  warning(message: string, lineNumber: number, columnNumber: number): void;
+  error(message: string, lineNumber: number, columnNumber: number): void;
+  fatalError(message: string, lineNumber: number, columnNumber: number): void;
 }
 
 const fgXMLMessages = new XMLMessages();
@@ -178,7 +182,20 @@ export abstract class XMLParser implements XMLErrorReporter {
     }
   }
 
-  reportError(errorDomain: string, majorCode: number, _minorCode: number, args: readonly (string | null)[] | null, errorType: number): void {
+  /** getLocator() (XMLParser.java 349): the entity handler, whose position is the current reader's */
+  getLocator(): Locator {
+    return this.fEntityHandler;
+  }
+
+  /**
+   * reportError(Locator, String, int, int, Object[], int) (XMLParser.java 1206). new SAXParseException(message,
+   * locator) copies locator.getLineNumber() and getColumnNumber() when it is constructed, -1 and -1 for a
+   * null locator (JDK 8 org.xml.sax.SAXParseException); nothing between the call and the construction
+   * moves a reader, so reading them on entry is the same.
+   */
+  reportError(locator: Locator | null, errorDomain: string, majorCode: number, _minorCode: number, args: readonly (string | null)[] | null, errorType: number): void {
+    const lineNumber = locator === null ? -1 : locator.getLineNumber();
+    const columnNumber = locator === null ? -1 : locator.getColumnNumber();
     let message: string;
     if (errorDomain === XML_DOMAIN) {
       message = fgXMLMessages.createMessage(majorCode, args);
@@ -195,19 +212,20 @@ export abstract class XMLParser implements XMLErrorReporter {
     }
     if (this.fErrorHandler === null) {
       if (errorType === EH.ERRORTYPE_FATAL_ERROR && !this.fContinueAfterFatalError) {
+        // throw spe: only its class and message are read by anything above (the position is not)
         throwJava("SAXParseException", message);
       }
       return;
     }
     if (errorType === EH.ERRORTYPE_WARNING) {
-      this.fErrorHandler.warning(message);
+      this.fErrorHandler.warning(message, lineNumber, columnNumber);
     } else if (errorType === EH.ERRORTYPE_FATAL_ERROR) {
-      this.fErrorHandler.fatalError(message);
+      this.fErrorHandler.fatalError(message, lineNumber, columnNumber);
       if (!this.fContinueAfterFatalError) {
         throwJava("SAXException", fgImplementationMessages.createMessage(IM.FATAL_ERROR, [message]));
       }
     } else {
-      this.fErrorHandler.error(message);
+      this.fErrorHandler.error(message, lineNumber, columnNumber);
     }
   }
 }

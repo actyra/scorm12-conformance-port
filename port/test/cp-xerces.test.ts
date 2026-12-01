@@ -122,6 +122,17 @@ const DISAGREEMENTS: Record<string, { entity: string; jarTexts: string[] }> = {
   "rt-entity-title": { entity: "t", jarTexts: [" Lesson", "\n   Two "] },
 };
 
+/**
+ * The text parseXml (the stand-in parser, the tree reference here) is given. It does not read <!ELEMENT>
+ * declarations, so they are taken out first. In ADL's first parse (validation off) an <!ELEMENT> with
+ * EMPTY or ANY content cannot change the tree: a default attribute needs an <!ATTLIST>, and whitespace
+ * becomes ignorable only in element-only content (XMLValidator.processWhitespace, fInElementContent is set
+ * for TYPE_CHILDREN alone). A content model in parentheses would be refused by the translation first.
+ */
+function referenceText(text: string): string {
+  return text.replace(/<!ELEMENT\s[^>]*>\s*/g, "");
+}
+
 function firstDiff(a: string[], b: string[]): string {
   const n = Math.max(a.length, b.length);
   for (let i = 0; i < n; i++) {
@@ -171,7 +182,7 @@ for (const c of corpus) {
       // the original's log for this case is empty (it aborted after the parse); nothing to compare messages with
       let detail = actual.length === 0 ? "" : "messages: " + JSON.stringify(actual.slice(0, 3));
       if (detail === "") {
-        const ref = parseXml(text!);
+        const ref = parseXml(referenceText(text!));
         try {
           assert.deepEqual(r.root === null ? null : shape(r.root), shape(ref.root));
         } catch {
@@ -186,7 +197,7 @@ for (const c of corpus) {
     let detail = d === "" ? "" : "messages differ at " + d + (r.threwCause ? "\n  cause: " + r.threwCause : "");
     let disagreement: string | undefined;
     if (detail === "" && wf) {
-      const ref = parseXml(text!);
+      const ref = parseXml(referenceText(text!));
       const known = DISAGREEMENTS[c.id];
       try {
         const got = r.root === null ? null : shape(r.root);

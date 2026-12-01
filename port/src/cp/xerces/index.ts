@@ -8,6 +8,7 @@
  *   - the constructor: a DOMParser with validation off, defer-node-expansion off, continue-after-fatal-
  *     error on, include-ignorable-whitespace off, namespaces on (the XMLParser default); ADLDOMParser is
  *     its own error handler and keeps SAXParseException.getMessage() for warning, error and fatalError
+ *     (XercesError also keeps getLineNumber() and getColumnNumber(), which ADL's Meta-data test prints)
  *   - parseFile: parse(new InputSource(new FileReader(file))), the file's text as a character stream; a
  *     missing file gives an InputSource with no stream and no system id
  *   - when the first parse left the manifest well-formed: setValidationOn (validation, namespaces and
@@ -21,13 +22,28 @@
 import type { Element } from "../dom.ts";
 import { DOMParser } from "./DOMParser.ts";
 import { JavaThrowable, XercesHang, XercesNotModeled } from "./java.ts";
-import { SAXExceptionWrapping } from "./XMLParser.ts";
+import { SAXExceptionWrapping, type ErrorHandler } from "./XMLParser.ts";
 
 export { XercesHang, XercesNotModeled };
 
+/** One SAXParseException the error handler received. */
 export interface XercesError {
   severity: "warning" | "error" | "fatal";
+  /** getMessage() */
   message: string;
+  /** getLineNumber(): the locator's line when the error was reported, -1 for a null locator */
+  line: number;
+  /** getColumnNumber(): the locator's column when the error was reported, -1 for a null locator */
+  column: number;
+}
+
+/** An ErrorHandler that appends every SAXParseException it receives to errors(), as ADLDOMParser keeps them. */
+export function collectingHandler(errors: () => XercesError[]): ErrorHandler {
+  return {
+    warning: (message, line, column) => void errors().push({ severity: "warning", message, line, column }),
+    error: (message, line, column) => void errors().push({ severity: "error", message, line, column }),
+    fatalError: (message, line, column) => void errors().push({ severity: "fatal", message, line, column }),
+  };
 }
 
 export interface XercesResult {
@@ -38,6 +54,8 @@ export interface XercesResult {
   threwCause: string | null;
   /** getDocument().getDocumentElement(); null when getDocument() is null (ADL would dereference it) */
   root: Element | null;
+  /** getDocument() != null (MetaDataDOMParser tells a missing document from one with no element) */
+  hasDocument: boolean;
 }
 
 /** A TypeError from reading a property of null/undefined: a Java NullPointerException the translation did not spell out. */
@@ -51,20 +69,32 @@ export class AdlParser {
   private errors: XercesError[] = [];
   private used = false;
 
-  constructor() {
+  /**
+   * setup "adl": ADLDOMParser's createParser (include-ignorable-whitespace set off).
+   * setup "metadata": MetaDataDOMParser.createParser, which leaves include-ignorable-whitespace at the
+   * DOMParser default (on); probed in the jar 2026-12-01 with DOMParser.getFeature.
+   */
+  constructor(setup: "adl" | "metadata" = "adl") {
     this.parser.setFeatureValidation(false);
     this.parser.setDeferNodeExpansion(false);
     this.parser.setFeatureContinueAfterFatalError(true);
     this.parser.setErrorHandler(this.handler());
-    this.parser.setIncludeIgnorableWhitespace(false);
+    if (setup === "adl") this.parser.setIncludeIgnorableWhitespace(false);
   }
 
-  private handler(): { warning(m: string): void; error(m: string): void; fatalError(m: string): void } {
-    return {
-      warning: (message) => void this.errors.push({ severity: "warning", message }),
-      error: (message) => void this.errors.push({ severity: "error", message }),
-      fatalError: (message) => void this.errors.push({ severity: "fatal", message }),
-    };
+  /**
+   * MetaDataDOMParser.validate(): the one setFeature(validation, true) on the parser that already ran
+   * preProcess (namespaces and validation/schema are still at their defaults, true), then the parse of
+   * the serializer's bytes.
+   */
+  parseSerializedForMetadata(serializedBytes: Uint8Array): XercesResult {
+    if (!this.used) this.parser.markNeedReset();
+    this.parser.setFeature("http://xml.org/sax/features/validation", true);
+    return this.run({ characterStream: null, byteStream: serializedBytes, systemId: null, publicId: null });
+  }
+
+  private handler(): ErrorHandler {
+    return collectingHandler(() => this.errors);
   }
 
   /** ADLDOMParser.parseFile: the manifest's text (FileReader), or null for a path that is not a file */
@@ -115,7 +145,7 @@ export class AdlParser {
       }
     }
     const doc = this.parser.getDocument();
-    return { errors, threw, threwCause, root: doc === null ? null : doc.getDocumentElement() };
+    return { errors, threw, threwCause, root: doc === null ? null : doc.getDocumentElement(), hasDocument: doc !== null };
   }
 }
 

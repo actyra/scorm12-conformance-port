@@ -189,7 +189,7 @@ test("schema step: every well-formed case raises exactly the original's validity
   assert.deepEqual(wrong, []);
   // the original's well-formed verdicts as its screen shows them; the 5 aborted runs stop before that
   // line, so they are covered by cp-port.test.ts only
-  assert.deepEqual(counts, { valid: 259, invalid: 107 });
+  assert.deepEqual(counts, { valid: 263, invalid: 107 });
   // The stage-1 rebuild and the translated parse differ on exactly these six cases, all the same way:
   // pruneTree removed an extension element, leaving the whitespace on either side as one text node
   // directly inside an element whose content type is element-only. The validating parse reports that

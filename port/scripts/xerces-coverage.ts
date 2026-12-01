@@ -9,6 +9,9 @@
  *      (the golden file written this way must equal oracle/cp-golden.json: the agent does not change behavior)
  *   2. java -jar <jacoco>/lib/jacococli.jar report cp.exec --classfiles ../legacy/testsuite.jar --xml cov.xml
  *   3. node --experimental-strip-types --no-warnings scripts/xerces-coverage.ts cov.xml > oracle/cp-xerces-coverage.txt
+ * The Meta-data corpus is measured the same way (oracle/md-corpus.ts --golden in step 1, the golden
+ * equal to oracle/md-golden.json) and written with a second argument:
+ *        scripts/xerces-coverage.ts cov.xml Meta-data > oracle/md-xerces-coverage.txt
  *
  * Output: per package, per class, each method with at least one executed line, as
  * "name(descriptor) line <first source line>  executed <covered>/<total> lines". Methods never executed
@@ -19,7 +22,9 @@
 import { readFileSync } from "node:fs";
 
 const file = process.argv[2];
-if (file === undefined) throw new Error("usage: xerces-coverage.ts <jacoco report.xml>");
+/** which corpus the report is of, for the first line ("Content Package" or "Meta-data") */
+const corpus = process.argv[3] ?? "Content Package";
+if (file === undefined) throw new Error("usage: xerces-coverage.ts <jacoco report.xml> [corpus name]");
 // A class without code (an interface) is a self-closing <class .../>; drop those first, or the
 // non-greedy class pattern below would run on into the next class's body.
 const xml = readFileSync(file, "utf8").replace(/<class [^>]*\/>/g, "");
@@ -54,5 +59,5 @@ for (const [, pkg, body] of [...xml.matchAll(pkgRe)].sort((a, b) => a[1]!.locale
   grand += pkgCovered;
   out.push(`${pkg!.replace(/\//g, ".")}  (${pkgCovered} lines executed)`, ...lines, "");
 }
-out.unshift(`Xerces 1.4.4 code the original executed on the Content Package corpus: ${grand} lines`, "");
+out.unshift(`Xerces 1.4.4 code the original executed on the ${corpus} corpus: ${grand} lines`, "");
 process.stdout.write(out.join("\n") + "\n");
