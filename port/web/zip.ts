@@ -91,7 +91,11 @@ export async function readZip(buffer: ArrayBuffer, limits = ZIP_LIMITS): Promise
     let data: Uint8Array;
     if (e.method === 0) data = raw.slice();
     else if (e.method === 8) {
-      try { data = await inflateRaw(raw); } catch { throw new ZipError(`The zip entry "${e.name}" could not be decompressed; the zip is damaged.`); }
+      // the browser's decompressor also rejects a sound stream followed by extra bytes, which Java and most
+      // zip readers ignore, so the zip is not called damaged
+      try { data = await inflateRaw(raw); } catch {
+        throw new ZipError(`This browser could not decompress the zip entry "${e.name}". The entry may be damaged, or have extra bytes after its data, which this browser rejects and many zip readers ignore.`);
+      }
     } else throw new ZipError(`The zip entry "${e.name}" uses compression method ${e.method}. Only the standard methods (stored, deflate) are supported, as in most LMSs.`);
     if (data.length !== e.usize) throw new ZipError(`The zip entry "${e.name}" has the wrong size after decompression; the zip is damaged.`);
     total += data.length;

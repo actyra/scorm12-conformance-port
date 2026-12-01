@@ -69,6 +69,14 @@
   tr.bad td:first-child { border-left: 4px solid var(--bad); }
   .muted { color: var(--muted); }
   footer { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
+  /* The Content Package panel shows the original's own output: one neutral style for every outcome, never a pass mark. */
+  .cp-status { padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--code-bg); border-left: 4px solid var(--rule); }
+  .cp-status .original { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+  ol.log { margin: 0.4rem 0; padding-left: 2.6rem; font-size: 0.9rem; }
+  ol.log li { overflow-wrap: anywhere; }
+  ol.log .type { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+  ol.scos { margin: 0.4rem 0; padding-left: 1.6rem; }
+  ol.scos code { overflow-wrap: anywhere; }
   #version { position: fixed; right: 0.6rem; bottom: 0.4rem; font-size: 0.75rem; color: var(--muted); background: var(--bg); padding: 0 0.3rem; }
 </style>
 </head>
@@ -76,8 +84,8 @@
 <main>
   <h1>SCORM 1.2 Course Checker</h1>
   <p class="lead">Checks that a SCORM 1.2 course talks to a learning management system (LMS) correctly. It runs the test logic of the
-    ADL SCORM 1.2 Conformance Test Suite 1.2.7, rewritten to run in your browser. <strong>Your course is not uploaded</strong>:
-    it is unpacked and run inside this browser tab.</p>
+    ADL SCORM 1.2 Conformance Test Suite 1.2.7, rewritten to run in your browser: its SCO Run-Time Environment test on your course,
+    and its Content Package test on your zip. <strong>Your course is not uploaded</strong>: it is unpacked and run inside this browser tab.</p>
 
   <section class="panel" id="setup" aria-labelledby="setup-title">
     <h2 id="setup-title">How it works</h2>
@@ -171,8 +179,33 @@
       <thead><tr><th>#</th><th>Call</th><th>Returned</th><th>Error code after</th><th>Problems and warnings</th></tr></thead>
       <tbody id="calls-body"></tbody>
     </table></div>
-    <p class="muted">Only the calls made along the paths you took were tested. This checker runs the suite's SCO Run-Time Environment test.
-      The suite's Content Package and Metadata tests are not ported yet, and a passing self-test is not an official certification.</p>
+    <p class="muted">Only the calls made along the paths you took were tested. The verdict above is the suite's SCO Run-Time Environment
+      test of the one course page you ran, not of the package; the Content Package test is below. A passing self-test is not an official certification.</p>
+  </section>
+
+  <section class="panel" id="cp" hidden aria-labelledby="cp-title">
+    <h2 id="cp-title">Content Package test: what the original suite prints</h2>
+    <p class="muted">The original suite's Content Package test, run on your zip as it runs on a .zip (its "pif" option), including its
+      Meta-data test of any meta-data the manifest names. What follows is the original's own output, replayed, not a verdict of this page's.</p>
+    <p><label>The original asks what the zip is:
+      <select id="cp-type">
+        <option value="aggregation">a content aggregation package (a course)</option>
+        <option value="resource">a resource package</option>
+      </select></label></p>
+    <div id="cp-status" class="cp-status" role="status" aria-live="polite"></div>
+    <div id="cp-scos-block" hidden>
+      <h3>SCOs the original lists, in its order</h3>
+      <ol id="cp-scos" class="scos"></ol>
+    </div>
+    <details id="cp-screen-block">
+      <summary>The original's screen log (<span id="cp-screen-count">0</span> lines)</summary>
+      <ol id="cp-screen" class="log"></ol>
+    </details>
+    <details id="cp-logs-block" hidden>
+      <summary>Failed, warning and verdict lines of its log files</summary>
+      <div id="cp-logs"></div>
+    </details>
+    <p class="muted" id="cp-assumed"></p>
   </section>
 </main>
 <footer>

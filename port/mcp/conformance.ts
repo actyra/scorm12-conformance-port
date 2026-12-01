@@ -22,31 +22,17 @@ import { inflateRawSync } from "node:zlib";
 import { InputError } from "./engine.ts";
 import { CpNotPorted, runManifestTest, runMediaTest, runPifTest, type MediaTestResult } from "../src/cp/manifest-test.ts";
 import { INVALID_NAME_CHARS, PackageFiles } from "../src/cp/platform.ts";
-import { NameFoldNotModeled, winNameKey } from "../src/cp/win-names.ts";
+import { winNameKey } from "../src/cp/win-names.ts";
 import { startValidateTest as startMdTest } from "../src/md/driver.ts";
 import { setJavaProfile } from "../src/java/runtime.ts";
+import { CP_TEMPDIR, MD_TEMPDIR, NOTABLE, STAND_IN_FOLDER, launchHandoff, lines, packageVerdictLine, type Line } from "./package-report.ts";
 
-/** the original suite's tempdirs on its default install (its ReadMe) */
-export const CP_TEMPDIR = "C:\\ADL\\TestSuite1_2_7\\TestSuite\\contentpackage\\tempdir";
-export const MD_TEMPDIR = "C:\\ADL\\TestSuite1_2_7\\TestSuite\\metadata\\tempdir";
-/** where a package is taken to sit when this server does not run on Windows */
-export const STAND_IN_FOLDER = "C:\\pkg";
+export { CP_TEMPDIR, MD_TEMPDIR, STAND_IN_FOLDER };
 
 const MAX_FILES = 20000;
 const MAX_BYTES = 1024 * 1024 * 1024;
 /** characters of log text in one result */
 const LOG_BUDGET = 40000;
-
-const TYPE_NAMES: Record<number, string> = { 0: "info", 1: "warning", 2: "passed", 3: "failed", 4: "terminate", 5: "conformant", 9: "other" };
-const typeName = (t: number): string => TYPE_NAMES[t] ?? String(t);
-/** lines a reader must see: failures, warnings, and the verdict lines */
-const NOTABLE = new Set(["warning", "failed", "terminate", "conformant"]);
-
-interface Line {
-  type: string;
-  text: string;
-}
-const lines = (ls: readonly (readonly [number, string])[]): Line[] => ls.map(([t, text]) => ({ type: typeName(t), text }));
 
 /** A Windows path the original would see for a local path. */
 function windowsPath(local: string): { path: string; assumed: boolean } {
@@ -145,12 +131,6 @@ export interface CheckResult {
   data: Record<string, unknown>;
 }
 
-/** ContentPackageTester.determinePackageConformance's two lines (src/cp/manifest-test.ts) */
-const PACKAGE_VERDICTS: readonly (readonly [string, string])[] = [
-  ["conformant", "Package is SCORM Version 1.2 ADLCP-PIF1 Conformant"],
-  ["terminate", "The Package is Non-Conformant."],
-];
-
 const SCO_STEP =
   "Run each SCO listed through start_sco_session (package_path: sco_package_path, launch_href as listed; the original tests them one after another in this order) and finish_sco_session. Then call check_content_package again with sco_verdict false if any SCO's content_package_sco_result.passed is false, true only if every one is true. If any is null, do not guess: follow its reason. The original page counts any failed or terminate line in any SCO's test against the package, even under a conformant SCO verdict.";
 
@@ -209,34 +189,9 @@ export function checkContentPackage(a: CheckPackageArgs): CheckResult {
 
   const budget = { left: LOG_BUDGET };
   const screen = lines(r.applet);
-  // The package verdict is one of the two lines determinePackageConformance prints. The meta-data step
-  // prints CONFORMANT and TERMINATE lines of its own ("Meta-data is ... Conformant<br>"), so the type
-  // alone does not pick the package verdict out.
-  const verdictLine = [...screen].reverse().find((l) => PACKAGE_VERDICTS.some(([type, text]) => l.type === type && l.text === text)) ?? null;
-  // The launch lines as the original hands them to its page (paths shown as <pkg> and <ts>), each with the
-  // href start_sco_session takes, or null and the reason when no href makes it test what the original's
-  // page would open (its page launches the line as given, after "file:///")
-  const byKey = new Map(tree.map(([p]) => [PackageFiles.keyOf(p), p]));
-  const pkgFiles = new PackageFiles(byKey.values(), STAND_IN_FOLDER);
-  const handOn = (line: string): { launch_href: string | null; launch_note: string | null } => {
-    const m = /^(?:<pkg>\/|<ts>\/+PackageImport\/)(.*)$/.exec(line);
-    if (m === null) return { launch_href: null, launch_note: "the original launches this line as given, which is not a path inside the package; no start_sco_session run tests what its page would open" };
-    const rest = m[1]!;
-    if (rest.startsWith("/")) return { launch_href: null, launch_note: "the line has a doubled separator after the package folder; how the original's browser resolves it is not modeled" };
-    if (/[\u0000-\u001f]/.test(rest)) return { launch_href: null, launch_note: "the line holds a control character; how the original's browser opens it is not modeled" };
-    const path = rest.split(/[?#]/)[0]!;
-    let key: string | null;
-    try {
-      key = pkgFiles.resolve(STAND_IN_FOLDER + "\\" + path.replace(/\//g, "\\"));
-    } catch (e) {
-      if (!(e instanceof NameFoldNotModeled)) throw e;
-      return { launch_href: null, launch_note: `which file Windows would open is not modeled: ${e.message}` };
-    }
-    if (key === null) return { launch_href: null, launch_note: "no file of the package has this name, so the original's page would open a missing page" };
-    // the file's own name (its case as stored), URL-encoded per segment, then the line's query or fragment
-    const stored = byKey.get(key)!;
-    return { launch_href: stored.split("/").map(encodeURIComponent).join("/") + rest.slice(path.length), launch_note: null };
-  };
+  const verdictLine = packageVerdictLine(screen);
+  // each launch line as the original hands it to its page, with the href start_sco_session takes
+  const { handOn } = launchHandoff(tree.map(([p]) => p));
   const scos = r.jsCalls.filter((c) => c[0] === "addTestSCO").map((c) => ({ launch_line: c[1]!, ...handOn(c[1]!) }));
   const withheld = option !== "manifest" && r.scoCount > 0 && scoVerdict === null;
   // For a zip, start_sco_session gets the folder the original's SCO test reads: the extraction as the
