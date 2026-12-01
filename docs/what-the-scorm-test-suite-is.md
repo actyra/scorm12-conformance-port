@@ -80,7 +80,7 @@ Each part of the port is checked against the original ADL code, which acts as th
 | Browser page for testing a course's SCO in a modern browser | Built and verified against the original (the harness page of the MCP server) |
 | MCP server, so AI tools can check the courses they write | Built and verified |
 | LMS Run-Time Environment test | Planned |
-| Content Package test | In progress: the manifest check and the check of an unzipped package (its meta-data and its list of SCOs) are ported and verified against the original; the zip-file check is not ported yet, and none of it is usable yet |
+| Content Package test | In progress: the manifest check and the check of an unzipped package (its meta-data and its list of SCOs) are ported and verified against the original; and so is the check of a zip file, which unzips the course the way the original does on Windows; none of it is usable yet |
 | Metadata test | In progress: ported and verified against the original; not usable in the checker or the MCP server yet |
 
 ## Words used in this document

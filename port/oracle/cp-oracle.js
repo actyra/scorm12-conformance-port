@@ -124,6 +124,40 @@ function findMdLogs(dir) {
   return out;
 }
 
+/*
+ * Every folder and file under dir, as [path relative to dir with "/" separators (a folder ends in "/"),
+ * size in bytes (-1 for a folder), sha256 hex ("" for a folder)], sorted by path. Names are as Windows
+ * stores them (the case of whoever created them first). skip(rel) leaves a path, and all below it, out.
+ */
+var MessageDigest = Java.type("java.security.MessageDigest");
+function listTree(dir, skip) {
+  var out = [];
+  function hex(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += ((bytes[i] & 0xff) + 0x100).toString(16).substring(1);
+    return s;
+  }
+  function walk(f, rel) {
+    var kids = f.listFiles();
+    if (kids === null) return;
+    for (var i = 0; i < kids.length; i++) {
+      var name = rel + String(kids[i].getName());
+      if (kids[i].isDirectory()) {
+        if (skip && skip(name + "/")) continue;
+        out.push([name + "/", -1, ""]);
+        walk(kids[i], name + "/");
+      } else {
+        if (skip && skip(name)) continue;
+        var bytes = Files.readAllBytes(kids[i].toPath());
+        out.push([name, bytes.length, hex(MessageDigest.getInstance("SHA-256").digest(bytes))]);
+      }
+    }
+  }
+  walk(new File(dir), "");
+  out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  return out;
+}
+
 function swap(t, from, to) {
   return t.split(from).join(to);
 }
@@ -207,6 +241,14 @@ for (var c = 0; c < cases.length; c++) {
   if (page) {
     rec.jsCalls = jsCalls.map(function (row) { return row.map(function (s) { return normalize(s, k.tsDir, k.pkgDir); }); });
     rec.mdLogs = findMdLogs(k.tsDir).map(function (e) { return [e[0], normalize(readAll(e[1]), k.tsDir, k.pkgDir)]; });
+  }
+  if (k.testType === "pif") {
+    // what ContentPackageHandler.extract() left on disk: PackageImport\, and anything else it wrote in
+    // this case's own folder (the parent of tsDir), the logs aside
+    rec.extracted = listTree(k.tsDir + "\\PackageImport", null);
+    rec.outside = listTree(new File(k.tsDir).getParent(), function (rel) {
+      return rel.indexOf("tempdir/PackageImport/") === 0 || /^tempdir\/Log_\d{14}\//.test(rel);
+    }).filter(function (row) { return row[0] !== "tempdir/"; });
   }
   out.push(rec);
 }

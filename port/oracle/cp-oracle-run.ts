@@ -22,6 +22,7 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MD_LOG_HEAD, parseCpLog, type LogLine } from "../src/cp/log.ts";
+import { centralNames } from "./zip-writer.ts";
 
 export interface CpCase {
   id: string;
@@ -70,6 +71,34 @@ export function pinnedDirs(id: string, work = GOLDEN_WORK): { rootDir: string; t
   return { rootDir: `${work}\\cases\\${id}`, tsDir: `${work}\\ts\\${id}\\tempdir` };
 }
 
+const DEVICE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$)$/i;
+
+/**
+ * Why a zip entry name could make ContentPackageHandler.extract() write outside the case's own folder
+ * (<work>\ts\<id>\), or null when it cannot. The original writes tsPath + "PackageImport\" + name, with "/"
+ * turned into "\", and nothing stops "..". Each byte is taken as one character (Java decodes names as
+ * UTF-8, which never turns bytes into a separator or a dot). Refused rather than resolved: a colon before
+ * a separator (a drive), a device name, and a segment of only dots and spaces other than "." and "..".
+ */
+export function escapesCaseFolder(name: Uint8Array): string | null {
+  const s = String.fromCharCode(...name);
+  const colon = s.indexOf(":");
+  if (colon >= 0 && /[\\/]/.test(s.slice(colon))) return "a colon before a separator";
+  // the case folder is two levels above PackageImport\ (tempdir\PackageImport\)
+  let depth = 2;
+  for (const seg of s.split(/[\\/]/)) {
+    if (seg === "" || seg === ".") continue;
+    if (seg === "..") {
+      if (--depth < 0) return "it climbs out of the case folder";
+      continue;
+    }
+    if (/^[. ]+$/.test(seg)) return `the segment "${seg}"`;
+    if (DEVICE.test(seg.split(".")[0]!.replace(/[ ]+$/, ""))) return `the device name "${seg}"`;
+    depth++;
+  }
+  return null;
+}
+
 /** The file that marks a folder as one this runner made, so it may clear its own entries there. */
 const WORK_MARKER = ".scorm12-oracle-work";
 
@@ -84,6 +113,18 @@ export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false
   const jjs = process.env.JJS ?? "C:/Program Files/Java/jre1.8.0_491/bin/jjs.exe";
   const xsdDir = process.env.SCORM12_XSD_DIR ?? join(port, "cp", "xsd");
   if (!XSD_FILES.every((f) => existsSync(join(xsdDir, f)))) throw new Error(`${xsdDir} does not hold the four XSDs`);
+  // the original really writes every entry of a "pif" zip to disk: check each name first
+  for (const k of cases) {
+    if (k.testType !== "pif") continue;
+    if (!pinned) throw new Error(`${k.id}: "pif" cases run only in the pinned folder`);
+    for (const [p, b64] of Object.entries(k.filesB64 ?? {})) {
+      const names = centralNames(new Uint8Array(Buffer.from(b64, "base64")));
+      for (const n of names ?? []) {
+        const why = escapesCaseFolder(n);
+        if (why !== null) throw new Error(`${k.id}: ${p} entry ${JSON.stringify(String.fromCharCode(...n))} could write outside the case folder (${why})`);
+      }
+    }
+  }
   const OWN = ["cases", "ts", "desktop", "cases.json", "raw.json"];
   let work: string;
   if (pinned) {
@@ -139,7 +180,8 @@ export function runOracle(cases: CpCase[], goldenOut: string, withoutXsd = false
       if (p === null) kept++;
       return { name, log: p?.lines ?? null, logFinished: p?.finished ?? null, logRaw: p === null ? text : null };
     });
-    return { ...g, returnedAt: r.returnedAt ?? null, scoCount: r.scoCount, jsCalls: r.jsCalls ?? null, sco: r.sco ?? null, mdLogs };
+    const page = { ...g, returnedAt: r.returnedAt ?? null, scoCount: r.scoCount, jsCalls: r.jsCalls ?? null, sco: r.sco ?? null, mdLogs };
+    return r.extracted === undefined ? page : { ...page, extracted: r.extracted, outside: r.outside ?? [] };
   });
   // one case per line: small, and a re-run that changes one case changes one line of the diff
   writeFileSync(goldenOut, "[\n" + golden.map((g) => JSON.stringify(g)).join(",\n") + "\n]\n", "utf8");
@@ -160,7 +202,13 @@ interface RawRecord {
   jsCalls?: string[][] | null;
   sco?: boolean | null;
   mdLogs?: [string, string][] | null;
+  // "pif" only
+  extracted?: TreeRow[];
+  outside?: TreeRow[];
 }
+
+/** One row of a folder listing: [path ("/" separators, a folder ends in "/"), size (-1 for a folder), sha256 ("" for a folder)]. */
+export type TreeRow = [string, number, string];
 
 /** One MD_<n>_Log.htm, as lines (or raw text when it does not round-trip). */
 export interface MdLogRecord {
@@ -187,6 +235,9 @@ export interface CpGolden {
   jsCalls?: string[][] | null;
   sco?: boolean | null;
   mdLogs?: MdLogRecord[];
+  // "pif" only: what the extraction left in PackageImport\, and anything else written in the case folder
+  extracted?: TreeRow[];
+  outside?: TreeRow[];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

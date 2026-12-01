@@ -28,6 +28,7 @@ import { eqIgnoreCase } from "../datamodel/errors.ts";
 import { JavaOrderNotModeled, javaHashSetOrder } from "../java/hash-set.ts";
 import { JavaException } from "../java/runtime.ts";
 import { MetaDataTester, type MdHost } from "../md/parser.ts";
+import { ImportFolder, extractLikeContentPackageHandler, type Inflate } from "./pif.ts";
 
 /** A part of the original the port does not reproduce yet; the caller must not present a result. */
 export class CpNotPorted extends Error {}
@@ -515,8 +516,49 @@ export interface MediaTestResult extends ManifestTestResult {
 
 /** Runs the "manifest" test option on a package, as startValidateTest(manifestPath, "manifest", pifType) does. */
 export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
-  const { ret, applet, log, logFinished, logRaw, exception } = runCpOption(input, "manifest", null);
+  const { ret, applet, log, logFinished, logRaw, exception } = runCpOption(input, { kind: "files", files: input.files, manifest: input.manifest }, "manifest", null);
   return { ret, applet, log, logFinished, logRaw, exception };
+}
+
+export interface PifTestInput {
+  /** the zip's bytes */
+  zip: Uint8Array;
+  /** its file name in rootDir (default course.zip) */
+  zipName?: string;
+  /** raw DEFLATE decompression (node:zlib inflateRawSync, or results worked out beforehand in a browser) */
+  inflate: Inflate;
+  pifType: string;
+  /** the folder the zip is in (default C:\pkg) */
+  rootDir?: string;
+  /** the original's tempdir (default C:\ts): the zip is extracted to <tsDir>\PackageImport\ */
+  tsDir?: string;
+  time?: string;
+  /** as MediaTestInput.scoVerdict */
+  scoVerdict?: boolean | null;
+}
+
+export interface PifTestResult extends MediaTestResult {
+  /**
+   * What the extraction left in PackageImport\: [path ("/" separators, a folder ends in "/"), bytes (null
+   * for a folder)], sorted by path, with names as Windows keeps them
+   */
+  extracted: [string, Uint8Array | null][];
+  /** whether java.util.zip.ZipFile opened the zip */
+  opened: boolean;
+  /** the exception extract() caught and printed, ending extraction early; null when it ran to the end */
+  stoppedBy: string | null;
+}
+
+/**
+ * Runs the "pif" test option on a zip: startValidateTest(zipPath, "pif", pifType), which extracts the zip
+ * to <tsPath>PackageImport\ (src/cp/pif.ts) and runs the "media" test on PackageImport\imsmanifest.xml,
+ * then what the page does when it returns (as runMediaTest). The SCO order depends on tsDir.
+ */
+export function runPifTest(input: PifTestInput): PifTestResult {
+  const r = runCpOption(input, { kind: "zip", zip: input.zip, zipName: input.zipName ?? "course.zip", inflate: input.inflate }, "pif", input.scoVerdict ?? null);
+  const { extraction, ...rest } = r;
+  const ex = extraction ?? { listing: [], opened: false, stoppedBy: null };
+  return { ...rest, extracted: ex.listing, opened: ex.opened, stoppedBy: ex.stoppedBy };
 }
 
 /**
@@ -529,19 +571,23 @@ export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
  * the input in earnest here, not only a name in the log.
  */
 export function runMediaTest(input: MediaTestInput): MediaTestResult {
-  return runCpOption(input, "media", input.scoVerdict ?? null);
+  const { extraction: _none, ...r } = runCpOption(input, { kind: "files", files: input.files, manifest: input.manifest }, "media", input.scoVerdict ?? null);
+  return r;
 }
 
-function runCpOption(input: ManifestTestInput, testType: "manifest" | "media", scoVerdict: boolean | null): MediaTestResult {
-  const rootDir = input.rootDir ?? "C:\\pkg";
-  const tsDir = input.tsDir ?? "C:\\ts";
-  const time = input.time ?? "20000101000000";
+/** A package's files on the (virtual) disk, under the folder `root`, as the original reads them. */
+interface Disk {
+  files: PackageFiles;
+  read: (path: string) => Uint8Array;
+  mdHost: MdHost;
+}
+
+function diskOf(fileMap: ReadonlyMap<string, Uint8Array>, root: string): Disk {
   const byLower = new Map<string, Uint8Array>();
-  for (const [p, b] of input.files) byLower.set(p.toLowerCase(), b);
-  const files = new PackageFiles(input.files.keys(), rootDir);
-  const manifestPath = rootDir + "\\" + input.manifest.replace(/\//g, "\\");
+  for (const [p, b] of fileMap) byLower.set(p.toLowerCase(), b);
+  const files = new PackageFiles(fileMap.keys(), root);
   const read = (path: string): Uint8Array => {
-    const rel = path.slice(rootDir.length + 1).replace(/\\/g, "/").toLowerCase();
+    const rel = path.slice(root.length + 1).replace(/\\/g, "/").toLowerCase();
     const b = byLower.get(rel);
     if (b === undefined) throw new Error(`no bytes for ${path}`);
     return b;
@@ -556,6 +602,33 @@ function runCpOption(input: ManifestTestInput, testType: "manifest" | "media", s
       return b;
     },
   };
+  return { files, read, mdHost };
+}
+
+/** Where the option reads its package from: files in place ("manifest", "media"), or a zip ("pif"). */
+type Source =
+  | { kind: "files"; files: ReadonlyMap<string, Uint8Array>; manifest: string }
+  | { kind: "zip"; zip: Uint8Array; zipName: string; inflate: Inflate };
+
+interface Extracted {
+  listing: [string, Uint8Array | null][];
+  opened: boolean;
+  stoppedBy: string | null;
+}
+
+function runCpOption(
+  input: { pifType: string; rootDir?: string; tsDir?: string; time?: string },
+  source: Source,
+  testType: "manifest" | "media" | "pif",
+  scoVerdict: boolean | null,
+): MediaTestResult & { extraction: Extracted | null } {
+  const rootDir = input.rootDir ?? "C:\\pkg";
+  const tsDir = input.tsDir ?? "C:\\ts";
+  const time = input.time ?? "20000101000000";
+  // what the user picked (the manifest, or the zip), and the manifest the test reads
+  const mFileName = rootDir + "\\" + (source.kind === "files" ? source.manifest : source.zipName).replace(/\//g, "\\");
+  const importDir = tsDir + "\\PackageImport";
+  const manifestPath = source.kind === "files" ? mFileName : importDir + "\\imsmanifest.xml";
 
   const applet: LogLine[] = [];
   const log: LogLine[] = [];
@@ -564,19 +637,41 @@ function runCpOption(input: ManifestTestInput, testType: "manifest" | "media", s
   const toFile = (type: number, text: string): void => void log.push([type, throughCp1252(text)]);
   const logPath = tsDir + "\\" + "Log_" + time + "\\CP_Log.htm";
   const link = `<br><a href=\\"${logPath.split("\\").join("/")}\\" target=\\"_blank\\">Click here to view complete manifest test log</a>`;
-  const tester = new Tester(files, read);
-  // PrivilegedCPTest.run: setFilePath(new File(manifest).getParent() + "\"), setTestType, setDateTime;
-  // validateManifest: setTSPath(tsPath)
-  tester.tsPath = tsDir + "\\";
-  tester.filePath = manifestPath.slice(0, manifestPath.lastIndexOf("\\")) + "\\";
-  tester.testType = testType;
-  tester.dateTime = time;
+  const newTester = (d: Disk): Tester => {
+    const t = new Tester(d.files, d.read);
+    // PrivilegedCPTest.run: setFilePath(new File(mFileName).getParent() + "\"), setTestType, setDateTime;
+    // validateManifest: setTSPath(tsPath)
+    t.tsPath = tsDir + "\\";
+    t.filePath = mFileName.slice(0, mFileName.lastIndexOf("\\")) + "\\";
+    t.testType = testType;
+    t.dateTime = time;
+    return t;
+  };
+  // "pif": the disk is what the extraction leaves; nothing reads it before then, so the tester is made
+  // afresh once it is there (Java's lives on, untouched until validateManifest)
+  let disk = source.kind === "files" ? diskOf(source.files, rootDir) : diskOf(new Map(), importDir);
+  let tester = newTester(disk);
+  let extraction: Extracted | null = null;
   let numSCOsFound = 0;
   let ret = false;
   let exception: string | null = null;
   let finished = false;
 
   try {
+    if (source.kind === "zip") {
+      // validatePackage: new ContentPackageHandler(zip, tsPath) extracts before anything is printed
+      const folder = new ImportFolder();
+      try {
+        const ex = extractLikeContentPackageHandler(source.zip, source.inflate, folder);
+        extraction = { listing: folder.listing(), opened: ex.opened, stoppedBy: ex.stoppedBy };
+      } finally {
+        // an IllegalArgumentException leaves what was written before it
+        if (extraction === null) extraction = { listing: folder.listing(), opened: true, stoppedBy: null };
+      }
+      disk = diskOf(folder.files(), importDir);
+      tester = newTester(disk);
+    }
+    const mdHost = disk.mdHost;
     // validateManifest
     toFile(MessageType.OTHER, "");
     toFile(MessageType.INFO, makeReadyForPrint("Testing manifest instance from " + manifestPath));
@@ -676,14 +771,14 @@ function runCpOption(input: ManifestTestInput, testType: "manifest" | "media", s
     mdLogs: tester.mdLogs.map((f) => (f.log === null ? f : { ...f, log: f.log.map(([t, m]): LogLine => [t, norm(m)]) })),
   };
   const screen: LogLine[] = applet.map(([t, m]) => [t, norm(m)]);
-  if (finished) return { ret, applet: screen, log: log.map(([t, m]) => [t, norm(m)]), logFinished: true, logRaw: null, exception: null, ...page };
+  if (finished) return { ret, applet: screen, log: log.map(([t, m]) => [t, norm(m)]), logFinished: true, logRaw: null, exception: null, ...page, extraction };
   // An aborted run leaves on disk only what filled the writer's buffer. Every exception the manifest test
-  // can raise comes from inside validate(), before which the file was given its head and three lines, so
+  // can raise comes from inside validate() (or, for "pif", from the extraction before it), before which the file was given its head and three lines, so
   // the buffer is never full and the file is empty (the original's log for every such corpus case is
   // empty). Should that ever not hold, say so rather than guess at a partial file.
   const written = renderCpLog(log, false).length; // Cp1252: one byte per character
   if (written >= FILE_WRITER_BUFFER) throw new CpNotPorted(`an aborted run whose log filled FileWriter's buffer (${written} bytes written)`);
-  return { ret, applet: screen, log: null, logFinished: null, logRaw: "", exception, ...page };
+  return { ret, applet: screen, log: null, logFinished: null, logRaw: "", exception, ...page, extraction };
 }
 
 /** cp-oracle.js normalize(): the temp folder, the package folder (plain, doubled and forward) and the timestamp. */
