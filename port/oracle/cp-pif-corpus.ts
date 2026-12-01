@@ -84,6 +84,22 @@ function probes(): void {
   zipCase("px-no-entries", writeZip([]));
   zipCase("px-junk-before", new Uint8Array([...bytes("MZ self-extractor stub\n"), ...base]));
   zipCase("px-comment", writeZip(baseEntries(), "a zip comment"));
+  // where the end record is not flush with the end of the file: padding after it, a comment length that
+  // says more or less than is there, a stray end record after the real one, and padding with data before
+  // the archive (the central directory is then not where the end record's sizes alone put it)
+  const commented = writeZip(baseEntries(), "hello world");
+  const commentLength = (zip: Uint8Array, n: number): Uint8Array => {
+    const z = zip.slice();
+    new DataView(z.buffer).setUint16(z.length - 11 - 2, n, true);
+    return z;
+  };
+  const strayEnd = bytes("PK", [5, 6], new Array<number>(18).fill(0));
+  zipCase("px-end-padded", new Uint8Array([...base, ...new Array<number>(16).fill(0)]));
+  zipCase("px-end-comment-longer", commentLength(commented, 16));
+  zipCase("px-end-comment-shorter", commentLength(commented, 6));
+  zipCase("px-end-stray-record", new Uint8Array([...base, ...strayEnd]));
+  zipCase("px-end-stray-record-padded", new Uint8Array([...base, ...strayEnd, ...new Array<number>(8).fill(0)]));
+  zipCase("px-end-padded-junk-before", new Uint8Array([...bytes("MZ self-extractor stub\n"), ...base, ...new Array<number>(16).fill(0)]));
   // names
   zipCase("px-name-cp437", writeZip(withEntry({ name: bytes("caf", [0x82], ".htm"), data: "<html></html>\n" }, "sco2.htm")));
   zipCase("px-name-utf8-no-flag", writeZip(withEntry({ name: "café.htm", data: "<html></html>\n" }, "sco2.htm")));
@@ -127,6 +143,30 @@ function probes(): void {
   // a folder named again in another case: the file goes into the folder that is there, under its first name
   zipCase("px-folder-case-differs", writeZip(withEntry({ name: "SHARED/extra.htm", data: "<html></html>\n" })));
   zipCase("px-folder-case-differs-first", writeZip(withEntry({ name: "SHARED/extra.htm", data: "<html></html>\n" }, "imsmanifest.xml")));
+  // case beyond ASCII, where NTFS's upcase table and JavaScript's case mappings may part ways: the second
+  // name of each pair has other bytes, so the listing shows whether Windows took the two for one file
+  const pair = (a: string, b: string): ZipEntrySpec[] =>
+    baseEntries().concat([{ name: a, data: "<html>first</html>\n" }, { name: b, data: "<html>second, other case</html>\n" }]);
+  zipCase("px-fold-latin1", writeZip(pair("café.htm", "CAFÉ.HTM")));
+  // every Latin-1 letter with a capital in Latin-1 (U+00E0-U+00FE but the division sign), lower case first
+  const latin1 = [...Array(31).keys()].map((i) => 0xe0 + i).filter((c) => c !== 0xf7);
+  zipCase("px-fold-latin1-all", writeZip(baseEntries().concat(latin1.flatMap((c) => [
+    { name: `l${c.toString(16)}-${String.fromCharCode(c)}.htm`, data: "<html>first</html>\n" },
+    { name: `l${c.toString(16)}-${String.fromCharCode(c - 0x20)}.htm`, data: "<html>second, other case</html>\n" },
+  ]))));
+  zipCase("px-fold-final-sigma", writeZip(pair("aσ.htm", "aς.htm")));
+  zipCase("px-fold-kelvin", writeZip(pair("k.htm", "K.htm")));
+  zipCase("px-fold-ohm", writeZip(pair("ω.htm", "Ω.htm")));
+  zipCase("px-fold-dotted-capital-i", writeZip(pair("i.htm", "İ.htm")));
+  zipCase("px-fold-dotless-i", writeZip(pair("i.htm", "ı.htm")));
+  zipCase("px-fold-sharp-s", writeZip(pair("ß.htm", "SS.htm")));
+  zipCase("px-fold-long-s", writeZip(pair("s.htm", "ſ.htm")));
+  zipCase("px-fold-georgian", writeZip(pair("ა.htm", "Ა.htm")));
+  zipCase("px-fold-cherokee", writeZip(pair("Ꭰ.htm", "ꭰ.htm")));
+  zipCase("px-fold-deseret", writeZip(pair("\u{10400}.htm", "\u{10428}.htm")));
+  // no two entries collide, but the manifest's sco1.htm is looked for where the zip has "ſco1.htm" (long
+  // s): the lookup the manifest test makes, not the extraction, turns on the fold
+  zipCase("px-fold-href-long-s", writeZip(replacing("sco1.htm", { name: "ſco1.htm", data: BASE_FILES["sco1.htm"]! })));
   // methods
   zipCase("px-deflate", writeZip(replacing("sco1.htm", { name: "sco1.htm", data: "<html><body>SCO 1</body></html>\n", stored: SCO1_DEFLATED })));
   zipCase("px-method-99", writeZip(replacing("sco2.htm", { name: "sco2.htm", data: "<html><body>SCO 2</body></html>\n", method: 99 })));

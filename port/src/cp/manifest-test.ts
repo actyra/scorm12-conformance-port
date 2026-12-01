@@ -29,6 +29,7 @@ import { JavaOrderNotModeled, javaHashSetOrder } from "../java/hash-set.ts";
 import { JavaException } from "../java/runtime.ts";
 import { MetaDataTester, type MdHost } from "../md/parser.ts";
 import { ImportFolder, extractLikeContentPackageHandler, type Inflate } from "./pif.ts";
+import { NameFoldNotModeled } from "./win-names.ts";
 
 /** A part of the original the port does not reproduce yet; the caller must not present a result. */
 export class CpNotPorted extends Error {}
@@ -583,12 +584,12 @@ interface Disk {
 }
 
 function diskOf(fileMap: ReadonlyMap<string, Uint8Array>, root: string): Disk {
-  const byLower = new Map<string, Uint8Array>();
-  for (const [p, b] of fileMap) byLower.set(p.toLowerCase(), b);
   const files = new PackageFiles(fileMap.keys(), root);
+  // the bytes, keyed the way PackageFiles keys the files (Windows' name comparison, src/cp/win-names.ts)
+  const byKey = new Map<string, Uint8Array>();
+  for (const [p, b] of fileMap) byKey.set(PackageFiles.keyOf(p), b);
   const read = (path: string): Uint8Array => {
-    const rel = path.slice(root.length + 1).replace(/\\/g, "/").toLowerCase();
-    const b = byLower.get(rel);
+    const b = byKey.get(PackageFiles.keyOf(path.slice(root.length + 1).replace(/\\/g, "/")));
     if (b === undefined) throw new Error(`no bytes for ${path}`);
     return b;
   };
@@ -597,7 +598,7 @@ function diskOf(fileMap: ReadonlyMap<string, Uint8Array>, root: string): Disk {
     isFile: (path) => files.isFile(path),
     readFile: (path) => {
       const key = files.resolve(path);
-      const b = key === null ? undefined : byLower.get(key);
+      const b = key === null ? undefined : byKey.get(key);
       if (b === undefined) throw new Error(`no bytes for ${path}`);
       return b;
     },
@@ -740,6 +741,7 @@ function runCpOption(
     }
     finished = true;
   } catch (e) {
+    if (e instanceof NameFoldNotModeled) throw new CpNotPorted(`a file name lookup Windows may answer either way: ${e.message}`);
     if (!(e instanceof JavaException)) throw e;
     // run() catches it, prints the stack trace and returns false: nothing more reaches the screen, and the
     // FileWriter is neither flushed nor closed

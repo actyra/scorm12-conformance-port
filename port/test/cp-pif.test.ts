@@ -37,6 +37,17 @@ const REFUSED: Record<string, string> = {
   // the original writes what inflates before the damage (10 bytes, and 0), then stops
   "px-deflate-truncated": "a damaged or cut-off deflate stream",
   "px-deflate-garbage": "a damaged or cut-off deflate stream",
+  // two names that differ only in the case of a letter beyond ASCII and Latin-1. Windows kept every one
+  // of these pairs apart; JavaScript's case mappings join each of them, and no rule short of NTFS's own
+  // upcase table tells which pairs a given volume joins, so a lookup that turns on one is refused
+  ...Object.fromEntries(
+    // (href-long-s: the manifest's own lookup of sco1.htm, where the zip has "ſco1.htm"; the original
+    // does not find it and the package fails, so a port that matched the two would pass it)
+    ["final-sigma", "kelvin", "ohm", "dotless-i", "sharp-s", "long-s", "georgian", "cherokee", "deseret", "href-long-s"].map((p) => [
+      `px-fold-${p}`,
+      "a file name lookup Windows may answer either way",
+    ]),
+  ),
 };
 
 const inflate = (raw: Uint8Array): Uint8Array => new Uint8Array(inflateRawSync(raw));
@@ -135,10 +146,10 @@ test("corpus: every case is exact, except the listed refusals and the runs the o
   }
   assert.deepEqual(wrong, []);
   // checkable against the golden data alone: 9 runs abort (an empty CP_Log.htm: the 4 names that are not
-  // UTF-8, and the 5 manifest cases that abort as "manifest" too); 6 zips ZipFile cannot open (the 7 with
-  // nothing extracted, less px-no-entries, which opens and is empty); 7 extractions stop at an entry
-  // Windows cannot write; 62 cases with meta-data
-  assert.deepEqual(outcome, { exact: 544, exactAborted: 9, exactStopped: 7, exactNotOpened: 6, exactWithMetadata: 62, refused: 5, refusedNeverFinishes: 3 });
+  // UTF-8, and the 5 manifest cases that abort as "manifest" too); 7 zips ZipFile cannot open (the 9 with
+  // nothing extracted, less px-no-entries and px-end-stray-record, which open and are empty); 7
+  // extractions stop at an entry Windows cannot write; 62 cases with meta-data
+  assert.deepEqual(outcome, { exact: 553, exactAborted: 9, exactStopped: 7, exactNotOpened: 7, exactWithMetadata: 62, refused: 15, refusedNeverFinishes: 3 });
 });
 
 test("the refusals are where the original wrote outside PackageImport\\, and only there", () => {

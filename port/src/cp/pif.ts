@@ -5,9 +5,11 @@
  *
  * What is modeled is what the pif probes (oracle/cp-pif-corpus.ts, "px-" cases) showed testsuite.jar doing
  * on a Java 8 JRE, 2026-12-01:
- *   - java.util.zip.ZipFile (native zip_util in Java 8) opens the archive from its end record, the one
- *     whose comment runs exactly to the end of the file; data before the archive (a self-extractor stub)
- *     is allowed for. An archive with no end record, or with an encrypted entry or a compression method
+ *   - java.util.zip.ZipFile (native zip_util in Java 8) opens the archive from its end record: searching
+ *     back from the end, the first whose comment runs exactly to the end of the file, or whose sizes lead
+ *     to a central header and a local header (so padding after the archive is allowed for); one whose
+ *     comment runs past the end of the file does not open. Data before the archive (a self-extractor
+ *     stub) is allowed for. An archive with no end record, or with an encrypted entry or a compression method
  *     other than STORED and DEFLATED anywhere in its central directory, does not open: nothing is
  *     extracted (the ZipException is caught and printed)
  *   - names are decoded as strict UTF-8 whatever flag bit 11 says, one entry at a time; a name that is not
@@ -19,7 +21,8 @@
  *   - a STORED entry gives as many bytes as its uncompressed size says, whatever the compressed size and
  *     whatever is there (the CRC is never checked)
  *   - the parent folder is made with mkdirs, then the file written with FileOutputStream, each resolving
- *     the path the Win32 way: names compare without case, "." and ".." resolve as text, trailing dots go
+ *     the path the Win32 way: names compare as src/cp/win-names.ts says (ASCII and Latin-1 letters
+ *     without case; a lookup that turns on any other letter's case refused), "." and ".." resolve as text, trailing dots go
  *     from every segment and trailing spaces from the last. So "d./x.htm" lands in d\, while "d /x.htm"
  *     makes the folder d and then cannot open d \x.htm
  *   - a file that cannot be opened (a name with a character Windows forbids, an empty name, a folder of
@@ -31,11 +34,12 @@
  * are damaged or out of bounds, a deflate stream that is damaged or cut off (the original writes part of
  * a file, then stops), a deflated size that differs from the header's, a colon in a name (an NTFS stream),
  * device names, segments of only dots and spaces, a forbidden character or a trailing space in a folder
- * segment other than the file's own folder, and any entry the original would write outside
+ * segment other than the file's own folder, an end record not found within 64K of the end, and any entry the original would write outside
  * PackageImport\ (it writes there; a checker must not).
  */
 import { CpNotPorted } from "./manifest-test.ts";
 import { JavaException } from "../java/runtime.ts";
+import { WinNameIndex } from "./win-names.ts";
 
 /** Raw DEFLATE decompression of one entry's stored bytes; throws when the stream is damaged or cut off. */
 export type Inflate = (raw: Uint8Array) => Uint8Array;
@@ -45,13 +49,16 @@ interface Node {
   /** the name as Windows keeps it: as its creator gave it, after Win32 trimming */
   name: string;
   kind: "dir" | "file";
-  children: Map<string, Node>;
+  /** by name, compared the way Windows compares names (src/cp/win-names.ts) */
+  children: WinNameIndex<Node>;
   bytes: Uint8Array;
 }
 
+const node = (name: string, kind: Node["kind"], bytes: Uint8Array = new Uint8Array(0)): Node => ({ name, kind, children: new WinNameIndex(), bytes });
+
 /** The PackageImport\ folder the extraction leaves. */
 export class ImportFolder {
-  private readonly root: Node = { name: "", kind: "dir", children: new Map(), bytes: new Uint8Array(0) };
+  private readonly root: Node = node("", "dir");
 
   /** every file, by its path inside the folder ("/" separators, as Windows names it) */
   files(): Map<string, Uint8Array> {
@@ -87,7 +94,7 @@ export class ImportFolder {
     let n: Node = this.root;
     for (const s of segs) {
       if (n.kind !== "dir") return null;
-      const c = n.children.get(s.toLowerCase());
+      const c = n.children.get(s);
       if (c === undefined) return null;
       n = c;
     }
@@ -98,10 +105,10 @@ export class ImportFolder {
   mkdirs(segs: readonly string[]): boolean {
     let n: Node = this.root;
     for (const s of segs) {
-      const c = n.children.get(s.toLowerCase());
+      const c = n.children.get(s);
       if (c === undefined) {
-        const d: Node = { name: s, kind: "dir", children: new Map(), bytes: new Uint8Array(0) };
-        n.children.set(s.toLowerCase(), d);
+        const d = node(s, "dir");
+        n.children.set(s, d);
         n = d;
       } else if (c.kind === "dir") n = c;
       else return false;
@@ -115,13 +122,13 @@ export class ImportFolder {
     const dir = this.find(segs.slice(0, -1));
     if (dir === null || dir.kind !== "dir") return false;
     const last = segs[segs.length - 1]!;
-    const existing = dir.children.get(last.toLowerCase());
+    const existing = dir.children.get(last);
     if (existing !== undefined) {
       if (existing.kind === "dir") return false;
       existing.bytes = bytes;
       return true;
     }
-    dir.children.set(last.toLowerCase(), { name: last, kind: "file", children: new Map(), bytes });
+    dir.children.set(last, node(last, "file", bytes));
     return true;
   }
 }
@@ -171,14 +178,29 @@ interface CenEntry {
 /** The central directory, as Java 8's ZipFile reads it; null when ZipFile cannot open the archive. */
 function readCentral(zip: Uint8Array): CenEntry[] | null {
   const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const sigAt = (p: number, sig: number): boolean => p >= 0 && p + 4 <= zip.length && v.getUint32(p, true) === sig;
+  // zip_util.c findEND: from the end backwards, the first end record whose comment runs exactly to the
+  // end of the file, or (verifyEND) whose sizes lead to a central header and, before it, a local header.
+  // Its comment is then read, and an archive whose comment runs past the end of the file does not open.
+  // Probed: padding after the end record, a comment length too short or too long, a stray end record with
+  // and without padding after it, padding with data before the archive.
   let end = -1;
   for (let p = zip.length - 22; p >= 0 && p >= zip.length - 22 - 0xffff; p--) {
-    if (v.getUint32(p, true) === 0x06054b50 && p + 22 + v.getUint16(p + 20, true) === zip.length) {
+    if (!sigAt(p, 0x06054b50)) continue;
+    const clen = v.getUint16(p + 20, true);
+    const cenPos = p - v.getUint32(p + 12, true);
+    const verified = sigAt(cenPos, 0x02014b50) && sigAt(cenPos - v.getUint32(p + 16, true), 0x04034b50);
+    if (p + 22 + clen === zip.length || verified) {
+      if (p + 22 + clen > zip.length) return null;
       end = p;
       break;
     }
   }
-  if (end < 0) return null;
+  if (end < 0) {
+    // findEND reads in blocks and may look a little further back than a 64K comment reaches
+    if (zip.length > 22 + 0xffff) throw new CpNotPorted("a zip whose end record is not within 64K of its end");
+    return null;
+  }
   const disk = v.getUint16(end + 4, true);
   const cenDisk = v.getUint16(end + 6, true);
   const onDisk = v.getUint16(end + 8, true);
