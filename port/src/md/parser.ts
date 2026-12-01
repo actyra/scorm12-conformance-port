@@ -73,8 +73,17 @@ export class MetaDataDOMParser {
   private readonly session = new AdlParser("metadata");
   private readonly host: MdHost;
 
-  constructor(fileArg: string, host: MdHost) {
+  /**
+   * fileArg a path: MetaDataDOMParser(String, String), which searches for the file and parses it.
+   * fileArg null: MetaDataDOMParser(Node, String), the Content Package test's inline meta-data. Nothing
+   * is parsed: wellFormed is true, there is no document, and the rules run on the node itself.
+   */
+  constructor(fileArg: string | null, host: MdHost) {
     this.host = host;
+    if (fileArg === null) {
+      this.wellFormed = true;
+      return;
+    }
     this.fileName = this.searchFile(fileArg, "xml");
     this.wellFormed = this.preProcess();
   }
@@ -262,17 +271,25 @@ function removeChildAt(parent: Element, index: number): void {
   if (gone !== undefined) gone.parent = null;
 }
 
-/** org.adl.testsuite.metadata.MetaDataTester (the file constructor; the Node one serves the CP test) */
+/**
+ * org.adl.testsuite.metadata.MetaDataTester: the file constructor (parseType "file"), and the Node one
+ * (parseType "node") the Content Package test uses for a <lom> written inside the manifest.
+ */
 export class MetaDataTester extends MetaDataDOMParser {
   private readonly metadataType: string;
   private optionalNotUsed = true;
+  /** the Node constructor's xmlNode; null for parseType "file" */
+  private readonly xmlNode: Element | null;
 
-  constructor(metadataType: string, fileArg: string, host: MdHost) {
-    super(fileArg, host);
+  constructor(metadataType: string, src: string | Element, host: MdHost) {
+    super(typeof src === "string" ? src : null, host);
     this.metadataType = metadataType;
+    this.xmlNode = typeof src === "string" ? null : src;
   }
 
   private rootForRules(): Element | null {
+    // parseType "node": the node it was given
+    if (this.xmlNode !== null) return this.xmlNode;
     // parseType "file": document.getDocumentElement()
     if (this.document === null) throwJava("NullPointerException", "MetaDataTester: document is null");
     return this.document.root;

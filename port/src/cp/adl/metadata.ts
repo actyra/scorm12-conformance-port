@@ -28,6 +28,14 @@ export class ADLMetadata extends ADLElement {
   schema = "";
   schemaversion = "";
   adlcpLocation = "";
+  /**
+   * Whether a <location> child was read. CPDOMParser tests getMetadataLocation() with != "", a
+   * reference comparison: the field starts as the interned literal "", but getText builds every value
+   * from new String(), so any <location>, even an empty one, makes the comparison true.
+   */
+  adlcpLocationRead = false;
+  /** "contentaggregation", "sco", "asset" or "package", from the parent element (fillMetadata) */
+  metadataType = "";
   schemaMult = -1;
   schemaversionMult = -1;
   adlcpLocationMult = -1;
@@ -49,6 +57,12 @@ export class ADLMetadata extends ADLElement {
       eqIgnoreCase(p, "manifest") || eqIgnoreCase(p, "organization") || eqIgnoreCase(p, "item") || eqIgnoreCase(p, "resource")
         ? this.getAttribute(parent, "identifier")
         : this.getAttribute(parent, "href");
+    this.metadataType =
+      eqIgnoreCase(p, "organization") || eqIgnoreCase(p, "item")
+        ? "contentaggregation"
+        : eqIgnoreCase(p, "resource")
+          ? eqIgnoreCase(this.getAttribute(parent, "scormtype"), "sco") ? "sco" : "asset"
+          : eqIgnoreCase(p, "manifest") ? "package" : "asset";
     for (const c of node.children) {
       if (!isElement(c)) continue;
       if (eqIgnoreCase(c.localName, "schema")) {
@@ -64,6 +78,7 @@ export class ADLMetadata extends ADLElement {
       if (eqIgnoreCase(c.localName, "location")) {
         this.adlcpLocationMult = this.getMultiplicityUsed(node, "location");
         this.adlcpLocation = urlDecode(this.getText(c));
+        this.adlcpLocationRead = true;
         continue;
       }
       if (!eqIgnoreCase(c.localName, "lom")) continue;

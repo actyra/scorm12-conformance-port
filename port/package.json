@@ -1,6 +1,6 @@
 {
   "name": "scorm12-conformance",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
   "type": "module",
@@ -24,6 +24,7 @@
     "oracle:validator": "jjs -cp ../legacy/testsuite.jar oracle/validator-oracle.js -- oracle/validator-cases.json oracle/validator-golden.json",
     "oracle:cp-platform": "jjs -J-Dfile.encoding=Cp1252 oracle/cp-platform-oracle.js -- oracle/cp-platform-golden.json",
     "oracle:cp": "node --experimental-strip-types --no-warnings oracle/cp-corpus.ts --golden oracle/cp-golden.json",
+    "oracle:cp-media": "node --experimental-strip-types --no-warnings oracle/cp-media-corpus.ts --golden oracle/cp-media-golden.json",
     "oracle:md": "node --experimental-strip-types --no-warnings oracle/md-corpus.ts --golden oracle/md-golden.json"
   },
   "devDependencies": {

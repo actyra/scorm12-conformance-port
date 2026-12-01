@@ -200,12 +200,20 @@ export class PackageFiles {
 
   /** new File(path).isFile() for an absolute Windows path (either slash). */
   isFile(path: string): boolean {
-    if (path.includes("\u0000")) return false;
+    return this.resolve(path) !== null;
+  }
+
+  /**
+   * The package file an absolute Windows path names, as its path inside the package (lower case, "/"
+   * separators), or null when new File(path).isFile() is false.
+   */
+  resolve(path: string): string | null {
+    if (path.includes("\u0000")) return null;
     // java.io.WinNTFileSystem.normalize: one backslash per separator, none at the end
     let p = path.replace(/\//g, "\\").replace(/\\{2,}/g, "\\");
     if (p.length > 3 && p.endsWith("\\")) p = p.slice(0, -1);
     const m = /^([A-Za-z]):\\(.*)$/.exec(p);
-    if (!m) return false;
+    if (!m) return null;
     // Win32 full-path resolution
     const segs: string[] = [m[1]!.toLowerCase() + ":"];
     const parts = m[2] === "" ? [] : m[2]!.split("\\");
@@ -219,11 +227,12 @@ export class PackageFiles {
       // trailing dots go from every segment, trailing spaces only from the last (observed on Java 8 / Windows)
       seg = i === parts.length - 1 ? seg.replace(/[. ]+$/, "") : seg.replace(/\.+$/, "");
       if (seg === "") continue;
-      if (INVALID_NAME_CHARS.test(seg)) return false;
+      if (INVALID_NAME_CHARS.test(seg)) return null;
       segs.push(seg.toLowerCase());
     }
-    if (segs.length <= this.root.length) return false;
-    for (let i = 0; i < this.root.length; i++) if (segs[i] !== this.root[i]) return false;
-    return this.files.has(segs.slice(this.root.length).join("/"));
+    if (segs.length <= this.root.length) return null;
+    for (let i = 0; i < this.root.length; i++) if (segs[i] !== this.root[i]) return null;
+    const key = segs.slice(this.root.length).join("/");
+    return this.files.has(key) ? key : null;
   }
 }

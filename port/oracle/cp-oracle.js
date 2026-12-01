@@ -13,13 +13,22 @@
  * The applet is never constructed. The driver is allocated with Unsafe.allocateInstance and the fields
  * its init() sets are filled in (tsPath, cpTester, messageType, myLogWriter), one fresh driver per case:
  * the original page loads the applet once per test, and ContentPackageTester keeps state (minimum,
- * tsParent) that is never reset. jsroot stays null: for the "manifest" test type it is never used.
+ * tsParent) that is never reset. jsroot (the page's window, which init() takes from JSObject.getWindow) is
+ * a stub that records each call; only the "media" and "pif" test types call it (addTestSCO).
  *
  * Captured per case:
  *   applet  every (type, message) the driver sent to the suite's on-screen log (LogWriterLocal.writeMsg),
  *           raw, before the page's own escaping
  *   cpLog   the text of the CP_Log.htm file the driver wrote
  *   ret     startValidateTest's return value
+ * and, for "media" and "pif" only, what ContentPackageInstructions.htm's validate() does next:
+ *   returnedAt  how many applet messages there were when startValidateTest returned
+ *   scoCount    getSCOCount()
+ *   jsCalls     every jsroot.call(name, args) as [name, args...]
+ *   sco         the value then passed to setSCOConformance: true when no SCO was found (the page skips
+ *               the SCO test), otherwise the case's scoVerdict (the SCO test's outcome, which the page
+ *               computes from the interactive SCO runs); null when the case gives none
+ *   mdLogs      every MD_<n>_Log.htm the run wrote, as [name, text]
  * The timestamped log folder is normalized to Log_<time>, the per-case temp path to <ts> and the
  * package folder to <pkg> (so golden output does not depend on where the run happened).
  */
@@ -60,7 +69,18 @@ var CapturingLog = Java.extend(LogWriterLocal, {
   },
 });
 
+var jsCalls = [];
+var WindowStub = Java.extend(Java.type("netscape.javascript.JSObject"), {
+  call: function (name, args) {
+    var row = [String(name)];
+    for (var i = 0; args !== null && i < args.length; i++) row.push(String(args[i]));
+    jsCalls.push(row);
+    return null;
+  },
+});
+
 var F = {
+  jsroot: field(Driver, "jsroot"),
   tsPath: field(Driver, "tsPath"),
   tester: field(Driver, "cpTester"),
   msgType: field(Driver, "messageType"),
@@ -86,6 +106,24 @@ function findLog(dir) {
   return null;
 }
 
+/* every MD_<n>_Log.htm in the run's Log_ folder, sorted by name */
+function findMdLogs(dir) {
+  var out = [];
+  var top = new File(dir);
+  var kids = top.listFiles();
+  if (kids === null) return out;
+  for (var i = 0; i < kids.length; i++) {
+    if (!kids[i].isDirectory() || String(kids[i].getName()).indexOf("Log_") !== 0) continue;
+    var logs = kids[i].listFiles();
+    for (var j = 0; j < logs.length; j++) {
+      var name = String(logs[j].getName());
+      if (/^MD_\d+_Log\.htm$/.test(name)) out.push([name, String(logs[j].getPath())]);
+    }
+  }
+  out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  return out;
+}
+
 function swap(t, from, to) {
   return t.split(from).join(to);
 }
@@ -109,6 +147,8 @@ for (var c = 0; c < cases.length; c++) {
   sink = [];
   var tsPath = k.tsDir + "\\";
   new File(k.tsDir).mkdirs();
+  // a "media" or "pif" case states what the page's SCO test concluded, if any SCO is found
+  if (k.scoVerdict === undefined) k.scoVerdict = null;
   var d = U.allocateInstance(Driver.class);
   F.tsPath.set(d, new JString(tsPath));
   F.tester.set(d, new Tester());
@@ -116,13 +156,33 @@ for (var c = 0; c < cases.length; c++) {
   F.log.set(d, U.allocateInstance(CapturingLog.class));
   F.testType.set(d, new JString(""));
   F.pifType.set(d, new JString(""));
+  jsCalls = [];
+  F.jsroot.set(d, new WindowStub());
+  var page = k.testType !== "manifest";
   var rec = { id: k.id, ret: null, thr: null, applet: null, cpLog: null };
+  if (page) {
+    rec.returnedAt = null;
+    rec.scoCount = null;
+    rec.jsCalls = null;
+    rec.sco = null;
+    rec.mdLogs = null;
+  }
   // Some inputs make the original loop forever (Xerces with continue-after-fatal-error). Each case runs
   // on its own thread; one that has not returned after CASE_TIMEOUT_MS is stopped and recorded as
   // thr "TIMEOUT", with whatever it had logged by then.
   var worker = new Thread(new Runnable(function () {
     try {
       rec.ret = d.startValidateTest(new JString(k.manifestPath), new JString(k.testType), new JString(k.pifType)) ? "true" : "false";
+      if (page) {
+        // ContentPackageInstructions.htm validate(), after startValidateTest returns
+        rec.returnedAt = sink.length;
+        rec.scoCount = d.getSCOCount();
+        var verdict = rec.scoCount === 0 ? true : k.scoVerdict;
+        if (verdict === true || verdict === false) {
+          rec.sco = verdict;
+          d.setSCOConformance(verdict);
+        }
+      }
     } catch (e) {
       rec.thr = String(e);
     }
@@ -144,6 +204,10 @@ for (var c = 0; c < cases.length; c++) {
   rec.applet = sink.map(function (m) { return [m[0], normalize(m[1], k.tsDir, k.pkgDir)]; });
   var logPath = findLog(k.tsDir);
   rec.cpLog = logPath === null ? null : normalize(readAll(logPath), k.tsDir, k.pkgDir);
+  if (page) {
+    rec.jsCalls = jsCalls.map(function (row) { return row.map(function (s) { return normalize(s, k.tsDir, k.pkgDir); }); });
+    rec.mdLogs = findMdLogs(k.tsDir).map(function (e) { return [e[0], normalize(readAll(e[1]), k.tsDir, k.pkgDir)]; });
+  }
   out.push(rec);
 }
 Files.write(Paths.get(args[1]), new JString(JSON.stringify(out, null, 1)).getBytes("UTF-8"));
