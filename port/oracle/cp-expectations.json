@@ -1,18 +1,15 @@
 {
   "about": "What test/cp-port.test.ts holds the Content Package port to, case by case, against oracle/cp-golden.json. Every case not named here follows the default rule for its class. A case named here must still behave as listed: when a later stage fixes it, the test fails until it is taken off the list.",
-  "stage": 1,
+  "stage": 2,
   "defaults": {
     "wellFormed": "exact: on-screen log, CP_Log.htm lines and whether the log was finished, with the original's schema verdict and schema messages injected in place of the validator (stage 3)",
-    "notWellFormed": "refused with CpNotPorted, kind 'well-formedness messages' (Xerces' wording is stage 2)",
+    "notWellFormed": "exact: the same three outputs, with every message Xerces 1.4.4 raised in the original (src/cp/xerces is a translation of it)",
     "aborted": "exact: an exception from the ADL layer (a bad % escape in <adlcp:location>, a seconds field of only dots in <adlcp:maxtimeallowed>) that the original's run() swallows; the screen stops after three lines and CP_Log.htm is left empty"
   },
-  "refusedAsNotModeled": {
-    "wf-doctype-external-missing": "The DOCTYPE names an external DTD; the original fails to fetch it. The port does not read external DTDs and refuses the construct instead of judging it.",
-    "wfr-subset-unknown-declaration": "An unknown declaration in the internal subset; stage 1's parser models ENTITY declarations only."
-  },
+  "refusedAsNotModeled": {},
   "originalNeverFinishes": {
     "wf-whitespace-only": "The original does not return on a whitespace-only manifest (the oracle stops it, thr TIMEOUT): XMLDocumentScanner.parseSome keeps dispatching without consuming input. The port refuses it rather than hang.",
-    "wfr-subset-unterminated-value": "The original does not return when an entity value in the internal subset is never closed (thr TIMEOUT). The port refuses it rather than hang."
+    "wfr-subset-unterminated-value": "The original does not return when an entity value in the internal subset is never closed (thr TIMEOUT): a thread dump puts it in the loop of XMLDTDScanner.scanDecls (XMLDTDScanner.java:1397), after 77 fatal errors. The port refuses it rather than hang."
   },
   "knownDifferences": {}
 }

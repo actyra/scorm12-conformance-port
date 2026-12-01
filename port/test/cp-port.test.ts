@@ -2,15 +2,16 @@
  * The Content Package port (src/cp) replayed against what the original ContentPackageDriver did with
  * every corpus case (oracle/cp-golden.json), under the rules of oracle/cp-expectations.json.
  *
- * Stage 1 ports everything except Xerces: its well-formedness messages (stage 2) and its schema
- * validator (stage 3). So:
+ * Stages 1 and 2 port everything except Xerces' schema validator (stage 3). So:
  *   - a case the original found well-formed must come out exactly as the original's on-screen log,
  *     CP_Log.htm lines and finished flag. The schema step is stood in for by the original's own verdict
  *     and messages, read back out of its log. For a schema-valid case that proves everything but the
  *     validator: reading, parsing, pruning, the serialize-and-reparse, the ADL application-profile checks
  *     and both message streams. For a schema-invalid case the ADL layer never runs, so it proves the
  *     reading, parsing, pruning, extension flag and the shape of both logs around the injected messages.
- *   - a case the original found not well-formed must be refused (CpNotPorted), never reported on.
+ *   - a case the original found not well-formed must come out exactly as well: every Xerces message, in
+ *     order, then the rest of both logs. The validator is not called for these.
+ *   - a case the original never finishes (oracle timeout) must be refused (CpNotPorted) promptly.
  *   - a case the original aborted (an exception its run() swallows: the screen stops after three lines
  *     and the log file is left empty) must abort the same way. Those exceptions come from the ADL layer,
  *     which runs only on a schema-valid manifest, so these cases are run with a "valid" verdict.
@@ -107,8 +108,8 @@ function firstDifference(r: ManifestTestResult, g: CpGolden): string | null {
   );
 }
 
-test("corpus: well-formed and aborted cases are exact; cases the original found not well-formed are refused", () => {
-  const outcome = { exactSchemaValid: 0, exactSchemaInvalid: 0, exactAborted: 0, refused: 0 };
+test("corpus: every case is exact, except the runs the original never finishes, which are refused", () => {
+  const outcome = { exactSchemaValid: 0, exactSchemaInvalid: 0, exactNotWellFormed: 0, exactAborted: 0, refusedNeverFinishes: 0, refusedNotModeled: 0 };
   const wrong: string[] = [];
   for (const k of corpus) {
     const g = byId.get(k.id)!;
@@ -121,12 +122,16 @@ test("corpus: well-formed and aborted cases are exact; cases the original found 
       if (!(e instanceof CpNotPorted)) throw e;
       refusal = e;
     }
-    if (outcomeOf(g) === "not well-formed") {
-      if (refusal === null) wrong.push(`${k.id}: the original found it not well-formed, the port reported on it`);
-      else if (k.id in expectations.refusedAsNotModeled) {
-        if (!refusal.message.startsWith("XML construct not modeled")) wrong.push(`${k.id}: listed as not modeled, refused as: ${refusal.message}`);
-      } else if (!/^(well-formedness messages|a manifest that is missing)/.test(refusal.message)) wrong.push(`${k.id}: refused for the wrong reason: ${refusal.message}`);
-      else outcome.refused++;
+    if (k.id in expectations.originalNeverFinishes) {
+      if (refusal === null) wrong.push(`${k.id}: the original never finishes it, the port reported on it`);
+      else if (!refusal.message.startsWith("a manifest the original never finishes parsing")) wrong.push(`${k.id}: refused for the wrong reason: ${refusal.message}`);
+      else outcome.refusedNeverFinishes++;
+      continue;
+    }
+    if (k.id in expectations.refusedAsNotModeled) {
+      if (refusal === null) wrong.push(`${k.id}: listed as not modeled but the port now reports on it; take it off the list`);
+      else if (!refusal.message.startsWith("XML construct not modeled")) wrong.push(`${k.id}: listed as not modeled, refused as: ${refusal.message}`);
+      else outcome.refusedNotModeled++;
       continue;
     }
     if (refusal !== null) {
@@ -140,12 +145,13 @@ test("corpus: well-formed and aborted cases are exact; cases the original found 
       if (d === null) wrong.push(`${k.id}: listed as a known difference but now exact; take it off the list`);
     } else if (d !== null) wrong.push(`${k.id}: ${d}`);
     else if (aborted) outcome.exactAborted++;
+    else if (outcomeOf(g) === "not well-formed") outcome.exactNotWellFormed++;
     else if (says(g, "The manifest is valid against the controlling documents")) outcome.exactSchemaValid++;
     else outcome.exactSchemaInvalid++;
   }
   assert.deepEqual(wrong, []);
   // the counts a reader can check against the golden data; a corpus change shows up here first
-  assert.deepEqual(outcome, { exactSchemaValid: 259, exactSchemaInvalid: 107, exactAborted: 5, refused: 56 });
+  assert.deepEqual(outcome, { exactSchemaValid: 259, exactSchemaInvalid: 107, exactNotWellFormed: 56, exactAborted: 5, refusedNeverFinishes: 2, refusedNotModeled: 0 });
 });
 
 test("expectations ledger: every listed case exists and is what it is listed as", () => {
