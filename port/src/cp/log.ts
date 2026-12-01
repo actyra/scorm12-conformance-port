@@ -17,6 +17,9 @@ export const CP_LOG_HEAD =
   "</head>\n" +
   "<body>\n";
 
+/** CPDOMParser.prepareMDFile: the head of each MD_<n>_Log.htm the "media" and "pif" options write */
+export const MD_LOG_HEAD = CP_LOG_HEAD.replace("<title>Manifest Test Log</title>", "<title>Meta-data Test Log</title>");
+
 export const CP_LOG_TAIL = "</body>\n";
 
 const PREFIX: Record<number, string> = {
@@ -38,8 +41,8 @@ export function renderLogLine(type: number, message: string): string {
 
 export type LogLine = [type: number, message: string];
 
-export function renderCpLog(lines: LogLine[], finished = true): string {
-  return CP_LOG_HEAD + lines.map(([t, m]) => renderLogLine(t, m)).join("") + (finished ? CP_LOG_TAIL : "");
+export function renderCpLog(lines: LogLine[], finished = true, head = CP_LOG_HEAD): string {
+  return head + lines.map(([t, m]) => renderLogLine(t, m)).join("") + (finished ? CP_LOG_TAIL : "");
 }
 
 /**
@@ -47,9 +50,9 @@ export function renderCpLog(lines: LogLine[], finished = true): string {
  * would write for some list of lines (the caller then keeps the raw text). Types are recovered as 0-5,
  * or 9 for the black, icon-less form.
  */
-export function parseCpLog(text: string): { lines: LogLine[]; finished: boolean } | null {
-  if (!text.startsWith(CP_LOG_HEAD)) return null;
-  let rest = text.slice(CP_LOG_HEAD.length);
+export function parseCpLog(text: string, head = CP_LOG_HEAD): { lines: LogLine[]; finished: boolean } | null {
+  if (!text.startsWith(head)) return null;
+  let rest = text.slice(head.length);
   const finished = rest.endsWith(CP_LOG_TAIL);
   if (finished) rest = rest.slice(0, -CP_LOG_TAIL.length);
   const lines: LogLine[] = [];
@@ -63,5 +66,5 @@ export function parseCpLog(text: string): { lines: LogLine[]; finished: boolean 
     lines.push([kind[0], rest.slice(start, end)]);
     rest = rest.slice(end + LINE_END.length);
   }
-  return renderCpLog(lines, finished) === text ? { lines, finished } : null;
+  return renderCpLog(lines, finished, head) === text ? { lines, finished } : null;
 }
