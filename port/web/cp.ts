@@ -94,9 +94,51 @@ function timestamp(d = new Date()): string {
   return `${p(d.getFullYear(), 4)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/** the start of the refusal when this browser's decompressor fails the check below */
+export const DECOMPRESSOR_REFUSAL = "this browser's decompressor did not pass the page's check";
+
+/** "SCORM 1.2 Content Package test: decompressor check.\n" six times, deflated (raw, zlib level 9) */
+const PROBE_TEXT = "SCORM 1.2 Content Package test: decompressor check.\n".repeat(6);
+const PROBE = new Uint8Array([
+  11, 118, 246, 15, 242, 85, 48, 212, 51, 82, 112, 206, 207, 43, 73, 205, 43, 81, 8, 72, 76, 206, 78, 76, 79, 85, 40, 73, 45, 46, 177, 82,
+  72, 73, 77, 206, 207, 45, 40, 74, 45, 46, 206, 47, 82, 72, 206, 72, 77, 206, 214, 227, 10, 30, 213, 195, 5, 0,
+]);
+
+/** the check runs once per page load */
+let decompressorChecked: Promise<string | null> | null = null;
+
+/**
+ * Whether this browser's decompressor can be trusted the way the run trusts it: the exact bytes of a known
+ * stream, and an error (not a short result) for a cut-off stream and for an invalid one. Every stream the
+ * decompressor rejects becomes a refusal, so a decompressor that returns what it could read of a damaged
+ * stream, without an error, would make the page print a full log where the original stops partway.
+ * Chrome passes; other browsers' decompressors are not otherwise checked, so the page checks before it
+ * trusts one. Bytes after the end of a stream need no check: rejecting them refuses, and reading past
+ * them is what Java does. Returns null, or the reason the page refuses every zip in this browser.
+ */
+export function decompressorUnsound(): Promise<string | null> {
+  decompressorChecked ??= (async () => {
+    const budget = { left: MAX_INFLATED_BYTES };
+    const outcome = async (raw: Uint8Array): Promise<Uint8Array | null> => {
+      try { return await inflateOne(raw, budget); } catch { return null; }
+    };
+    const known = await outcome(PROBE);
+    const want = new TextEncoder().encode(PROBE_TEXT);
+    const knownOk = known !== null && known.length === want.length && known.every((b, i) => b === want[i]);
+    const cutOk = (await outcome(PROBE.subarray(0, PROBE.length >> 1))) === null;
+    const invalidOk = (await outcome(new Uint8Array([0xff, 0xff, 0xff, 0xff]))) === null;
+    if (knownOk && cutOk && invalidOk) return null;
+    const what = [knownOk ? "" : "the wrong bytes for a known stream", cutOk ? "" : "no error for a cut-off stream", invalidOk ? "" : "no error for an invalid stream"].filter((s) => s);
+    return `${DECOMPRESSOR_REFUSAL} (it gave ${what.join(", ")}), so the page cannot tell what the original reads from a zip in this browser; the course checker's Content Package test is verified in Chrome`;
+  })();
+  return decompressorChecked;
+}
+
 /** The port's run of the original's "pif" test on a zip, or the reason it refuses to replay it. */
 export async function runPifInBrowser(zip: Uint8Array, o: PifRunOptions): Promise<{ r: PifTestResult } | { refusal: string }> {
   setJavaProfile("8");
+  const unsound = await decompressorUnsound();
+  if (unsound !== null) return { refusal: unsound };
   try {
     const inflate = await browserInflate(zip);
     const r = runPifTest({

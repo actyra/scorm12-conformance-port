@@ -392,7 +392,8 @@ function renderCp(): void {
 
   $("cp-assumed").textContent =
     `The original's output depends on Windows paths. Assumed here: the zip is in ${STAND_IN_FOLDER} and the suite is installed in its default folder, so <pkg> in the log stands for ${STAND_IN_FOLDER} and <ts> for ${CP_TEMPDIR}; log file names show the time as Log_<time>. ` +
-    "The original orders the SCO list by those paths (a Java 8 HashSet), so a package with more than one SCO may be listed in another order than the original gives for your own folder. Replayed as the original runs on Java 8.";
+    "The original orders the SCO list by those paths (a Java 8 HashSet), so a package with more than one SCO may be listed in another order than the original gives for your own folder. Replayed as the original runs on Java 8. " +
+    "Verified in Chrome; in another browser the page first checks that its decompressor fails on damaged data as Chrome's does, and refuses if not.";
   $<HTMLSelectElement>("cp-type").disabled = cp.status === "running";
 }
 

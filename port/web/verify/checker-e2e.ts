@@ -442,7 +442,43 @@ try {
   cpr = await cpSettled(false);
   const trailingStatus = await js<string>(`document.getElementById("cp-status").textContent`);
   check(cpr.status === "not checked" && cpr.reason.startsWith("a deflate stream this browser's decompressor rejects") && !/damaged or cut-off/.test(trailingStatus),
-    `cp-trailing: not checked; the stream is not called damaged (${cpr.reason.slice(0, 70)}; course reader: ${readerError ?? "opened"})`);
+    `cp-trailing: not checked; the stream is not called damaged (${cpr.reason.slice(0, 70)})`);
+  check(readerError !== null && readerError.includes("may be damaged, or have extra bytes after its data"), `cp-trailing: the course reader does not call the zip damaged either (${readerError})`);
+
+  // A browser whose decompressor returns what it could read of a stream, without an error, would make the page
+  // print a full log where the original stops partway. Planted here as such a decompressor (half the output,
+  // never an error); the page must refuse every zip, and the run-time test must run all the same.
+  console.log("content package: a decompressor that cuts output short without an error");
+  const lenient = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+    const Native = DecompressionStream;
+    window.DecompressionStream = class {
+      constructor(format) {
+        const chunks = [];
+        const t = new TransformStream({
+          transform(c) { chunks.push(c); },
+          async flush(ctl) {
+            const out = [];
+            try {
+              const r = new Blob(chunks).stream().pipeThrough(new Native(format)).getReader();
+              for (;;) { const { done, value } = await r.read(); if (done) break; out.push(...value); }
+            } catch (e) { /* the planted fault: no error */ }
+            ctl.enqueue(new Uint8Array(out.slice(0, Math.ceil(out.length / 2))));
+          },
+        });
+        this.readable = t.readable;
+        this.writable = t.writable;
+      }
+    };
+  })();` });
+  check(await openZip(zips["cp-clean"]!) === null, "lenient decompressor: the course opens (its entries are stored)");
+  cpr = await cpSettled(false);
+  const lenientStatus = await js<string>(`document.getElementById("cp-status").textContent`);
+  check(cpr.status === "not checked" && cpr.reason.startsWith("this browser's decompressor did not pass the page's check") && /wrong bytes for a known stream/.test(cpr.reason)
+    && /no error for a cut-off stream/.test(cpr.reason) && lenientStatus.startsWith("Not checked: this browser's decompressor"),
+  `lenient decompressor: every zip refused, naming what failed (${cpr.status}: ${String(cpr.reason).slice(0, 120)})`);
+  run = await runOneSco("cp-clean (lenient decompressor)");
+  check(run.r.finished === true && run.r.conformant === true && run.c.original_verdict === null, `lenient decompressor: the run-time test ran all the same, and no package verdict (${run.r.verdict})`);
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: lenient.identifier });
 
   console.log("network");
   const origin = new URL(base).origin;
