@@ -217,3 +217,25 @@ test("summary", () => {
   for (const r of rows.filter((x) => x.disagreement !== undefined)) console.log(`DISAGREEMENT parseXml-vs-Xerces ${r.id}: ${r.disagreement}`);
   for (const r of rows.filter((x) => !x.ok)) console.log(`MISMATCH ${r.kind} ${r.id}: ${r.detail.split("\n").slice(0, 4).join(" | ")}`);
 });
+
+/**
+ * The hang guards (NoProgressGuard in java.ts) must fire only when a loop stops making progress, never
+ * because a valid document is large. Each guarded loop is driven hard with legitimate input: thousands
+ * of elements (parseSome's dispatch loop), a long text node, and an internal subset with many
+ * declarations and comments (scanDecls) whose entity values hold references (scanComplexEntityValue).
+ */
+test("the hang guards do not fire on large well-formed input", () => {
+  const N = 5000;
+  // each entity's value refers to the one before it, so &e49; expands fifty levels deep
+  const decls = Array.from({ length: N }, (_, i) => `<!ENTITY e${i} "value ${i} &amp; &#65;${i === 0 ? "" : `&e${i - 1};`}">`).join("\n<!-- c -->\n");
+  const items = Array.from({ length: N }, (_, i) => `<item identifier="I${i}"><title>T ${i} &e${i % 50};</title></item>`).join("\n");
+  const long = "x".repeat(200000);
+  const text = `<?xml version="1.0"?>\n<!DOCTYPE manifest [\n${decls}\n]>\n<manifest identifier="M" xmlns="urn:cp">\n<organizations><organization identifier="O"><title>${long}</title>\n${items}\n</organization></organizations>\n<resources/>\n</manifest>\n`;
+  const r = parseLikeAdl(text);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.threw, null);
+  const org = r.root!.children.find((c) => c.nodeType === 1)!.children.find((c) => c.nodeType === 1) as Element;
+  assert.equal(org.children.filter((c) => c.nodeType === 1 && (c as Element).name === "item").length, N);
+  const title = org.children.find((c) => c.nodeType === 1 && (c as Element).name === "title") as Element;
+  assert.equal(title.children.map((c) => (c.nodeType === 3 ? c.value : "")).join("").length, long.length);
+});
