@@ -198,6 +198,8 @@ that the check catches real differences, not only planted ones.
 - `package.ts`: opening a folder or zip (with zip-slip and size limits), and finding the launch file
 - `manifest.ts`: reading `imsmanifest.xml` (no Node imports; the course checker web page uses it too)
 - `report.ts`: the verdict when `LMSFinish` never succeeded, and failure grouping (shared with the web page)
+- `package-report.ts`: how a Content Package run is reported (log line types, the package verdict line picked out by
+  its exact text, each SCO launch line mapped to the file it opens); no Node imports, shared with the web page
 - `open.ts`: opening a harness URL in the user's browser (Claude Desktop extension only)
 - `harness/harness.ts`: the in-browser LMS page (`window.API`, recording, streaming, End SCO)
 - `verify/`: the verification scripts above (`cdp.ts` drives headless Chrome for `bundle-e2e.ts`)
