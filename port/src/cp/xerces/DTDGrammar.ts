@@ -1,9 +1,9 @@
 /**
- * Translated from Apache Xerces-J 1.4.4 (src/org/apache/xerces/validators/dtd/DTDGrammar.java and
- * src/org/apache/xerces/validators/common/GrammarResolverImpl.java), Apache Software License 1.1.
+ * Translated from Apache Xerces-J 1.4.4 (src/org/apache/xerces/validators/dtd/DTDGrammar.java), Apache Software License 1.1.
  * Copyright (c) 1999-2001 The Apache Software Foundation.
  *
- * The slice ADLDOMParser reaches. DTDGrammar's event methods build a private "grammar document"
+ * The slice ADLDOMParser reaches. DTDGrammar extends Grammar (common/Grammar.ts), whose constructor
+ * runs first, as in Java. DTDGrammar's event methods build a private "grammar document"
  * (a DocumentImpl with <dtd>, <doctypeDecl>, <entityDecl>, ... elements). That document is handed out
  * only through setGrammarDocument/getGrammarDocument, which DOMParser reads only when the
  * grammar-access feature is on; ADL never turns it on. Nothing else reads it, so those methods are
@@ -11,16 +11,25 @@
  *
  * The element-declaration side (addElementDecl, addAttDef, content specs) is not reached: the
  * corpus has no <!ELEMENT>, <!ATTLIST> or <!NOTATION>, and the DTD scanner throws XercesNotModeled
- * on them. With no element declarations, every element-decl lookup answers -1 (not found), which
- * is what Grammar.getElementDeclIndex returns for an empty grammar.
+ * on them. getElementDeclIndex(QName, int) is DTDGrammar's override (Grammar's
+ * getElementDeclIndex_QI here): super.getElementDeclIndex(element.rawname, -1), i.e. the (int, int)
+ * overload. Left out (never run on the corpus): the putElementNameMapping override, setElementDeclDTD,
+ * and every other declaration method.
+ *
+ * GrammarResolverImpl now lives in common/GrammarResolverImpl.ts; it is re-exported below under the
+ * stage-2 name GrammarResolver.
  */
 import type { QName } from "./CharDataChunk.ts";
+import { Grammar } from "./common/Grammar.ts";
 import type { StringPool } from "./StringPool.ts";
 
-export class DTDGrammar {
+export { GrammarResolverImpl as GrammarResolver } from "./common/GrammarResolverImpl.ts";
+
+export class DTDGrammar extends Grammar {
   private fStringPool: StringPool;
 
   constructor(stringPool: StringPool) {
+    super();
     this.fStringPool = stringPool;
   }
 
@@ -62,25 +71,13 @@ export class DTDGrammar {
   callProcessingInstruction(_piTarget: number, _piData: number): void {}
   internalSubset(_internalSubset: number): void {}
 
-  /** Grammar.getElementDeclIndex(QName, scope): no element declarations, so -1 */
-  getElementDeclIndex(_element: QName, _scopeIndex: number): number {
-    return -1;
-  }
-}
-
-/** GrammarResolverImpl: a namespace-keyed table of grammars. */
-export class GrammarResolver {
-  private fGrammarRegistry = new Map<string, DTDGrammar>();
-
-  getGrammar(nameSpaceKey: string): DTDGrammar | null {
-    return this.fGrammarRegistry.get(nameSpaceKey) ?? null;
+  /** Java getElementDeclIndex(QName, int): looks the element up by its raw name in scope -1 */
+  override getElementDeclIndex_QI(element: QName, _scopeIndex: number): number {
+    return super.getElementDeclIndex_II(element.rawname, -1);
   }
 
-  putGrammar(nameSpaceKey: string, grammar: DTDGrammar): void {
-    this.fGrammarRegistry.set(nameSpaceKey, grammar);
-  }
-
-  clearGrammarResolver(): void {
-    this.fGrammarRegistry.clear();
+  /** Is this grammar a DTD? */
+  override isDTD(): boolean {
+    return true;
   }
 }
