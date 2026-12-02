@@ -139,6 +139,42 @@ From `applet-calls.ts --tsv` over the courses and the suite's pages (2026-12-01)
 - An earlier version of this section (PR #15 as first opened) said every call site passes a literal of the
   parameter's type; that missed the number log types.
 
+## The log page
+
+Recorded by `log-reader-oracle.js` (`npm run oracle:lms-log-reader`, `log-reader-golden.json`, reruns
+byte-identical), from `org.adl.util.LogReader`, `LogReaderThread` and `LogWriter`, and from the suite's pages
+(2026-12-02):
+
+- **Two paths to the screen.**
+  - The wizard calls the log page's applet directly (`summaryLog = parent.log.logReader`, then
+    `summaryLog.writeSummaryLogInfo(type, text)`). Every wizard message reaches the screen, whatever its type
+    (passed, failed, other, info); none goes to the file.
+  - The SCOs' applets send lines over TCP. The reader routes those: types 4, 5 and 6 to the screen (6 shown
+    as 0), every other type only to the log file.
+- **One connection per browser.** `LMSRTEApplet.logWriter` is static, so every SCO page in one browser shares
+  a single connection and a single reader thread.
+- **The reader thread's end.**
+  - A line "ENDTHREAD" ends it and closes the shared log file. `LogWriter.sendEOF`, the only sender of that
+    line, is never called, so this does not happen in the suite.
+  - An empty line ends it with `StringIndexOutOfBoundsException`. Every later line on that connection, from
+    every SCO and from the wizard's own applet (the verdict), is lost.
+  - An empty line arises when a message text holds a blank line or ends in a carriage return. Lines are split
+    as `BufferedReader.readLine` splits them (at `\r\n`, `\r` or `\n`), after `println` adds the Windows line
+    separator. Message texts include values the LMS under test returned (error strings, diagnostics), so this
+    is reachable by an LMS's answers.
+  - When the sender has gone, `readLine` returns null and the thread's loop goes round again without end.
+- **Screen text goes through `eval`, unescaped**: `writeLogEntry("<type>", "<text>")`. No text the pages send
+  to the screen holds a raw double quote or backslash (the wizard writes `&quot;`). The one escape that
+  matters is `outputLogFileRef`'s link, whose `\"` the eval turns into `"`. That call passes the type
+  "_OTHER", which the log page's `type == 0` ... `type == 5` tests all reject, so the link is shown in the
+  default black.
+- **The log file** is `<date>_LMSRTE_Log.htm`: a fixed header (`LogReader.setupFile`) and then each line as
+  HTML with its type's icon and colour (`transformMessage`), the text unescaped.
+- The wizard builds the file's date from `getYear()`, which in IE gives the full year and in other browsers
+  the year minus 1900.
+- Not recorded: text outside ASCII. Sender and reader both used the platform's charset, so what survived
+  depended on the tester's machine.
+
 ## The session's lifetime
 
 - `initializeSession` is called once, by the suite's wizard (`LMSRTEInstructions.htm:161`), directly after

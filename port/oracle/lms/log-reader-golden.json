@@ -1,0 +1,128 @@
+{
+ "jvm": "1.8.0_491",
+ "groups": [
+  {
+   "id": "every type",
+   "lines": [
+    "0info",
+    "1WARNING: careful",
+    "2passed",
+    "3ERROR: failed",
+    "4terminate",
+    "5conformant",
+    "6info six",
+    "7seven",
+    "8eight",
+    "9other",
+    "nno type",
+    "12two digits",
+    "a"
+   ],
+   "evals": [
+    "writeLogEntry(\"4\", \"terminate\")",
+    "writeLogEntry(\"5\", \"conformant\")",
+    "writeLogEntry(\"0\", \"info six\")"
+   ],
+   "file": "     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;info</font><br/>     <img src=\"../../../images/smallwarning.gif\">     <font style=\"font-size:15px;\" color=\"darkorange\">&nbsp;&nbsp;&nbsp;WARNING: careful</font><br/>     <img src=\"../../../images/smallcheck.gif\">     <font style=\"font-size:15px;\" color=\"green\">&nbsp;&nbsp;&nbsp;passed</font><br/>     <img src=\"../../../images/smallxuser.gif\">     <font style=\"font-size:15px;\" color=\"red\">&nbsp;&nbsp;&nbsp;ERROR: failed</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;seven</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;eight</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;other</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;no type</font><br/>     <img src=\"../../../images/smallwarning.gif\">     <font style=\"font-size:15px;\" color=\"darkorange\">&nbsp;&nbsp;&nbsp;2two digits</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;</font><br/>",
+   "aliveAfter": true
+  },
+  {
+   "id": "screen text as sent",
+   "lines": [
+    "4has \"quotes\"",
+    "5back\\slash",
+    "6<strong>bold</strong> & more",
+    "6",
+    "4It's"
+   ],
+   "evals": [
+    "writeLogEntry(\"4\", \"has \"quotes\"\")",
+    "writeLogEntry(\"5\", \"back\\slash\")",
+    "writeLogEntry(\"0\", \"<strong>bold</strong> & more\")",
+    "writeLogEntry(\"0\", \"\")",
+    "writeLogEntry(\"4\", \"It's\")"
+   ],
+   "file": "",
+   "aliveAfter": true
+  },
+  {
+   "id": "file text as sent",
+   "lines": [
+    "2<a name=\"c1s1\">*****</a>",
+    "0&nbsp;x",
+    "3ERROR: \"q\" \\ b",
+    "0"
+   ],
+   "evals": [],
+   "file": "     <img src=\"../../../images/smallcheck.gif\">     <font style=\"font-size:15px;\" color=\"green\">&nbsp;&nbsp;&nbsp;<a name=\"c1s1\">*****</a></font><br/>     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;&nbsp;x</font><br/>     <img src=\"../../../images/smallxuser.gif\">     <font style=\"font-size:15px;\" color=\"red\">&nbsp;&nbsp;&nbsp;ERROR: \"q\" \\ b</font><br/>     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;</font><br/>",
+   "aliveAfter": true
+  },
+  {
+   "id": "empty line ends the thread",
+   "lines": [
+    "0before",
+    "",
+    "0after",
+    "4after"
+   ],
+   "evals": [],
+   "file": "     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;before</font><br/>",
+   "aliveAfter": false
+  },
+  {
+   "id": "ENDTHREAD ends it",
+   "lines": [
+    "0before",
+    "ENDTHREAD",
+    "0after",
+    "4after"
+   ],
+   "evals": [],
+   "file": "     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;before</font><br/>",
+   "aliveAfter": false
+  },
+  {
+   "id": "text after ENDTHREAD-like",
+   "lines": [
+    "ENDTHREADx",
+    " ENDTHREAD",
+    "0done"
+   ],
+   "evals": [],
+   "file": "     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;NDTHREADx</font><br/>     <font style=\"font-size:15px;\" color=\"black\">&nbsp;&nbsp;&nbsp;ENDTHREAD</font><br/>     <img src=\"../../../images/smallinfo.gif\">     <font style=\"font-size:15px;\" color=\"blue\">&nbsp;&nbsp;&nbsp;done</font><br/>",
+   "aliveAfter": true
+  }
+ ],
+ "summary": {
+  "calls": [
+   [
+    "0",
+    "Starting"
+   ],
+   [
+    "6",
+    "six"
+   ],
+   [
+    "4",
+    "The test has been \"terminated\""
+   ],
+   [
+    "_OTHER",
+    "<a href=\\\"x\\\">link</a>"
+   ],
+   [
+    "9",
+    ""
+   ]
+  ],
+  "evals": [
+   "writeLogEntry(\"0\", \"Starting\")",
+   "writeLogEntry(\"0\", \"six\")",
+   "writeLogEntry(\"4\", \"The test has been \"terminated\"\")",
+   "writeLogEntry(\"_OTHER\", \"<a href=\\\"x\\\">link</a>\")",
+   "writeLogEntry(\"9\", \"\")"
+  ]
+ },
+ "header": "<html><head><title>SCORM Conformance Test Suite LMS RTE Test Log</title></head><body><center><h1>SCORM Conformance Test Suite</h1><h3>LMS Run-Time Environment Test Suite Test Results</h3><table border=\"0\" cellpadding=\"5\" cellspacing=\"5\"><tr><td valign=\"top\">Course 1 Results<br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s1\">SCO 1 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s2\">SCO 2 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s3\">SCO 3 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s4\">SCO 4 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s5\">SCO 5 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s6\">SCO 6 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s7\">SCO 7 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s8\">SCO 8 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c1s9\">SCO 9 Results</a><br></td><td valign=\"top\">Course 2 Results<br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c2s1\">SCO 1 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c2s2\">SCO 2 Results</a><br>&nbsp&nbsp&nbsp&nbsp&nbsp;<a href=\"#c2s3\">SCO 3 Results</a><br></td><td valign=\"center\"></td></tr></table></center><br><hr></html>"
+}

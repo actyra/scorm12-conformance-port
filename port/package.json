@@ -1,6 +1,6 @@
 {
   "name": "scorm12-conformance",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "private": true,
   "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
   "type": "module",
@@ -30,7 +30,8 @@
     "oracle:md": "node --experimental-strip-types --no-warnings oracle/md-corpus.ts --golden oracle/md-golden.json",
     "oracle:lms-reflection": "jjs -cp ../legacy/testsuite.jar oracle/lms/reflection-oracle.js -- oracle/lms/reflection-golden.json",
     "oracle:lms-type": "jjs -cp ../legacy/testsuite.jar oracle/lms/type-verifier-oracle.js -- oracle/lms/type-verifier-cases.json oracle/lms/type-verifier-golden.json",
-    "oracle:lms-session": "node --experimental-strip-types --no-warnings oracle/lms/session-scenarios.ts > oracle/lms/session-scenarios.json && jjs -cp ../legacy/testsuite.jar oracle/lms/session-oracle.js -- oracle/lms/session-scenarios.json oracle/lms/session-golden.json"
+    "oracle:lms-session": "node --experimental-strip-types --no-warnings oracle/lms/session-scenarios.ts > oracle/lms/session-scenarios.json && jjs -cp ../legacy/testsuite.jar oracle/lms/session-oracle.js -- oracle/lms/session-scenarios.json oracle/lms/session-golden.json",
+    "oracle:lms-log-reader": "jjs -cp ../legacy/testsuite.jar oracle/lms/log-reader-oracle.js -- oracle/lms/log-reader-golden.json"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
