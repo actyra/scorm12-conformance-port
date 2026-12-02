@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import vm from "node:vm";
-import { createStandIn, LOG_KEY, LOG_LOST_KEY, type StorageLike } from "../src/lms/standin.ts";
+import { createStandIn, readLog, LOG_KEY, LOG_LOST_KEY, type StorageLike } from "../src/lms/standin.ts";
 import {
   screenItems, readWizardLines, appendWizardLine, startLogFile, logFileDate, logFileText, commentText, savedLogName, savedLogPage, CONSOLE_LOG_KEY,
   type ScreenItem,
@@ -123,6 +123,28 @@ test("the stand-in's own log and lost count feed the console as written", () => 
     "wizard 0 start",
     "sco 5 a check passed",
   ]);
+});
+
+test("a second test in the same browser starts clean: the wizard's Continue leaves nothing of the last run", () => {
+  const s = new MemoryStorage();
+  const { applet } = createStandIn(s);
+  // the last run: a session, SCO lines including one that stopped the reader, a lost count, wizard lines
+  applet.initializeSession!();
+  s.setItem(LOG_KEY, JSON.stringify(["6old screen line", "1old file line", "6stopped here\r", "5old verdict"]));
+  s.setItem(LOG_LOST_KEY, "2");
+  startLogFile(s, "old");
+  appendWizardLine(s, "0", "old wizard line");
+  // Continue in step 0, as LMSRTEInstructions.htm:160-161 and the log frame's setLogFileName do it
+  applet.deleteSession!();
+  applet.initializeSession!();
+  startLogFile(s, "new");
+  appendWizardLine(s, "0", "new wizard line");
+  const log = readLog(s);
+  assert.deepEqual(log, { lines: [], lost: 0 });
+  assert.deepEqual(short(screenItems(readWizardLines(s), log.lines, log.lost)), ["wizard 0 new wizard line"]);
+  assert.equal(readWizardLines(s)[0]!.stamp, 0);
+  assert.equal(logFileText(log.lines), LOG_FILE_HEADER);
+  assert.equal(logFileDate(s), "new");
 });
 
 test("a new log file clears the wizard's lines; a damaged record reads as none; a full storage is reported", () => {
@@ -272,6 +294,8 @@ test("the Content Package test reports each rebuilt course as it reports ADL's, 
       assert.equal(n(y[1]) - n(x[1]), 9, c);
       assert.equal(x[1].replace(/MD_\d+_/, ""), y[1].replace(/MD_\d+_/, ""), c);
     }
-    assert.equal(b.some(([t]) => t === 3 || t === 4 || t === 7 || t === 8), false, `${c}: no warning, failure or error`);
+    // mcp/package-report.ts TYPE_NAMES: 1 warning, 3 failed, 4 terminate
+    assert.equal(b.some(([t]) => t === 1 || t === 3 || t === 4), false, `${c}: no warning, failure or termination`);
+    assert.equal(a.some(([t]) => t === 1 || t === 3 || t === 4), false, `${c}: ADL's course has none either`);
   }
 });

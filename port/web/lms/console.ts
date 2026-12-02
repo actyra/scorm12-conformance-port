@@ -145,6 +145,20 @@ function render(): void {
   if (atBottom) logEl.scrollTop = logEl.scrollHeight;
 }
 
+/**
+ * A SCO writes its lines in bursts, each a storage event: render once per frame, not once per line
+ * (measured: a full run's log, about 1,500 lines, takes about 15 ms to render)
+ */
+let renderPending = false;
+function scheduleRender(): void {
+  if (renderPending) return;
+  renderPending = true;
+  requestAnimationFrame(() => {
+    renderPending = false;
+    render();
+  });
+}
+
 logEl.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a[data-logfile]");
   if (a !== null) {
@@ -176,6 +190,7 @@ function saveLogFile(): void {
 
 /** Save Log: the log as shown (the port's notes included), in the page the original saved it in */
 function saveShownLog(): void {
+  render(); // a render may be waiting for the next frame: save what is stored now
   downloadText(document, savedLogName(new Date()), savedLogPage(logEl.innerHTML), "text/html;charset=utf-8");
 }
 
@@ -288,7 +303,7 @@ if (storage === null) {
   }
   if (sessionState(s) === "present") notice("info", "A test session already exists in this browser for this site. Pressing Continue in the first step deletes it and starts a new test.");
   window.addEventListener("storage", (e) => {
-    if (e.key === null || [SESSION_KEY, LOG_KEY, LOG_LOST_KEY, CONSOLE_LOG_KEY, CONSOLE_META_KEY].includes(e.key)) render();
+    if (e.key === null || [SESSION_KEY, LOG_KEY, LOG_LOST_KEY, CONSOLE_LOG_KEY, CONSOLE_META_KEY].includes(e.key)) scheduleRender();
   });
   render();
   // last, as LMSRTEMain.htm loaded the instructions only once the log frame was ready
