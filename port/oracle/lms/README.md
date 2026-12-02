@@ -1,0 +1,88 @@
+# LMS Run-Time Environment test: how the original works
+
+Findings that shape the port of the original's LMS Run-Time Environment Conformance Test. Each names its evidence:
+the decompiled classes of `legacy/testsuite.jar` (CFR 0.152), and the suite's pages and test courses as the
+installer ships them (`CTS1_2_7STSetup.exe`, cabinet `Data1.cab`; the two courses are also in
+`port/oracle/cp/seeds/LMSTestCourse0{1,2}.zip`). Checked 2026-12-01.
+
+## The parts
+
+| Part | What it does | Evidence |
+|---|---|---|
+| `LMSRTEInstructions.htm` (suite page, run from the tester's disk) | The wizard: starts or deletes the test session, asks whether each course was imported, takes the two learners' ids, asks whether the LMS claims to support `cmi.core.credit` and `cmi.core.lesson_mode`, and at the end asks the applet for the verdict | applet calls listed by `applet-calls.ts` |
+| Test courses `LMSTestCourse01` (9 SCOs) and `LMSTestCourse02` (3 SCOs) | Imported into the LMS under test and launched there by the tester, as the two learners. Each SCO's script (`lmsrtefunctions.js` plus the page's own) calls the LMS's API and judges every answer | the courses |
+| `LMSRTEApplet` (`LMSTestCourse.jar`, signed, one in every SCO page and in the wizard) | Keeps the session; checks value types (`TypeVerifier`); sends log messages; computes the verdict | `org/adl/testsuite/rte/lms/` |
+| `LogReader` / `LogReaderThread` (applet in the suite's log page) | Listens on TCP port 8083 for log messages and shows or files them | `org/adl/util/LogReader*.java` |
+
+## The session
+
+- A Java-serialized `LMSRTESession` in a file named `\lmsrte`: the root of the current drive
+  (`LMSRTESessionInterface.LMSRTEDataFile`). The wizard and all 12 SCOs read and write the same file.
+- Every applet getter re-reads the file; every setter reads it, changes one field and writes it back.
+- A read that fails returns a fresh default session, with no error reaching the page (`getLMSRTESession`).
+- `initializeSession` writes a fresh session only once per Java runtime: `sessionInitialized` is a static field.
+- Defaults (`LMSRTESession()`): `apiConformant` true, `launchConformant` false, `dmMandatory` true,
+  `dmSomeOptional` false, `dmAllOptional` true; learners "Student, Joe" and "Learner, Mary"; and each SCO's
+  manifest values (launch data, mastery score, maximum time, time limit action) hard-coded for the checks.
+
+## The verdict (`LMSRTEApplet.getConformanceCategory`, `reportConformance`)
+
+Only when every one of the 12 SCOs has status "completed" (course 1 first, then course 2; the first other status
+found is returned instead):
+
+- API conformant, launch conformant and mandatory data model all true: LMS-RTE1; then all optional elements:
+  LMS-RTE3, else some optional: LMS-RTE2.
+- Otherwise: "The LMS is Non-conformant".
+- Session not completed: "Error - Unable to determine conformance status."
+- Then the line that a self-test is not ADL certification.
+
+## The log
+
+- `LogWriter.writeMsg(type, text)` sends `type + text` as one line to `localhost:8083`.
+- `LogReaderThread` takes the first character of each line as the type and the rest as the text:
+  - types 4 (terminate), 5 (conformant) and 6 (info, shown as 0) go to the page on screen, through
+    `eval('writeLogEntry("<type>", "<text>")')`: the text is not escaped;
+  - every other type (0 info, 1 warning, 2 passed, 3 failed, 9 other) goes only to the log file
+    `LMSRTE\tempdir\LMSLogs\<date>_LMSRTE_Log.htm`, as HTML with the type's icon and colour.
+- So the screen shows the summary; the per-check detail is only in the log file.
+- `LMSRTEApplet.writeLogEntry` adds "ERROR: " to type 3 and "WARNING: " to type 1 before sending.
+
+## Calls to the applet (`applet-calls.ts`)
+
+200 calls to 40 methods, all through the global `lmsRTEApplet`. Every session write that sets up the test
+(`initializeSession`, `deleteSession`, the import flags, the credit and mode claims, the learner ids and
+registrations) and `reportConformance` are made by the wizard page, not by the courses.
+
+Nine calls are to `setAPIConformant`, which the applet does not have (its method is `setApiConformant`):
+`lmsrtefunctions.js` lines 220, 1007 and 1013 (in both courses) and course 2 `sco02.htm` lines 129, 135 and 321.
+Through the Java plug-in such a call throws in the page, which ends the script that made it; the session's
+`apiConformant` is not changed by these paths.
+
+## The type check (`TypeVerifier.verifyType`)
+
+The SCOs pass every value the LMS returns to `verifyElementType(element, value)`. It finds the element by Java
+reflection over `SCODataVerifier`, with method names built from the request (`get` + the element name in camel
+case; `getClass` becomes `getTheClass`). A lookup that fails prints the exception and falls back to an empty
+category or element; an empty element has no check, so the value is judged "false".
+
+- Ported in `src/lms/type-verifier.ts`, with reflection as explicit tables.
+- `reflection-oracle.js` records what Java reflection reports on the original classes (`reflection-golden.json`);
+  the test holds the port's tables to it.
+- `type-verifier-cases.ts` makes 166 element names (every `cmi...` literal in the courses, every SCORM 1.2 element
+  in plain, indexed and nested forms, keywords, and names that probe the lookup) times 94 values (aimed at every
+  check). `type-verifier-oracle.js` runs all 15,604 through the original (`type-verifier-golden.json`): 4,119
+  "true", 10,263 "false", and 1,222 exceptions the original does not catch (752 `ClassCastException`, 282
+  `NoSuchElementException`, 188 `ArrayIndexOutOfBoundsException`), which reached the SCO's script. The port gives
+  the same result, the same exception, and the same printed lines on every case (`test/lms-type-verifier.test.ts`).
+- No request reaches `CMIInteractionDataUtil`: `cmi.interactions.n.<element>` stops at `CMIInteractionsUtil`,
+  which has no `getId`, `getTime` and so on, so every interaction value is judged "false". The port keeps this.
+- Like every golden record here, these were made on Java 8, whose `Integer.parseInt` takes a leading "+".
+
+## What this means for the port
+
+- The session moves from `\lmsrte` to the browser's storage on the LMS's content site, with a session file as
+  the fallback (decided by the project owner, 2026-12-01). A page on another site cannot write there, so the
+  wizard's steps and the verdict move into the test course.
+- The applet becomes a script object with the same 40 methods and the same Java behaviour; a call to a method it
+  does not have still throws.
+- The log keeps the original's split: the on-screen summary, and the detail as the original's log file.

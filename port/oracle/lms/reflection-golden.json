@@ -1,0 +1,1374 @@
+{
+ "jvm": "1.8.0_491",
+ "classes": {
+  "org.adl.datamodels.Element": {
+   "constructible": "()",
+   "fields": {},
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getType": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getValue": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getVocabularyType": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isImplemented": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "boolean"
+    },
+    "isInitialized": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "boolean"
+    },
+    "isMandatory": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "boolean"
+    },
+    "isReadable": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "boolean"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "showElement": {
+     "declaredBy": "org.adl.datamodels.Element",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "java.lang.Object"
+  },
+  "org.adl.datamodels.SCODataVerifier": {
+   "constructible": "()",
+   "fields": {
+    "comments": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIComments"
+    },
+    "comments_from_lms": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMICommentsFromLms"
+    },
+    "core": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMICore"
+    },
+    "interactions": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIInteractionsUtil"
+    },
+    "launch_data": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMILaunchData"
+    },
+    "objectives": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIObjectivesUtil"
+    },
+    "student_data": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIStudentData"
+    },
+    "student_preference": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIStudentPreference"
+    },
+    "suspend_data": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMISuspendData"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getComments": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "comments",
+     "returns": "org.adl.datamodels.cmi.CMIComments"
+    },
+    "getCommentsFromLMS": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "comments_from_lms",
+     "returns": "org.adl.datamodels.cmi.CMICommentsFromLms"
+    },
+    "getCore": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "core",
+     "returns": "org.adl.datamodels.cmi.CMICore"
+    },
+    "getInteractions": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "interactions",
+     "returns": "org.adl.datamodels.cmi.CMIInteractionsUtil"
+    },
+    "getLaunchData": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "launch_data",
+     "returns": "org.adl.datamodels.cmi.CMILaunchData"
+    },
+    "getObjectives": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "objectives",
+     "returns": "org.adl.datamodels.cmi.CMIObjectivesUtil"
+    },
+    "getStudentData": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "student_data",
+     "returns": "org.adl.datamodels.cmi.CMIStudentData"
+    },
+    "getStudentPreference": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "student_preference",
+     "returns": "org.adl.datamodels.cmi.CMIStudentPreference"
+    },
+    "getSuspendData": {
+     "declaredBy": "org.adl.datamodels.SCODataVerifier",
+     "gives": "suspend_data",
+     "returns": "org.adl.datamodels.cmi.CMISuspendData"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "java.lang.Object"
+  },
+  "org.adl.datamodels.cmi.CMICategory": {
+   "constructible": "(boolean)",
+   "fields": {},
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "java.lang.Object"
+  },
+  "org.adl.datamodels.cmi.CMIComments": {
+   "constructible": "()",
+   "fields": {
+    "comments": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getComments": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIComments",
+     "gives": "comments",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMICommentsFromLms": {
+   "constructible": "()",
+   "fields": {
+    "comments_from_lms": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getCommentsFromLms": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICommentsFromLms",
+     "gives": "comments_from_lms",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMICore": {
+   "constructible": "()",
+   "fields": {
+    "credit": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "entry": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "exit": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "lesson_location": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "lesson_mode": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "lesson_status": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "score": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIScore"
+    },
+    "session_time": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "student_id": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "student_name": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "total_time": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getCredit": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "credit",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getEntry": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "entry",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getExit": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "exit",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getLessonLocation": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "lesson_location",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getLessonMode": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "lesson_mode",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getLessonStatus": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "lesson_status",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getScore": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "score",
+     "returns": "org.adl.datamodels.cmi.CMIScore"
+    },
+    "getSessionTime": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "session_time",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getStudentId": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "student_id",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getStudentName": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "student_name",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getTotalTime": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "gives": "total_time",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "showData": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICore",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIInteractionData": {
+   "constructible": "()",
+   "fields": {
+    "correct_responses": {
+     "array": false,
+     "type": "java.util.Vector"
+    },
+    "id": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "latency": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "objectives": {
+     "array": false,
+     "type": "java.util.Vector"
+    },
+    "result": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "student_response": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "time": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "type": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "weighting": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getCorrectResponses": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "correct_responses",
+     "returns": "java.util.Vector"
+    },
+    "getID": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "id",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getLatency": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "latency",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getObjID": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "objectives",
+     "returns": "java.util.Vector"
+    },
+    "getResult": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "result",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getStudentResponse": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "student_response",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getTime": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "time",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getType": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "type",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getWeighting": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "gives": "weighting",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isInitialized": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionData",
+     "returns": "boolean"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIInteractionDataUtil": {
+   "constructible": "()",
+   "fields": {
+    "correct_responses": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "id": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "latency": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "objectives": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "result": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "student_response": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "time": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "type": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "weighting": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getCorrectResponses": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "correct_responses",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getID": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "id",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getLatency": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "latency",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getObjID": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "objectives",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getResult": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "result",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getStudentResponse": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "student_response",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getTime": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "time",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getType": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "type",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getWeighting": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionDataUtil",
+     "gives": "weighting",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIInteractions": {
+   "constructible": "()",
+   "fields": {
+    "interactions": {
+     "array": false,
+     "type": "java.util.Vector"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractions",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getInteractions": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractions",
+     "gives": "interactions",
+     "returns": "java.util.Vector"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIInteractionsUtil": {
+   "constructible": "()",
+   "fields": {
+    "interactions": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIInteractionDataUtil"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getInteractions": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIInteractionsUtil",
+     "gives": "interactions",
+     "returns": "org.adl.datamodels.cmi.CMIInteractionDataUtil"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMILaunchData": {
+   "constructible": "()",
+   "fields": {
+    "launch_data": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getLaunchData": {
+     "declaredBy": "org.adl.datamodels.cmi.CMILaunchData",
+     "gives": "launch_data",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIObjectiveData": {
+   "constructible": "()",
+   "fields": {
+    "id": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "score": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIScore"
+    },
+    "status": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getId": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "gives": "id",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getScore": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "gives": "score",
+     "returns": "org.adl.datamodels.cmi.CMIScore"
+    },
+    "getStatus": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "gives": "status",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isInitialized": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "returns": "boolean"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "showData": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectiveData",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIObjectives": {
+   "constructible": "()",
+   "fields": {
+    "objectives": {
+     "array": false,
+     "type": "java.util.Vector"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectives",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getObjectives": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectives",
+     "gives": "objectives",
+     "returns": "java.util.Vector"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIObjectivesUtil": {
+   "constructible": "()",
+   "fields": {
+    "objectives": {
+     "array": false,
+     "type": "org.adl.datamodels.cmi.CMIObjectiveData"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getObjectives": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIObjectivesUtil",
+     "gives": "objectives",
+     "returns": "org.adl.datamodels.cmi.CMIObjectiveData"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIResponse": {
+   "constructible": "()",
+   "fields": {
+    "pattern": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getPattern": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIResponse",
+     "gives": "pattern",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isInitialized": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIResponse",
+     "returns": "boolean"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIScore": {
+   "constructible": "()",
+   "fields": {
+    "max": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "min": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "raw": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIScore",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getMax": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIScore",
+     "gives": "max",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getMin": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIScore",
+     "gives": "min",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getRaw": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIScore",
+     "gives": "raw",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isInitialized": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIScore",
+     "returns": "boolean"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIStudentData": {
+   "constructible": "()",
+   "fields": {
+    "mastery_score": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "max_time_allowed": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "time_limit_action": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getChildren": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentData",
+     "gives": "(other)",
+     "returns": "java.lang.String"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getMasteryScore": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentData",
+     "gives": "mastery_score",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getMaxTimeAllowed": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentData",
+     "gives": "max_time_allowed",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getTimeLimitAction": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentData",
+     "gives": "time_limit_action",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMIStudentPreference": {
+   "constructible": "()",
+   "fields": {
+    "audio": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "language": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "speed": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    },
+    "text": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getAudio": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentPreference",
+     "gives": "audio",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getLanguage": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentPreference",
+     "gives": "language",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getSpeed": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentPreference",
+     "gives": "speed",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "getText": {
+     "declaredBy": "org.adl.datamodels.cmi.CMIStudentPreference",
+     "gives": "text",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMISuspendData": {
+   "constructible": "()",
+   "fields": {
+    "suspend_data": {
+     "array": false,
+     "type": "org.adl.datamodels.Element"
+    }
+   },
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "gives": "(other)",
+     "returns": "java.lang.Class"
+    },
+    "getSuspendData": {
+     "declaredBy": "org.adl.datamodels.cmi.CMISuspendData",
+     "gives": "suspend_data",
+     "returns": "org.adl.datamodels.Element"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "isWriteable": {
+     "declaredBy": "org.adl.datamodels.cmi.CMICategory",
+     "returns": "boolean"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "org.adl.datamodels.cmi.CMICategory"
+  },
+  "org.adl.datamodels.cmi.CMITime": {
+   "constructible": null,
+   "fields": {},
+   "methods": {
+    "getClass": {
+     "declaredBy": "java.lang.Object",
+     "returns": "java.lang.Class"
+    },
+    "getHours": {
+     "declaredBy": "org.adl.datamodels.cmi.CMITime",
+     "returns": "int"
+    },
+    "getMinutes": {
+     "declaredBy": "org.adl.datamodels.cmi.CMITime",
+     "returns": "int"
+    },
+    "getSeconds": {
+     "declaredBy": "org.adl.datamodels.cmi.CMITime",
+     "returns": "float"
+    },
+    "hashCode": {
+     "declaredBy": "java.lang.Object",
+     "returns": "int"
+    },
+    "notify": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "notifyAll": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    },
+    "toString": {
+     "declaredBy": "org.adl.datamodels.cmi.CMITime",
+     "returns": "java.lang.String"
+    },
+    "wait": {
+     "declaredBy": "java.lang.Object",
+     "returns": "void"
+    }
+   },
+   "superclass": "java.lang.Object"
+  }
+ }
+}
