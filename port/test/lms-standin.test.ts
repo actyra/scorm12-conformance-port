@@ -194,6 +194,12 @@ test("arguments: the conversions the suite's pages need, and a refusal naming an
     'verifyElementType(the string "cmi.core.score.raw", null): argument 2 taken as null',
     'verifyElementType(the string "cmi.core.score.raw", undefined undefined): argument 2 taken as null',
   ]);
+  // the pages pass log types as number constants (_FAILED = 3): taken as "3", so the "ERROR: " prefix is added
+  applet.writeLogEntry!(3, "a check failed");
+  applet.writeLogEntry!(0, "info");
+  applet.writeSummaryLogInfo!(1, "careful");
+  assert.deepEqual(readLog(storage).lines.slice(-3), ["3ERROR: a check failed", "0info", "1WARNING: careful"]);
+  assert.equal(assumed.length, 3, "the pages' own number log types are not listed as assumptions");
   // a form field's value is a string, as setStudentId's parameter is
   applet.setStudentId!(0, "learner-1");
   assert.equal(applet.getStudentId!(0), "learner-1");

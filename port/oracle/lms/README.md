@@ -120,16 +120,24 @@ From `applet-calls.ts --tsv` over the courses and the suite's pages (2026-12-01)
 - Every `int` argument is a number literal (`testLaunch(1, 3)`), a sum or difference of one (`sco-1`), or an
   `int` the applet itself returned (`counter` from `getCourseOneCurrentSCOIndex()`, then `counter++`;
   `visit` from `getCurrentSCOLaunchCount()`). Every `boolean` argument is `true` or `false`.
-- `String` arguments are literals, strings built by concatenation, form field values (`inst.student1Id.value`),
-  and, for `verifyElementType`, the element name and **whatever the LMS under test returned from
-  `LMSGetValue`**. That last one is the only value whose type the suite does not control.
-- So the stand-in converts only what the pages need, and refuses any other conversion with an error naming it.
-  For a `String` parameter it takes null and undefined as Java `null` (which the type check reads as ""), and
-  a number or boolean as its JavaScript string. **This is an assumption.** How IE's Java plug-in converted
-  these was not found: Oracle's LiveConnect page refused the fetch (HTTP 403), and the WebKit and Mozilla
-  LiveConnect 3 tests describe other browsers. The choice decides some verdicts: for `cmi.core.score.raw`,
-  `entry`, `exit`, `session_time`, `total_time` and the `student_data` elements, "" passes the type check and
-  the string "undefined" fails it. The stand-in lists every call that relied on the assumption.
+- Most `String` arguments are literals, strings built by concatenation, or form field values
+  (`inst.student1Id.value`). Two are not strings:
+  - **The log type.** `lmsrtefunctions.js` (identical in both courses) defines `_INFO = 0` ... `_OTHER = 9`
+    as **numbers** and passes them straight to `writeLogEntry(String, String)`; the wizard does the same
+    through `summaryLog.writeSummaryLogInfo`. So almost every log call converts a number to a Java String.
+    The stand-in takes it as its JavaScript string ("3"). This is **inferred**: had the plug-in made "3.0",
+    the applet's `type.equals("3")` would never add "ERROR: ", and every line on the log page would show a
+    stray ".0".
+  - **What the LMS under test returned from `LMSGetValue`**, passed to `verifyElementType`. The suite does
+    not control its type. The stand-in takes null and undefined as Java `null` (which the type check reads as
+    ""), and a number or boolean as its JavaScript string. **This is an assumption.** How IE's Java plug-in
+    converted these was not found: Oracle's LiveConnect page refused the fetch (HTTP 403), and the WebKit and
+    Mozilla LiveConnect 3 tests describe other browsers. The choice decides some verdicts: for
+    `cmi.core.score.raw`, `entry`, `exit`, `session_time`, `total_time` and the `student_data` elements, ""
+    passes the type check and the string "undefined" fails it. The stand-in lists every call that relied on it.
+- The stand-in refuses any other conversion with an error naming it.
+- An earlier version of this section (PR #15 as first opened) said every call site passes a literal of the
+  parameter's type; that missed the number log types.
 
 ## The session's lifetime
 

@@ -10,12 +10,16 @@
  *    so a missing or damaged session is never overwritten with defaults. The core stays exactly the
  *    original's; the refusal lives in the store.
  *
- * Arguments cross from the page's script into the applet as they crossed the Java plug-in. Every call site in
- * the suite passes a literal of the parameter's type, or an int the applet returned, or a string
- * (oracle/lms/README.md, "Argument types at the call sites"). The one value of unknown type is what the LMS
- * under test returned from LMSGetValue, passed to verifyElementType. How IE's plug-in converted a non-string
- * there is not documented in anything this port could read, so the rule below for String parameters is an
- * ASSUMPTION; any other conversion no call site needs is refused with an error naming it.
+ * Arguments cross from the page's script into the applet as they crossed the Java plug-in
+ * (oracle/lms/README.md, "Argument types at the call sites"). Two String parameters receive non-strings:
+ *  - the log type of writeLogEntry and writeSummaryLogInfo, which every page passes as a number constant
+ *    (_INFO = 0 ... _OTHER = 9). It is taken as its JavaScript string ("3"). INFERRED, not on record: had the
+ *    plug-in made "3.0", the applet's "ERROR: " prefix (type.equals("3")) would never appear and every line on
+ *    the log page would carry ".0";
+ *  - the value of verifyElementType, which is whatever the LMS under test returned from LMSGetValue. How the
+ *    plug-in converted null, undefined, a number or a boolean there is not on record: the rule below is an
+ *    ASSUMPTION, it decides some type-check verdicts, and every call that relies on it is listed (`assumed`).
+ * Any other conversion no call site needs is refused with an error naming it.
  */
 import { LMSRTEApplet, deserializeSession, type AppletRuntime, type LogSink, type SessionStore } from "./session.ts";
 
@@ -291,8 +295,8 @@ export interface StandIn {
   store: GuardedSessionStore;
   core: LMSRTEApplet;
   /**
-   * one line for each call where a value that was not a string reached a String parameter: the calls whose
-   * outcome rests on the ASSUMED conversion (for verifyElementType, "" and "undefined" are judged differently)
+   * one line for each verifyElementType call where the LMS's value was not a string: the calls whose outcome
+   * rests on the ASSUMED conversion ("" and "undefined" are judged differently)
    */
   assumed: string[];
 }
@@ -315,7 +319,8 @@ export function createStandIn(storage: StorageLike, runtime: AppletRuntime = { s
       }
       const javaArgs = sig.params.map((t, i) => toJava(name, i, t, args[i]));
       sig.params.forEach((t, i) => {
-        if (t === "String" && typeof args[i] !== "string") {
+        // only the LMS's values: the pages' own number log types are the inferred case above, on every log call
+        if (name === "verifyElementType" && t === "String" && typeof args[i] !== "string") {
           assumed.push(`${name}(${args.map((a) => describe(a)).join(", ")}): argument ${i + 1} taken as ${javaArgs[i] === null ? "null" : JSON.stringify(javaArgs[i])}`);
         }
       });
