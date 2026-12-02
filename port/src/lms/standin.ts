@@ -53,7 +53,7 @@ export function sessionState(storage: StorageLike): SessionState {
 
 export const REFUSAL_MESSAGES: Record<Exclude<SessionState, "present">, string> = {
   missing:
-    "No LMS test session was found in this browser for this site. Start the test from its first page, or load a saved session file. Nothing was written.",
+    "No LMS test session was found in this browser for this site. Open the test console and start the test there, or load a saved session file. Nothing was written.",
   damaged:
     "The LMS test session stored in this browser for this site is damaged. Load a saved session file, or start the test again. Nothing was written.",
 };

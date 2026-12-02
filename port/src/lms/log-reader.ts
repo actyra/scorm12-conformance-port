@@ -113,9 +113,13 @@ export function logFileName(date: string): string {
  * 1900-1999; other browsers give the year minus 1900, so the port computes IE's value.
  */
 export function wizardLogDate(d: Date): string {
+  return String(ieGetYear(d)) + String(d.getMonth() + 1) + String(d.getDate()) + String(d.getHours()) + String(d.getMinutes()) + String(d.getSeconds());
+}
+
+/** Internet Explorer's Date.prototype.getYear: the year minus 1900 for 1900-1999, else the full year */
+export function ieGetYear(d: Date): number {
   const y = d.getFullYear();
-  const ieYear = y >= 1900 && y <= 1999 ? y - 1900 : y;
-  return String(ieYear) + String(d.getMonth() + 1) + String(d.getDate()) + String(d.getHours()) + String(d.getMinutes()) + String(d.getSeconds());
+  return y >= 1900 && y <= 1999 ? y - 1900 : y;
 }
 
 /**

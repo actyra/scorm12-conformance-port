@@ -218,3 +218,33 @@ byte-identical), from `org.adl.util.LogReader`, `LogReaderThread` and `LogWriter
 - The applet becomes a script object with the same 40 methods and the same Java behaviour; a call to a method it
   does not have still throws.
 - The log keeps the original's split: the on-screen summary, and the detail as the original's log file.
+
+## The test courses and the console, ported
+
+`scripts/build-lms-courses.ts` rebuilds ADL's two courses from `oracle/cp/seeds/` (the site serves them at
+`lms/`). Every patch is in `src/lms/course-patches.ts`, with its reason, and must match exactly as many times
+as it says or the build stops. `lms-courses.json`, written next to the zips, lists every file's fate.
+
+- Each of the 12 SCO pages: the applet `<object>` becomes `<script src="../../lmsrte/standin.js">`, and the body's
+  `onload` function is passed to `lmsRTEStandIn.run`, which calls it only when a test session is present.
+  Otherwise the page says why it did not run and writes nothing. If a session arrives later (started in the
+  console, or loaded from a file), the page offers a button to run its checks; it never starts them by itself.
+- The jar is removed. The manifest's jar resource lists the added `lmsrte/` files instead. The port's Content
+  Package test reports each rebuilt course as it reports ADL's, except two meta-data log numbers, which move 9
+  further on because that resource now lists 10 files, not 1 (`test/lms-console.test.ts`).
+- `lmsrte/` holds the stand-in, the test console, ADL's wizard page (patched: the stand-in in place of its
+  applet, `parent.lmsConsole.logReader` in place of the log frame's applet, IE's `getYear`, the course links
+  on the site), its stylesheet and the five log icons. ADL's trademark image is not shipped.
+- The console (`web/lms/console.ts`) plays the log frame. Its `logReader` is the log page's applet as the
+  wizard calls it. The wizard's lines (and the tester's comments, as `LogEditor.htm` sent them, straight to
+  `writeLogEntry("6", ...)`) are kept under their own key, each stamped with the number of SCO log lines stored
+  when it was written, so the two merge in order (`src/lms/console-log.ts`) without two windows rewriting one
+  key. The SCOs' lines are routed as the reader routed them; where it would have stopped, the console marks the
+  spot and greys what follows. A line whose script would not have run is shown greyed under a note.
+- Save log writes the log as shown in the page `readInLog` built, named as `saveLog` named it
+  (`TestLog_<month>_<day>_<hour><minute>.htm`, unpadded). The results file is the reader's file, named as
+  the wizard named it. Both are written as UTF-8.
+- Kept as ADL wrote them: the pages' own `alert` and `confirm` calls (44 of them are part of the test: API
+  errors, "Please launch the next SCO", the out-of-sequence questions); the wizard's `confirmQuit` warning on
+  leaving; and the nine calls to `setAPIConformant`, a method the applet does not have, which throw as they
+  did through the plug-in (seen in the browser: an out-of-sequence launch writes its failure, then stops there).

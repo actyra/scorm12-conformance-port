@@ -30,6 +30,11 @@ const sw = readFileSync(join(site, "sw.js"), "utf8").replace(/\nexport \{\};\s*$
 writeFileSync(join(site, "sw.js"), sw);
 const html = readFileSync(join(port, "web", "index.html"), "utf8").replaceAll("__VERSION__", version);
 writeFileSync(join(site, "index.html"), html);
+const lmsHtml = readFileSync(join(port, "web", "lms.html"), "utf8").replaceAll("__VERSION__", version);
+writeFileSync(join(site, "lms.html"), lmsHtml);
+// ADL's LMS test courses, rebuilt for today's browsers (scripts/build-lms-courses.ts)
+const { buildCourses } = await import("./build-lms-courses.ts");
+await buildCourses(join(site, "lms"));
 for (const icon of ["favicon.ico", "icon-192.png", "icon-512.png"]) copyFileSync(join(port, "web", "icons", icon), join(site, icon));
 writeFileSync(join(site, ".nojekyll"), "");
 
@@ -50,12 +55,14 @@ for (const f of files.filter((x) => x.endsWith(".js"))) {
     if (spec.startsWith("node:")) problems.push(`${relative(site, f)} imports ${spec} (Node module in browser code)`);
   }
 }
-for (const m of html.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)) {
-  const u = m[1];
-  if (/^https?:\/\//.test(u) && !u.startsWith("https://github.com/actyra/") && !u.startsWith("https://actyra.com")) problems.push(`index.html loads ${u}`);
+for (const [name, page] of [["index.html", html], ["lms.html", lmsHtml]] as const) {
+  for (const m of page.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)) {
+    const u = m[1];
+    if (/^https?:\/\//.test(u) && !u.startsWith("https://github.com/actyra/") && !u.startsWith("https://actyra.com")) problems.push(`${name} loads ${u}`);
+  }
+  if (/<(?:script|link|img)[^>]+(?:src|href)="https?:/.test(page)) problems.push(`${name} loads a resource from another site`);
+  if (page.includes("__VERSION__")) problems.push(`version placeholder left in ${name}`);
 }
-if (/<(?:script|link|img)[^>]+(?:src|href)="https?:/.test(html)) problems.push("index.html loads a resource from another site");
-if (html.includes("__VERSION__")) problems.push("version placeholder left in index.html");
 if (/^\s*(?:import|export)\b/m.test(sw)) problems.push("sw.js has an import/export statement; it must stay a classic script");
 try { new Script(sw, { filename: "sw.js" }); /* compiles only; never runs */ } catch (e) { problems.push(`sw.js does not parse as a classic script: ${e instanceof Error ? e.message : String(e)}`); }
 
