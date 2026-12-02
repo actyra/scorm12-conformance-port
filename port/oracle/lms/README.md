@@ -245,6 +245,101 @@ as it says or the build stops. `lms-courses.json`, written next to the zips, lis
   (`TestLog_<month>_<day>_<hour><minute>.htm`, unpadded). The results file is the reader's file, named as
   the wizard named it. Both are written as UTF-8.
 - Kept as ADL wrote them: the pages' own `alert` and `confirm` calls (44 of them are part of the test: API
-  errors, "Please launch the next SCO", the out-of-sequence questions); the wizard's `confirmQuit` warning on
-  leaving; and the nine calls to `setAPIConformant`, a method the applet does not have, which throw as they
-  did through the plug-in (seen in the browser: an out-of-sequence launch writes its failure, then stops there).
+  errors, "Please launch the next SCO", the out-of-sequence questions; 40 more sit behind `_Debug = false`.
+  Both counts take each file once, so the script both courses share counts once, and leave out the wizard's
+  four confirms); the wizard's `confirmQuit` warning on leaving; and the nine calls to `setAPIConformant`, a
+  method the applet does not have, which throw as they did through the plug-in (seen in the browser: an
+  out-of-sequence launch writes its failure, then stops there).
+
+## The stand-in LMS
+
+`web/verify/lms/` holds an LMS made only to run ADL's LMS test end to end. It is not on the site and is not
+offered as an LMS. `npm run verify:lms` runs the test once. `npm run verify:lms-faults` runs it clean and then
+once per fault switch, each run in a fresh headless Chrome; CI runs the second.
+
+### What it is built from
+
+- **The data model is ADL's.** Vocabularies, read-only and write-only elements, `_children`, `_count` and
+  error codes 201 to 405 come from `src/datamodel`. A SCO's first launch is built by
+  `SCORTEDriver.initSCOData`, from the SCO test.
+- **ADL's SCO-test adapter is not used.** `SCORTEDriver` judges a SCO, so it logs and returns "" for a call
+  made before `LMSInitialize`. An LMS must set 301 there.
+- **The rest comes from the SCORM 1.2 Run-Time Environment book** (`SCORM1.2Spec/SCORM_1.2_RunTimeEnv.doc`,
+  sha256 `52ef9297cf673e732fa44836522491ae761741478e78d4ebc18b58f264f0579a`, read as text with
+  `antiword -w 0`), section by section:
+  - The adapter's states: 3.3.2.2. 301 before `LMSInitialize` and after `LMSFinish`; 201 for an argument other
+    than "".
+  - The error functions leave the code alone: 3.3.4.
+  - What a launch inherits from the last one: 3.4.4, the LMS Behavior rows.
+    - `entry`: "ab-initio" on a first launch, then "resume" only after `exit` was "suspend", and otherwise "".
+      Addendum 6 (`SCORM_1.2_Addendums.doc`, sha256
+      `3286e4c923d33057380f2c0cea49f7d0047b32df23c93e572e9f2f693100fff7`) corrects the row's "resume" to
+      "suspend".
+    - `total_time`: starts at "0000:00:00.00", and the last `session_time` set is added to it when the session
+      ends.
+    - `lesson_status`: "not attempted" becomes "completed". Then, for credit, the mastery score against a
+      `score.raw` decides "passed" or "failed".
+- **Choices the book leaves open:**
+  - A second `LMSInitialize` gets 101.
+  - null and undefined arguments count as "".
+  - "browse" never gives "browsed", which the book says an LMS "may" set.
+
+`test/lms-harness-runtime.test.ts` checks these rules. 16 planted faults in the runtime were all caught.
+
+### How the run goes
+
+The driver (`web/verify/lms-e2e.ts`) plays the tester:
+
+1. The LMS launches Course I's first SCO. It has no test session, so it writes nothing and makes no API call.
+2. "Open test console" opens the console. The wizard's steps 0 to 4 are answered: both imports succeeded,
+   Joe Student and Mary Learner are enrolled with the stand-in's IDs, and credit and mode are supported.
+3. "Run this SCO's checks" starts Course I.
+4. Each SCO's dialogs are answered as their text asks. "Please launch the next SCO" gives the next item;
+   "log out of the LMS, then return to this SCO" relaunches the same one.
+5. On ADL's ad-hoc API page the driver calls Initialize, then Finish.
+6. "Course I Complete", then Course II as Mary Learner, then "Course II Complete".
+
+Before each launch the LMS unloads the SCO on screen, so that SCO's unload handler finishes its own launch,
+not the next one.
+
+### The clean run
+
+- **Verdict:** "Conformant - Minimum with All Optional Data Model Elements (LMS-RTE3)".
+- **Coverage:** all 12 SCOs ran, in order: sco01 to sco09 of Course I, then sco01 to sco03 of Course II.
+- **Dialogs:** 13, each one listed in the driver (`DIALOGS`):
+  - 10 times "Please launch the next SCO";
+  - sco04's "Part I" and "Part 2";
+  - Course II sco02's "Part I".
+- **API calls:** 1,854. No warning, failed or terminate line.
+- **The verdict:** it reaches the console through the applet's log, as the original's did. The original's
+  reader sent type 5 lines to the screen only, so its results file never held the verdict, and the port's
+  does not either.
+
+### What ADL's test makes of each fault
+
+| Fault switch | Verdict | Named by |
+|---|---|---|
+| `total-time-not-accumulated` | Non-conformant | Course I sco04, launches 2 and 3: `ERROR: Expected cmi.core.total_time of ...` |
+| `suspend-data-dropped` | Non-conformant | Course I sco04 and Course II sco02, launch 2 |
+| `location-dropped` | Non-conformant | the same two SCOs, `lesson_location` |
+| `no-301` | Non-conformant | Course I sco03: `LMSGetValue returned "JOE-STUDENT-01", expected empty string` and two more |
+| `wrong-student-id` | Non-conformant | Course I sco01, against the ID typed in wizard step 3 |
+| `credit-ignored` | Conformant | WARNING only, Course II sco01 and sco02 |
+| `mode-ignored` | Conformant | WARNING only, Course II sco01 and sco02 |
+| `entry-never-resume` | Conformant | nothing |
+| `status-not-kept` | Conformant | nothing |
+
+Each run must name its fault with the lines in `EXPECT`, and no other warning or failure may appear.
+
+### Findings about ADL's test
+
+- **It never checks `cmi.core.entry` "resume".** sco04 exits with "logout" on its first launch, which makes
+  the second launch check for an empty entry. It suspends only on its second launch, and its third launch does
+  not read entry. sco07 and sco08 read entry only to check its data type. An LMS that never gives "resume" is
+  rated conformant.
+- **It never checks that `cmi.core.lesson_status` is kept between launches.** Only sco07 reads it, once, on
+  its only launch.
+- **Credit and mode give warnings only.** That follows the wizard's own text: how an LMS sets credit and mode
+  is "outside the scope of the SCORM 1.2 specification".
+
+These are properties of ADL's test, reproduced faithfully. The port does not add checks ADL did not have.

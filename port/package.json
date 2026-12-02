@@ -1,6 +1,6 @@
 {
   "name": "scorm12-conformance",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "private": true,
   "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
   "type": "module",
@@ -18,6 +18,8 @@
     "build:web": "node --experimental-strip-types --no-warnings scripts/build-web.ts",
     "verify:web": "node --experimental-strip-types --no-warnings web/verify/checker-e2e.ts",
     "verify:web-cp": "node --experimental-strip-types --no-warnings web/verify/cp-corpus-e2e.ts",
+    "verify:lms": "node --experimental-strip-types --no-warnings web/verify/lms-e2e.ts",
+    "verify:lms-faults": "node --experimental-strip-types --no-warnings web/verify/lms-faults.ts",
     "icons": "node --experimental-strip-types --no-warnings scripts/make-icons.ts",
     "build:mcpb": "node --experimental-strip-types --no-warnings scripts/build-mcpb.ts",
     "verify:mcpb": "node --experimental-strip-types --no-warnings mcp/verify/bundle-e2e.ts",

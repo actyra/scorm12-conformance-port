@@ -37,6 +37,8 @@ jobs:
         run: npm run verify:web
       - name: The built site's Content Package test on every corpus zip and its deflated twin (headless Chrome)
         run: npm run verify:web-cp
+      - name: ADL's LMS test, both courses, against the stand-in LMS clean and with each fault switch (headless Chrome)
+        run: npm run verify:lms-faults
       - name: Build the Claude Desktop extension and check the packed bundle (headless Chrome)
         run: npm run build:mcpb && npm run verify:mcpb
       - uses: actions/upload-pages-artifact@v5

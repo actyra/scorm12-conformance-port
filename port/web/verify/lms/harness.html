@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand-in LMS for the end-to-end run</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+  header { padding: 6px 10px; background: #eee; border-bottom: 1px solid #ccc; }
+  main { display: grid; grid-template-columns: 220px 1fr; height: calc(100vh - 34px); }
+  nav { overflow: auto; border-right: 1px solid #ccc; padding: 6px; }
+  nav li.current { font-weight: bold; }
+  iframe { width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<header>Stand-in LMS used only by the port's end-to-end run (web/verify/lms-e2e.ts). It is not an LMS. <span id="status"></span></header>
+<main>
+  <nav><ol id="menu"></ol></nav>
+  <iframe id="sco" name="sco" title="SCO" src="about:blank"></iframe>
+</main>
+<script src="harness.js"></script>
+</body>
+</html>
