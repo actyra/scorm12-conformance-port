@@ -29,7 +29,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
 import { readZip } from "../zip.ts";
-import { FAULTS, type Fault } from "./lms/runtime.ts";
+import { FAULTS, OPTIONAL_ELEMENT, type Fault } from "./lms/runtime.ts";
 import { screenItems, logFileText, readWizardLines } from "../../src/lms/console-log.ts";
 import { readLog } from "../../src/lms/standin.ts";
 import { readLines } from "../../src/lms/log-reader.ts";
@@ -49,37 +49,71 @@ const clean = faults.length === 0;
  * broken rule (every other warning, failed or terminate line fails the run, so a switch must break only its
  * own rule). Recorded from runs and explained in oracle/lms/README.md, "The stand-in LMS".
  */
-const EXPECT: Record<Fault, { conformant: boolean; lines: RegExp[]; why: string }> = {
+type Verdict = "RTE3" | "RTE2" | "RTE1" | "Non-conformant" | "none";
+
+/** The category the shown verdict names. */
+function verdictOf(shown: readonly string[]): Verdict {
+  if (shown.length !== 1) return "none";
+  return (/\(LMS-(RTE[123])\)/.exec(shown[0]!)?.[1] as Verdict | undefined) ?? (/Non-conformant/.test(shown[0]!) ? "Non-conformant" : "none");
+}
+
+const EXPECT: Record<Fault, { verdict: Verdict; lines: RegExp[]; why: string; onlyOptional?: true }> = {
   "total-time-not-accumulated": {
-    conformant: false, why: "sco04, second and third launch",
+    verdict: "Non-conformant", why: "sco04, second and third launch",
     lines: [/^\[3\] ERROR: Expected cmi\.core\.total_time of "03:01:39\.52"$/, /^\[3\] ERROR: Expected cmi\.core\.total_time of "03:14:27\.74"$/],
   },
   "suspend-data-dropped": {
-    conformant: false, why: "Course I sco04 and Course II sco02, second launch",
+    verdict: "Non-conformant", why: "Course I sco04 and Course II sco02, second launch",
     lines: [/^\[3\] ERROR: cmi\.suspend_data value does not match previously set value$/, /^\[3\] ERROR: Assuming that LMS(Commit and\/or LMS)?Finish call in step 1 of this SCO did not persist the value$/],
   },
   "location-dropped": {
-    conformant: false, why: "Course I sco04 and Course II sco02, second launch",
+    verdict: "Non-conformant", why: "Course I sco04 and Course II sco02, second launch",
     lines: [/^\[3\] ERROR: cmi\.core\.lesson_location value does not match previously set value$/, /^\[3\] ERROR: Assuming that LMS(Commit and\/or LMS)?Finish call in step 1 of this SCO did not persist the value$/],
   },
   "no-301": {
-    conformant: false, why: "Course I sco03, calls before LMSInitialize",
+    verdict: "Non-conformant", why: "Course I sco03, calls before LMSInitialize",
     lines: [/^\[3\] ERROR: LMS(Set|Get)Value returned |^\[3\] ERROR: LMSCommit returned "true"/],
   },
   "wrong-student-id": {
-    conformant: false, why: "Course I sco01 compares the ID typed in wizard step 3",
+    verdict: "Non-conformant", why: "Course I sco01 compares the ID typed in wizard step 3",
     lines: [/^\[3\] ERROR: The Student ID returned by the LMS, "JOE-STUDENT-01X" does not match the Student ID entered by the operator, "JOE-STUDENT-01"$/],
   },
   "credit-ignored": {
-    conformant: true, why: "Course II sco01 and sco02 warn only: the wizard calls how an LMS sets credit outside the specification's scope",
+    verdict: "RTE3", why: "Course II sco01 and sco02 warn only: the wizard calls how an LMS sets credit outside the specification's scope",
     lines: [/^\[1\] WARNING: The operator indicated that the LMS supports both "credit" and "no-credit"\.  Expected LMSGetValue\("cmi\.core\.credit"\) to return a value of "no-credit"$/],
   },
   "mode-ignored": {
-    conformant: true, why: "Course II sco01 and sco02 warn only, as for credit",
+    verdict: "RTE3", why: "Course II sco01 and sco02 warn only, as for credit",
     lines: [/^\[1\] WARNING: The operator indicated that the LMS supports "normal" and "browse"\.  Expected LMSGetValue\("cmi\.core\.lesson_mode"\) to return a value of "browse"$/],
   },
-  "entry-never-resume": { conformant: true, why: "no SCO reads cmi.core.entry expecting \"resume\" (sco04 suspends only on its second launch and never reads entry on its third)", lines: [] },
-  "status-not-kept": { conformant: true, why: "only sco07 reads cmi.core.lesson_status, on its only launch", lines: [] },
+  "entry-never-resume": { verdict: "RTE3", why: "no SCO reads cmi.core.entry expecting \"resume\" (sco04 suspends only on its second launch and never reads entry on its third)", lines: [] },
+  "status-not-kept": { verdict: "RTE3", why: "only sco07 reads cmi.core.lesson_status, on its only launch", lines: [] },
+  "comments-not-supported": {
+    verdict: "RTE2", why: "Course I sco05's audit, sco07 and sco08 warn; sco05 then finds some optional elements, not all",
+    lines: [
+      /^\[1\] WARNING: LMS(Get|Set)Value\(cmi\.comments(, "[^"]*")?\) +for Optional element resulted in the following error: Not implemented error$/,
+      /^\[1\] WARNING: LMSGetValue\(cmi\.comments\) returned: "Not implemented"$/,
+      /^\[1\] WARNING: LMSSetValue\(cmi\.comments\) returned "401"\. Condition tested: /,
+    ],
+  },
+  "no-optional-elements": {
+    verdict: "RTE1", onlyOptional: true,
+    why: "warnings only, from Course I sco02 and sco05 to sco08 and Course II sco01 and sco02; sco05 finds no optional element",
+    lines: [
+      /^\[1\] WARNING: LMS(Get|Set)Value\(cmi\.[^,)]+(, "[^"]*")?\) +for Optional element resulted in the following error: Not implemented error$/,
+      /^\[1\] WARNING: LMSGetValue\(cmi\.[^)]+\) returned: "Not implemented"$/,
+      /^\[1\] WARNING: LMSSetValue\(cmi\.[^)]+\) returned "401"\. Condition tested: /,
+      /^\[1\] WARNING: "(lesson_mode|max|min)" is a cmi\.core(\.score)? element and is not a member of the cmi\.core(\.score)?\._children string returned by the LMS\.$/,
+      /^\[1\] WARNING: LMSSetValue returned "false" and set error code "401" \(Not implemented error\)$/,
+    ],
+  },
+  "read-only-accepts-set": {
+    verdict: "Non-conformant", why: "Course I sco 02 and sco08 set cmi.core.student_id and expect 403",
+    lines: [
+      /^\[3\] ERROR: LMSSetValue returned "true" and set error code "0" \(No Error\)$/,
+      /^\[3\] ERROR: LMSSetValue\(cmi\.core\.student_id\) failed\.  Condition Tested: Called LMSSetValue\. Expected error code: 403 Current error code: "0"$/,
+    ],
+  },
 };
 
 // ------------------------------------------------------------------ the files: harness and both courses
@@ -386,17 +420,24 @@ try {
   // the browser asks for /favicon.ico by itself; every other request must be a file of the run
   const runMissing = missing.filter((m) => m !== "/favicon.ico");
   check(runMissing.length === 0, `every file the run asked for exists (${runMissing.join(", ") || "none missing"})`);
-  const conformant = verdictShown.length === 1 && !/Non-conformant|Error/.test(verdictShown[0]!);
-  if (faults.length === 1) {
-    const ex = EXPECT[faults[0] as Fault];
+  const verdict = verdictOf(verdictShown);
+  const ex = faults.length === 1 ? (EXPECT as Partial<Record<Fault, (typeof EXPECT)[Fault]>>)[faults[0] as Fault] : undefined;
+  if (faults.length === 1) check(ex !== undefined, `${faults[0]}: an expectation is recorded in EXPECT`);
+  if (ex) {
     const own = failed.filter((l) => l !== "[4] The LMS is Non-conformant");
-    check(conformant === ex.conformant, `${faults[0]}: the verdict is ${ex.conformant ? "conformant" : "non-conformant"} (${ex.why})`);
+    check(verdict === ex.verdict, `${faults[0]}: the verdict is ${ex.verdict} (${verdict}; ${ex.why})`);
     for (const re of ex.lines) check(own.some((l) => re.test(l)), `${faults[0]}: a line matches ${re}`);
     const stray = own.filter((l) => !ex.lines.some((re) => re.test(l)));
-    check(stray.length === 0, `${faults[0]}: no other warning or failure (${stray.join(" | ") || "none"})`);
+    check(stray.length === 0, `${faults[0]}: no other warning or failure (${stray.slice(0, 5).join(" | ") || "none"})`);
+    if (ex.onlyOptional) {
+      // every element a line names is one the book marks "LMS Mandatory: No"
+      const named = own.flatMap((l) => [...l.matchAll(/\((cmi\.[^,)\s]+)/g)].map((m) => m[1]!));
+      const mandatory = [...new Set(named.filter((n) => !OPTIONAL_ELEMENT.test(n)))];
+      check(named.length > 0 && mandatory.length === 0, `${faults[0]}: every element named is optional (${named.length} named; mandatory: ${mandatory.join(", ") || "none"})`);
+    }
   }
   if (clean) {
-    check(conformant, "a clean stand-in LMS is conformant");
+    check(verdict === "RTE3", `a clean stand-in LMS is conformant with all optional elements (${verdict})`);
     check(failed.length === 0, "no failed, warning or terminate line");
     check(dialogs.every((d) => d.listed), "every dialog was on the list");
     check(consoleErrors.length === 0, `no uncaught script errors (${consoleErrors.length})`);

@@ -109,7 +109,7 @@ async function launch(i: number): Promise<void> {
   await unload();
   index = i;
   const item = course.items[i]!;
-  lms.launch(learner, item);
+  lms.launch(course.id, learner, item);
   frame.src = course.base + item.href;
   render();
 }
@@ -152,7 +152,7 @@ const harness = {
       item: item?.id ?? null,
       learner: learner?.id ?? null,
       adapter: lms.state,
-      launches: item && learner ? lms.launchCount(learner.id, item.id) : 0,
+      launches: item && learner ? lms.launchCount(course!.id, learner.id, item.id) : 0,
       calls: lms.calls.length,
     };
   },

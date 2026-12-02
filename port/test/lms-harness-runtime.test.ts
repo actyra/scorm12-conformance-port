@@ -4,14 +4,14 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addTimespans, centisToTimespan, StandInLms, timespanToCentis, type ItemSpec, type Learner } from "../web/verify/lms/runtime.ts";
+import { addTimespans, centisToTimespan, OPTIONAL_ELEMENT, StandInLms, timespanToCentis, type ItemSpec, type Learner } from "../web/verify/lms/runtime.ts";
 
 const JOE: Learner = { id: "joe01", name: "Student, Joe", credit: "credit", lessonMode: "normal" };
 const MARY: Learner = { id: "mary01", name: "Learner, Mary", credit: "no-credit", lessonMode: "browse" };
 const SCO: ItemSpec = { id: "I_SCO4", launchData: "data", masteryScore: "80", maxTimeAllowed: "02:00:00.00", timeLimitAction: "continue,message" };
 
 function launched(lms = new StandInLms(), who = JOE, item = SCO): StandInLms {
-  lms.launch(who, item);
+  lms.launch("c1", who, item);
   assert.equal(lms.LMSInitialize(""), "true");
   return lms;
 }
@@ -53,7 +53,7 @@ test("a first launch gives the book's initial values and the manifest's item val
 
 test("the adapter's states: 301 before LMSInitialize and after LMSFinish, 201 for an argument, 101 for a second LMSInitialize", () => {
   const lms = new StandInLms();
-  lms.launch(JOE, SCO);
+  lms.launch("c1", JOE, SCO);
   assert.equal(lms.LMSGetValue("cmi.core.student_id"), "");
   assert.equal(lms.LMSGetLastError(), "301");
   assert.equal(lms.LMSSetValue("cmi.core.lesson_location", "x"), "false");
@@ -107,7 +107,7 @@ test("sco04's three launches: entry, total_time, lesson_location and suspend_dat
   assert.equal(lms.LMSFinish(""), "true");
 
   launched(lms);
-  assert.equal(lms.launchCount("joe01", "I_SCO4"), 2);
+  assert.equal(lms.launchCount("c1", "joe01", "I_SCO4"), 2);
   assert.equal(lms.LMSGetValue("cmi.core.entry"), "resume");
   assert.equal(lms.LMSGetValue("cmi.core.total_time"), "03:01:39.52");
   assert.equal(lms.LMSGetValue("cmi.core.lesson_location"), "#paragraph3");
@@ -135,13 +135,29 @@ test("sco04's three launches: entry, total_time, lesson_location and suspend_dat
   assert.equal(lms.LMSGetValue("cmi.core.entry"), "", "the last session set no exit");
 });
 
+test("one learner's records are separate per course, though both courses name items I_SCO1 to I_SCO3", () => {
+  const lms = new StandInLms();
+  const item: ItemSpec = { ...SCO, id: "I_SCO1" };
+  lms.launch("c1", JOE, item);
+  lms.LMSInitialize("");
+  lms.LMSSetValue("cmi.core.lesson_location", "course one");
+  lms.LMSSetValue("cmi.core.exit", "suspend");
+  lms.LMSFinish("");
+  lms.launch("c2", JOE, item);
+  lms.LMSInitialize("");
+  assert.equal(lms.LMSGetValue("cmi.core.entry"), "ab-initio", "a first launch in the other course");
+  assert.equal(lms.LMSGetValue("cmi.core.lesson_location"), "");
+  assert.equal(lms.launchCount("c1", "joe01", "I_SCO1"), 1);
+  assert.equal(lms.launchCount("c2", "joe01", "I_SCO1"), 1);
+});
+
 test("lesson_status at the end of a session: completed, then passed or failed by the mastery score with credit only", () => {
   const status = (who: Learner, set: [string, string][], finish = true): string => {
     const lms = launched(new StandInLms(), who);
     for (const [n, v] of set) lms.LMSSetValue(n, v);
     if (finish) lms.LMSFinish("");
-    else lms.launch(who, { ...SCO, id: "other" }); // left without LMSFinish
-    lms.launch(who, SCO);
+    else lms.launch("c1", who, { ...SCO, id: "other" }); // left without LMSFinish
+    lms.launch("c1", who, SCO);
     lms.LMSInitialize("");
     return lms.LMSGetValue("cmi.core.lesson_status");
   };
@@ -152,6 +168,8 @@ test("lesson_status at the end of a session: completed, then passed or failed by
   assert.equal(status(JOE, [["cmi.core.score.raw", "80"]]), "passed", "equal to the mastery score passes");
   assert.equal(status(JOE, [["cmi.core.score.raw", "79"]]), "failed");
   assert.equal(status(MARY, [["cmi.core.score.raw", "85"]]), "completed", "no-credit: the score changes nothing");
+  assert.equal(status(JOE, [["cmi.core.lesson_status", "completed"], ["cmi.core.score.raw", "25"]]), "completed", "a status the SCO set is kept");
+  assert.equal(status(JOE, [["cmi.core.lesson_status", "failed"], ["cmi.core.score.raw", "95"]]), "failed", "a status the SCO set is kept");
 });
 
 test("each fault switch breaks the rule it names, and only that", () => {
@@ -175,10 +193,66 @@ test("each fault switch breaks the rule it names, and only that", () => {
   assert.deepEqual(twoLaunches(new Set(["location-dropped"])), { ...clean, loc: "" });
   assert.deepEqual(twoLaunches(new Set(["status-not-kept"])), { ...clean, st: "not attempted" });
   const early = new StandInLms(new Set(["no-301"]));
-  early.launch(JOE, SCO);
+  early.launch("c1", JOE, SCO);
   assert.equal(early.LMSGetValue("cmi.core.student_id"), "joe01");
   assert.equal(early.LMSGetLastError(), "0");
   assert.equal(launched(new StandInLms(new Set(["wrong-student-id"]))).LMSGetValue("cmi.core.student_id"), "joe01X");
   assert.equal(launched(new StandInLms(new Set(["credit-ignored"])), MARY).LMSGetValue("cmi.core.credit"), "credit");
   assert.equal(launched(new StandInLms(new Set(["mode-ignored"])), MARY).LMSGetValue("cmi.core.lesson_mode"), "normal");
+});
+
+// 3.4.4, each element's "LMS Mandatory" line (the book's own spelling "cmi.objecitves.n.score._children" corrected)
+const MANDATORY = ["cmi.core._children", "cmi.core.student_id", "cmi.core.student_name", "cmi.core.lesson_location", "cmi.core.credit",
+  "cmi.core.lesson_status", "cmi.core.entry", "cmi.core.score._children", "cmi.core.score.raw", "cmi.core.total_time", "cmi.core.exit",
+  "cmi.core.session_time", "cmi.suspend_data", "cmi.launch_data"];
+const OPTIONAL = ["cmi.core.lesson_mode", "cmi.core.score.max", "cmi.core.score.min", "cmi.comments", "cmi.comments_from_lms",
+  "cmi.objectives._children", "cmi.objectives._count", "cmi.objectives.0.id", "cmi.objectives.0.score._children", "cmi.objectives.0.score.raw",
+  "cmi.objectives.0.status", "cmi.student_data._children", "cmi.student_data.mastery_score", "cmi.student_data.max_time_allowed",
+  "cmi.student_data.time_limit_action", "cmi.student_preference._children", "cmi.student_preference.audio", "cmi.student_preference.text",
+  "cmi.interactions._children", "cmi.interactions._count", "cmi.interactions.0.id", "cmi.interactions.0.correct_responses.0.pattern"];
+
+test("the optional elements are the ones the book marks LMS Mandatory: No", () => {
+  for (const n of OPTIONAL) assert.ok(OPTIONAL_ELEMENT.test(n), n);
+  for (const n of MANDATORY) assert.ok(!OPTIONAL_ELEMENT.test(n), n);
+  assert.ok(!OPTIONAL_ELEMENT.test("cmi.comments_x") && !OPTIONAL_ELEMENT.test("cmi.core.score.maximum"), "whole names only");
+});
+
+test("the data model fault switches: an optional element missing, all of them missing, a read-only element accepting a set", () => {
+  const clean = launched();
+  const coreChildren = clean.LMSGetValue("cmi.core._children").split(",");
+  const scoreChildren = clean.LMSGetValue("cmi.core.score._children").split(",");
+  assert.ok(coreChildren.includes("lesson_mode") && scoreChildren.includes("max") && scoreChildren.includes("min"), "ADL's lists name them");
+  for (const n of OPTIONAL.filter((x) => !x.includes(".0."))) {
+    clean.LMSGetValue(n);
+    assert.notEqual(clean.LMSGetLastError(), "401", `a clean LMS supports ${n}`);
+  }
+
+  const c = launched(new StandInLms(new Set(["comments-not-supported"])));
+  assert.equal(c.LMSSetValue("cmi.comments", "hello"), "false");
+  assert.equal(c.LMSGetLastError(), "401");
+  assert.equal(c.LMSGetValue("cmi.comments"), "");
+  assert.equal(c.LMSGetLastError(), "401");
+  assert.equal(c.LMSGetValue("cmi.comments_from_lms"), "");
+  assert.equal(c.LMSGetLastError(), "0", "only cmi.comments");
+
+  const o = launched(new StandInLms(new Set(["no-optional-elements"])));
+  for (const n of OPTIONAL) {
+    assert.equal(o.LMSGetValue(n), "", n);
+    assert.equal(o.LMSGetLastError(), "401", n);
+  }
+  assert.equal(o.LMSSetValue("cmi.core.score.max", "100"), "false");
+  assert.equal(o.LMSGetLastError(), "401");
+  assert.deepEqual(o.LMSGetValue("cmi.core._children").split(","), coreChildren.filter((x) => x !== "lesson_mode"));
+  assert.deepEqual(o.LMSGetValue("cmi.core.score._children").split(","), scoreChildren.filter((x) => x !== "max" && x !== "min"));
+  for (const n of MANDATORY.filter((x) => x !== "cmi.core.exit" && x !== "cmi.core.session_time")) {
+    o.LMSGetValue(n);
+    assert.equal(o.LMSGetLastError(), "0", n);
+  }
+
+  const r = launched(new StandInLms(new Set(["read-only-accepts-set"])));
+  assert.equal(r.LMSSetValue("cmi.core.student_id", "10"), "true");
+  assert.equal(r.LMSGetLastError(), "0");
+  assert.equal(r.LMSGetValue("cmi.core.student_id"), "joe01", "nothing changes");
+  assert.equal(r.LMSSetValue("cmi.core.credit", "no-credit"), "false", "only student_id");
+  assert.equal(r.LMSGetLastError(), "403");
 });

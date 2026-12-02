@@ -20,6 +20,9 @@
  *   - null or undefined arguments count as "" (LiveConnect passed a JavaScript null as "null", which ADL's
  *     own adapter accepted as empty).
  *   - lesson_mode "browse" never changes the status to "browsed" (the book says the LMS "may").
+ *   - The mastery score decides "passed" or "failed" only when the SCO set no status of its own. The
+ *     lesson_status row puts that check "after setting the cmi.core.lesson_status to "completed"", within
+ *     the requirements for a SCO that does not set it; a status the SCO set is left as it is.
  */
 import { DataModelInterface, SCODataManager } from "../../../src/datamodel/manager.ts";
 import { DMErrorManager } from "../../../src/datamodel/errors.ts";
@@ -56,8 +59,19 @@ export const FAULTS = {
   "wrong-student-id": "cmi.core.student_id is not the ID the learner was enrolled with",
   "credit-ignored": "cmi.core.credit is \"credit\" for every learner",
   "mode-ignored": "cmi.core.lesson_mode is \"normal\" for every learner",
+  "comments-not-supported": "cmi.comments, an optional element, is not supported: 401 for every get and set",
+  "no-optional-elements": "no element the book marks \"LMS Mandatory: No\" is supported: 401 for each, and the _children lists leave them out",
+  "read-only-accepts-set": "LMSSetValue(\"cmi.core.student_id\", ...), a read-only element, returns \"true\" with no error and changes nothing",
 } as const;
 export type Fault = keyof typeof FAULTS;
+
+/**
+ * The elements 3.4.4 marks "LMS Mandatory: No" (cmi.core.lesson_mode, score.max and score.min, cmi.comments,
+ * cmi.comments_from_lms, and everything under cmi.objectives, cmi.student_data, cmi.student_preference and
+ * cmi.interactions). The other 14 elements are mandatory.
+ */
+export const OPTIONAL_ELEMENT =
+  /^cmi\.(?:core\.lesson_mode$|core\.score\.(?:max|min)$|comments$|comments_from_lms$|(?:objectives|student_data|student_preference|interactions)\.)/;
 
 export type AdapterState = "not-initialized" | "initialized" | "finished";
 
@@ -110,6 +124,9 @@ export function addTimespans(total: string, session: string): string {
   return centisToTimespan(t + (s ?? 0));
 }
 
+/** A record is one learner's attempt at one item of one course: both of ADL's courses name items I_SCO1 to I_SCO3. */
+const recordKey = (courseId: string, learnerId: string, itemId: string): string => [courseId, learnerId, itemId].join("\u0000");
+
 const asArg = (v: unknown): string => (v === null || v === undefined ? "" : String(v));
 
 export class StandInLms {
@@ -129,18 +146,18 @@ export class StandInLms {
     return this.stateNow;
   }
 
-  /** How many times this learner has launched this item. */
-  launchCount(learnerId: string, itemId: string): number {
-    return this.records.get(learnerId + "\u0000" + itemId)?.launches ?? 0;
+  /** How many times this learner has launched this item of this course. */
+  launchCount(courseId: string, learnerId: string, itemId: string): number {
+    return this.records.get(recordKey(courseId, learnerId, itemId))?.launches ?? 0;
   }
 
   /**
    * Starts a launch of the item for the learner. A session still open (the SCO never called LMSFinish) ends
    * first, as the book's rows say for "the user navigates away".
    */
-  launch(learner: Learner, item: ItemSpec): void {
+  launch(courseId: string, learner: Learner, item: ItemSpec): void {
     if (this.stateNow === "initialized") this.endSession();
-    const key = learner.id + "\u0000" + item.id;
+    const key = recordKey(courseId, learner.id, item.id);
     let rec = this.records.get(key);
     if (!rec) {
       const credit = this.faults.has("credit-ignored") ? "credit" : learner.credit;
@@ -179,14 +196,16 @@ export class StandInLms {
     // 3.4.4 cmi.core.exit (with Addendum 6): "suspend" gives entry "resume" next time; anything else ""
     const exit = core.exit.getValue();
     rec.nextEntry = exit === "suspend" && !this.faults.has("entry-never-resume") ? "resume" : "";
-    // 3.4.4 cmi.core.lesson_status: "not attempted" becomes "completed"; then, for credit, a mastery score
-    // and a score.raw the SCO set decide "passed" or "failed" (no-credit: "no change to the lesson_status")
-    const status = core.lesson_status.getValue();
-    if (status === "not attempted") core.lesson_status.setValue("completed");
-    const mastery = rec.dm.student_data.mastery_score.getValue();
-    const raw = core.score.raw.getValue();
-    if (core.credit.getValue() === "credit" && mastery !== "" && raw !== "") {
-      core.lesson_status.setValue(Number(raw) >= Number(mastery) ? "passed" : "failed");
+    // 3.4.4 cmi.core.lesson_status: "If a SCO sets the cmi.core.lesson_status then there is no problem".
+    // For a SCO that left it "not attempted", the LMS sets "completed"; "after setting" it, for credit, a
+    // mastery score and a score.raw the SCO set decide "passed" or "failed" (no-credit: "no change")
+    if (core.lesson_status.getValue() === "not attempted") {
+      core.lesson_status.setValue("completed");
+      const mastery = rec.dm.student_data.mastery_score.getValue();
+      const raw = core.score.raw.getValue();
+      if (core.credit.getValue() === "credit" && mastery !== "" && raw !== "") {
+        core.lesson_status.setValue(Number(raw) >= Number(mastery) ? "passed" : "failed");
+      }
     }
     // write-only, per session: nothing carries over
     core.exit.setValue("");
@@ -231,13 +250,29 @@ export class StandInLms {
     return this.record("LMSFinish", [arg], "true");
   }
 
+  /** An element a fault switch makes this LMS not support (3.3.3: 401, "Not implemented error"). */
+  private unsupported(name: string): boolean {
+    return (this.faults.has("comments-not-supported") && name === "cmi.comments")
+      || (this.faults.has("no-optional-elements") && OPTIONAL_ELEMENT.test(name));
+  }
+
   LMSGetValue(name?: unknown): string {
     this.err.ClearCurrentErrorCode();
     if (!this.ready()) {
       this.err.SetCurrentErrorCode("301");
       return this.record("LMSGetValue", [name], "");
     }
-    return this.record("LMSGetValue", [name], this.dmi.processGet(asArg(name), this.current!.dm, this.err));
+    const n = asArg(name);
+    if (this.unsupported(n)) {
+      this.err.SetCurrentErrorCode("401");
+      return this.record("LMSGetValue", [name], "");
+    }
+    let v = this.dmi.processGet(n, this.current!.dm, this.err);
+    if (this.faults.has("no-optional-elements") && (n === "cmi.core._children" || n === "cmi.core.score._children")) {
+      const parent = n.slice(0, -"_children".length);
+      v = v.split(",").filter((c) => !OPTIONAL_ELEMENT.test(parent + c)).join(",");
+    }
+    return this.record("LMSGetValue", [name], v);
   }
 
   LMSSetValue(name?: unknown, value?: unknown): string {
@@ -245,6 +280,13 @@ export class StandInLms {
     if (!this.ready()) {
       this.err.SetCurrentErrorCode("301");
       return this.record("LMSSetValue", [name, value], "false");
+    }
+    if (this.unsupported(asArg(name))) {
+      this.err.SetCurrentErrorCode("401");
+      return this.record("LMSSetValue", [name, value], "false");
+    }
+    if (this.faults.has("read-only-accepts-set") && asArg(name) === "cmi.core.student_id") {
+      return this.record("LMSSetValue", [name, value], "true");
     }
     this.dmi.processSet(asArg(name) + "," + asArg(value), this.current!.dm, this.err);
     return this.record("LMSSetValue", [name, value], this.err.GetCurrentErrorCode() === "0" ? "true" : "false");
