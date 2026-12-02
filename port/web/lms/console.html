@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS Run-Time Environment Test: test console</title>
+<style>
+  /* System fonts only: this page makes no request to any other site. */
+  :root {
+    --bg: #f7f8fa; --panel: #ffffff; --fg: #1b2230; --muted: #5b6577; --rule: #d9dee7; --accent: #2c5b86;
+    --warn-bg: #fff4e5; --warn: #7a4b00; --info-bg: #eef2f7;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; justify-content: space-between; padding: 0.5rem 0.9rem; background: var(--panel); border-bottom: 1px solid var(--rule); }
+  header .title strong { color: var(--accent); font-size: 1.05rem; }
+  header .title span { color: var(--muted); margin-left: 0.4rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  button { font: inherit; padding: 0.3rem 0.75rem; border-radius: 5px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #notices:empty { display: none; }
+  #notices { padding: 0.4rem 0.9rem 0; }
+  .notice { margin: 0 0 0.4rem; padding: 0.45rem 0.7rem; border-radius: 5px; max-width: none; }
+  .notice.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #d9a441; }
+  .notice.info { background: var(--info-bg); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 55% 1fr; gap: 0; }
+  #instructions { width: 100%; height: 100%; border: 0; border-right: 1px solid var(--rule); background: #fff; }
+  #log-pane { display: flex; flex-direction: column; min-height: 0; background: #fff; }
+  #log-pane .log-head { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: center; justify-content: space-between; padding: 0.45rem 0.8rem 0.3rem; }
+  #log-pane .log-head button { font-size: 0.85rem; padding: 0.2rem 0.55rem; }
+  #log-pane h2 { font-size: 1rem; margin: 0; }
+  #log-pane .legend { margin: 0; padding: 0 0.8rem 0.4rem; color: var(--muted); font-size: 0.85rem; border-bottom: 1px solid var(--rule); }
+  #log-pane .legend summary { cursor: pointer; color: var(--accent); }
+  #log-pane .legend table { border-collapse: collapse; margin: 0.3rem 0; }
+  #log-pane .legend td { padding: 0.1rem 0.4rem; vertical-align: middle; }
+  .c-info { color: blue; } .c-warning { color: darkorange; } .c-passed { color: green; } .c-failed { color: red; } .c-conformance { color: purple; }
+  dialog#comments { border: 1px solid #555; border-radius: 6px; padding: 1rem 1.2rem; }
+  dialog#comments h2 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+  dialog#comments textarea { width: min(36rem, 80vw); font: 14px/1.4 ui-monospace, Consolas, monospace; }
+  dialog#comments .row { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.6rem; }
+  #log { flex: 1; overflow: auto; padding: 0.4rem 0.6rem 2rem; font-family: "Times New Roman", serif; }
+  #log .entry img { vertical-align: middle; }
+  #log .lost, #log .not-shown { opacity: 0.45; }
+  #log .port-note { font-family: system-ui, sans-serif; font-size: 0.85rem; color: var(--warn); background: var(--warn-bg); padding: 0.25rem 0.5rem; margin: 0.25rem 0; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  footer { padding: 0.2rem 0.9rem; color: var(--muted); font-size: 0.75rem; text-align: right; border-top: 1px solid var(--rule); background: var(--panel); }
+  dialog#logfile { width: min(60rem, 95vw); height: 85vh; padding: 0; border: 1px solid #555; border-radius: 6px; }
+  dialog#logfile[open] { display: flex; flex-direction: column; }
+  dialog#logfile .head { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--rule); }
+  dialog#logfile h2 { font-size: 0.95rem; margin: 0; }
+  dialog#logfile iframe { flex: 1; border: 0; width: 100%; }
+  @media (max-width: 50rem) { main { grid-template-columns: 1fr; grid-template-rows: 60vh 40vh; } }
+  @media print {
+    header, #notices, #instructions, footer, #log-pane .legend, #log-pane .controls, dialog { display: none !important; }
+    body, main { display: block; height: auto; }
+    #log { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><strong>SCORM 1.2 LMS Run-Time Environment Test</strong><span>test console</span></div>
+  <div class="controls" aria-label="Test session">
+    <button type="button" id="save-session">Save session file</button>
+    <button type="button" id="load-session">Load session file</button>
+  </div>
+</header>
+<div id="notices" aria-live="polite"></div>
+<main>
+  <iframe id="instructions" name="instructions" title="Test steps"></iframe>
+  <section id="log-pane" aria-label="Test log">
+    <div class="log-head">
+      <h2>Test log</h2>
+      <div class="controls">
+        <button type="button" id="save-log">Save log</button>
+        <button type="button" id="add-comments">Add comments</button>
+        <button type="button" id="print-log">Print log</button>
+        <button type="button" id="view-results">View results file</button>
+        <button type="button" id="save-results">Save results file</button>
+      </div>
+    </div>
+    <details class="legend">
+      <summary>Log legend</summary>
+      <table>
+        <tr><td><img src="images/smallinfo.gif" alt=""></td><td class="c-info">Informational message</td></tr>
+        <tr><td><img src="images/smallwarning.gif" alt=""></td><td class="c-warning">Warning message</td></tr>
+        <tr><td><img src="images/smallcheck.gif" alt=""></td><td class="c-passed">Conformance check passed message</td></tr>
+        <tr><td><img src="images/smallxuser.gif" alt=""></td><td class="c-failed">Conformance check failed message</td></tr>
+        <tr><td><img src="images/smallstop.gif" alt=""></td><td class="c-failed">Test suite termination due to non-conformance or error message</td></tr>
+        <tr><td></td><td class="c-conformance">Conformance level (the original showed ADL's trademark here; the port does not ship it)</td></tr>
+        <tr><td></td><td>Other, including your comments</td></tr>
+      </table>
+      <p>The log shows each SCO's results; the detail of every check is in the results file.</p>
+    </details>
+    <div id="log" role="log" aria-live="polite"></div>
+  </section>
+</main>
+<footer>Port of ADL's SCORM 1.2 Conformance Test Suite 1.2.7 (self test), not an ADL product · v__VERSION__</footer>
+<dialog id="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">Add comments to the log</h2>
+  <p>Type your comments, then press Send to log to add them to the test log.</p>
+  <textarea id="comments-text" rows="12" cols="60"></textarea>
+  <div class="row"><button type="button" id="comments-cancel">Cancel</button><button type="button" id="comments-send">Send to log</button></div>
+</dialog>
+<dialog id="logfile" aria-labelledby="logfile-title">
+  <div class="head"><h2 id="logfile-title">Log file</h2><button type="button" id="logfile-close">Close</button></div>
+  <iframe id="logfile-frame" sandbox="" title="Log file"></iframe>
+</dialog>
+<script src="console.js"></script>
+</body>
+</html>

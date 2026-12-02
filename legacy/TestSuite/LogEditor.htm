@@ -1,0 +1,54 @@
+<html>
+   <head>
+      <title>Add Comments to Log</title>
+      <script type="text/javascript">
+         function sendToLog()
+         {
+            var data = "<br />************************<br />";
+
+            if (navigator.appVersion.indexOf("MSIE") != -1)
+             {
+               data += document.textinput.logInput.value;
+               data += "<br />************************<br />";
+               
+               window.opener.writeLogEntry("6",data)
+               window.close();
+             }
+             else
+             {
+               data += document.forms[0].logInput.value;
+               data += "<br />************************<br />";
+               
+               //alert(opener.location);
+               
+               opener.writeLogEntry("6",data)
+               window.close();
+             }
+         }
+      </script>
+      
+      <style>
+         body
+         {
+         	background-color: purple;
+            color: white;
+            text-align: center;
+         }
+      </style>
+   <head>
+   
+   <body>
+      <p>
+         Place comments inside of text box and then press the <strong>'Send To 
+         Log'</strong> button to save the comments to the Test Suite Test Log
+      </p>
+      <form name="textinput" id="textinput">
+        <center> 
+           <textarea name="logInput" rows="15" cols="50">
+           </textarea>
+           <br><br>
+           <input type="button" value="Send To Log" onclick="sendToLog();">
+        </center>
+      </form>
+   </body>
+</html>
