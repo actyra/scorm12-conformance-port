@@ -27,13 +27,18 @@ export async function launchChrome(): Promise<Browser> {
   if (!chromePath) throw new Error("no Chrome or Edge found (set CHROME)");
   const profile = mkdtempSync(join(tmpdir(), "scorm12-cdp-"));
   const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
+  let chromeExit: string | null = null;
+  // on Windows the process started can hand the browser on and exit with 0; only a failure exit means a crash
+  chrome.on("exit", (code, signal) => { if (code !== 0) chromeExit = `code ${code}, signal ${signal}`; });
+  // a cold start on a CI runner has taken over 10 s, so wait 30; stop at once if Chrome fails instead
   let port = 0;
-  for (let i = 0; i < 100 && !port; i++) {
+  for (let i = 0; i < 300 && !port; i++) {
     const f = join(profile, "DevToolsActivePort");
     if (existsSync(f)) port = Number(readFileSync(f, "utf8").split("\n")[0]) || 0;
+    if (!port && chromeExit) throw new Error(`Chrome exited before it was ready (${chromeExit})`);
     if (!port) await new Promise((r) => setTimeout(r, 100));
   }
-  if (!port) throw new Error("Chrome did not start");
+  if (!port) throw new Error("Chrome did not start within 30 s");
   const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
   const ws = new WebSocket(targets.find((t) => t.type === "page")!.webSocketDebuggerUrl);
   await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
