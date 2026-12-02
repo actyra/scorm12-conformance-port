@@ -255,8 +255,9 @@ as it says or the build stops. `lms-courses.json`, written next to the zips, lis
 ## The stand-in LMS
 
 `web/verify/lms/` holds an LMS made only to run ADL's LMS test end to end. It is not on the site and is not
-offered as an LMS. `npm run verify:lms` runs the test once. `npm run verify:lms-faults` runs it clean and then
-once per fault switch (13 runs), each in a fresh headless Chrome; CI runs the second.
+offered as an LMS. `npm run verify:lms` runs the test once. `npm run verify:lms-faults` runs it clean, once
+per fault switch, once with the content on another site and once each with the session cleared and damaged
+(16 runs), each in a fresh headless Chrome; CI runs the second.
 
 ### What it is built from
 
@@ -296,8 +297,9 @@ once per fault switch (13 runs), each in a fresh headless Chrome; CI runs the se
 `test/lms-harness-runtime.test.ts` checks these rules. 24 faults planted one at a time in the runtime were all
 caught (`npm run mutate:lms -- runtime`).
 
-`scripts/mutate-lms.ts` holds every planted fault this file counts, 69 in all: the session (7), the log reader
-(10), the applet stand-in (8), the test console and course build (17), this runtime (24) and the driver (3).
+`scripts/mutate-lms.ts` holds every planted fault this file counts, 75 in all: the session (7), the log reader
+(10), the applet stand-in (8), the test console and course build (17), this runtime (24), the driver (3) and
+the shipped pages in the cross-site and lost-session runs (6).
 Each source file is put back after its fault. `npm run mutate:lms` runs them all; it is not part of CI.
 
 ### How the run goes
@@ -355,6 +357,63 @@ Each run must reach its verdict and name its fault with the lines in `EXPECT`, a
 may appear. Three planted wrong expectations (a wrong category, a verdict reader that cannot see RTE1, and a
 mandatory element counted as optional) each made the run fail and name the cause
 (`npm run mutate:lms -- driver`).
+
+### The content on another site
+
+Many LMSs serve course content from another site than their own pages (a CDN, a content host). Browsers
+then keep a framed SCO's storage apart from a window opened on its own, so the console and the SCOs cannot
+share the test session through storage. `web/verify/partition-probe.mjs` measures this. With Chrome
+158.0.8127.88 and hosts mapped to 127.0.0.1:
+
+| Page | Reads the content site's top-level storage | Reads what its frame wrote |
+|---|---|---|
+| `cdn.test` framed by `lms.test` (cross-site) | no | (it is the frame) |
+| a `cdn.test` popup opened by that frame | yes | no |
+| `localhost:Q` framed by `localhost:P` (same site, control) | yes | (it is the frame) |
+| a `localhost:Q` popup opened by that frame | yes | yes |
+
+Two ports of one host are one site, so a cross-site test needs two host names, not two ports.
+
+`lms-e2e.ts --cross-site` runs the whole test that way: the LMS's page is on `lms.test` and frames the
+stand-in's player and both courses on `cdn.test`. What the run checks:
+
+- The first SCO has no session, makes no API call, and its bar explains storage kept apart for a frame
+  under another site. The console says it and the SCO page do not share storage. Neither note appears in the
+  same-site run.
+- After wizard step 4 the session is in the console's storage only. The waiting SCO still says "no test
+  session", offers no run and makes no call: no session is made up on its side.
+- The tester carries the session with session files, as the console's note says: console to SCO after step 4
+  (the SCO then offers to run its checks), SCO to console after each course. After each load, the receiving
+  side holds the file's session byte for byte and the same log.
+- The run ends RTE3, all 12 SCOs in order, the same 13 dialogs, and no warning or failed line.
+
+### A session lost mid-course
+
+`lms-e2e.ts --interrupt cleared|damaged`: after Course I's sco03 ends, the tester saves a session file from
+its bar. Then the SCO side's stored session is removed ("cleared"), or cut in half as a broken write would
+leave it ("damaged"), before sco04 launches. In both runs:
+
+- sco04's bar says "This SCO's checks did not run." with the message for that state: "No LMS test session was
+  found ..." or "The LMS test session stored in this browser for this site is damaged ...".
+- sco04 makes no API call and shows no dialog.
+- Storage stays as sco04 found it: no new session in place of the cleared one, and the damaged text kept, not
+  replaced.
+- The tester loads the saved file, as the message says, and presses "Run the checks". The run goes on and
+  ends RTE3 with all 12 SCOs in order.
+
+**One gap, recorded, not changed:** the console says nothing when the session is lost during a course. Only
+the SCO's bar tells the tester, at the next SCO.
+
+Six planted faults in the shipped pages each made one of these runs fail and name the cause
+(`npm run mutate:lms -- origins`; each is built into scratch copies of the courses, so the site is not
+touched):
+
+- a SCO that runs on a damaged session;
+- a SCO that runs with no session;
+- a damaged session reported as missing;
+- a loaded session file that drops the log;
+- a SCO bar that never explains kept-apart storage;
+- a console that never says storage is not shared.
 
 ### Findings about ADL's test
 

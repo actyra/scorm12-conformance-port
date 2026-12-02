@@ -1,6 +1,7 @@
 /**
- * Runs web/verify/lms-e2e.ts once clean and once per fault switch of the stand-in LMS, each in its own
- * browser, and fails if any run fails its own expectations (lms-e2e.ts EXPECT).
+ * Runs web/verify/lms-e2e.ts once clean, once per fault switch of the stand-in LMS, once with the content on
+ * another site and once each with the session cleared and damaged mid-course, each in its own browser, and
+ * fails if any run fails its own expectations (lms-e2e.ts EXPECT and its mode checks).
  *
  * Usage: node --experimental-strip-types --no-warnings web/verify/lms-faults.ts
  */
@@ -10,7 +11,14 @@ import { fileURLToPath } from "node:url";
 import { FAULTS } from "./lms/runtime.ts";
 
 const e2e = join(dirname(fileURLToPath(import.meta.url)), "lms-e2e.ts");
-const runs: { name: string; args: string[] }[] = [{ name: "clean", args: [] }, ...Object.keys(FAULTS).map((f) => ({ name: f, args: ["--faults", f] }))];
+const runs: { name: string; args: string[] }[] = [
+  { name: "clean", args: [] },
+  ...Object.keys(FAULTS).map((f) => ({ name: f, args: ["--faults", f] })),
+  // the content on another site, and a session lost mid-course (lms-e2e.ts --cross-site, --interrupt)
+  { name: "cross-site", args: ["--cross-site"] },
+  { name: "session cleared", args: ["--interrupt", "cleared"] },
+  { name: "session damaged", args: ["--interrupt", "damaged"] },
+];
 const failed: string[] = [];
 for (const r of runs) {
   const t = Date.now();

@@ -2,7 +2,7 @@
  * Plants faults one at a time and checks that the tests catch each one: the evidence behind the planted-fault
  * counts in oracle/lms/README.md and the LMS pull requests. Not run in CI (the driver set starts Chrome).
  *
- *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|driver|all]
+ *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|driver|origins|all]
  *
  * session:    the applet's port (src/lms/session.ts), against test/lms-session.test.ts.
  * log-reader: the log page and its reader (src/lms/log-reader.ts), against test/lms-log-reader.test.ts.
@@ -13,11 +13,15 @@
  * driver:     the end-to-end driver's own checks (web/verify/lms-e2e.ts). Each mutation runs on a copy of the
  *             driver, next to it, against one fault switch; it is caught when the run fails and names the
  *             cause. Needs the built site (npm run build:web).
+ * origins:    the shipped LMS pages (the SCO bar, the console, the session file), for the cross-site and
+ *             lost-session runs. Each mutation is built into scratch copies of both courses (the site is not
+ *             touched), then the driver runs on them in that mode; caught when the run fails naming the cause.
  *
  * Each source file is restored after its mutation, and on Ctrl+C. Exit code 1 if any mutation survived or did
  * not apply.
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -134,6 +138,30 @@ const DRIVER: DriverMutation[] = [
     find: "named.filter((n) => !OPTIONAL_ELEMENT.test(n))", replace: "named.filter((n) => !OPTIONAL_ELEMENT.test(n) || n === \"cmi.comments\")" },
 ];
 
+/**
+ * A mutation of the shipped LMS pages: the courses are rebuilt with it into a scratch folder (the site is not
+ * touched) and the driver runs on them in the given mode; `cause` must appear in the failure.
+ */
+interface OriginMutation extends Mutation {
+  args: string[];
+  cause: string;
+}
+const PAGE = "web/lms/standin-page.ts";
+const ORIGINS: OriginMutation[] = [
+  { id: "o1 a SCO runs on a damaged session", file: PAGE, args: ["--interrupt", "damaged"], cause: "sco04's bar after the session was lost",
+    find: "if (!storageBlocked && state() === \"present\") {", replace: "if (!storageBlocked && state() !== \"missing\") {" },
+  { id: "o2 a SCO runs with no session", file: PAGE, args: ["--interrupt", "cleared"], cause: "the first SCO's bar",
+    find: "if (!storageBlocked && state() === \"present\") {", replace: "if (!storageBlocked && state() !== \"damaged\") {" },
+  { id: "o3 a damaged session reported as missing", file: PAGE, args: ["--interrupt", "damaged"], cause: "sco04 says its checks did not run",
+    find: "const m = REFUSAL_MESSAGES[st];", replace: "const m = REFUSAL_MESSAGES.missing;" },
+  { id: "o4 a loaded session file drops the log", file: "src/lms/standin.ts", args: ["--cross-site"], cause: "storage now holds the file's session and log",
+    find: "storage.setItem(LOG_KEY, JSON.stringify(o.log));", replace: "storage.setItem(LOG_KEY, \"[]\");" },
+  { id: "o5 the SCO bar never explains kept-apart storage", file: PAGE, args: ["--cross-site"], cause: "explains storage kept apart",
+    find: "function framedByAnotherOrigin(): boolean {", replace: "function framedByAnotherOrigin(): boolean {\n  return false;" },
+  { id: "o6 the console never says storage is not shared", file: "web/lms/console.ts", args: ["--cross-site"], cause: "do not share storage",
+    find: "if (sharesStorageWithOpener(s) === \"no\") {", replace: "if (sharesStorageWithOpener(s) === \"never\") {" },
+];
+
 const restore = new Map<string, string>();
 function restoreAll(): void {
   for (const [path, text] of restore) writeFileSync(path, text);
@@ -210,6 +238,43 @@ function runDriver(): void {
   }
 }
 
+async function runOrigins(): Promise<void> {
+  const { buildCourses } = await import("./build-lms-courses.ts");
+  const scratch = mkdtempSync(join(tmpdir(), "scorm12-mutate-origins-"));
+  try {
+    for (const m of ORIGINS) {
+      total++;
+      const path = join(port, m.file);
+      const orig = readFileSync(path, "utf8");
+      let next: string;
+      try {
+        next = mutated(orig, m.find, m.replace);
+      } catch (e) {
+        bad.push(m.id);
+        console.log(`${m.id}: NOT APPLIED (${(e as Error).message})`);
+        continue;
+      }
+      const courses = join(scratch, m.id.split(" ")[0]!);
+      restore.set(path, orig);
+      writeFileSync(path, next);
+      try {
+        await buildCourses(courses);
+      } finally {
+        writeFileSync(path, orig);
+        restore.delete(path);
+      }
+      const r = node(["web/verify/lms-e2e.ts", ...m.args, "--courses", courses]);
+      const out = (r.stdout ?? "") + (r.stderr ?? "");
+      const caught = r.status !== 0 && out.includes(m.cause);
+      if (!caught) bad.push(m.id);
+      const line = out.split("\n").find((l) => l.includes("FAIL ")) ?? "";
+      console.log(`${m.id}: ${caught ? "caught" : "SURVIVED"} (${m.args.join(" ")})${line ? ": " + line.trim().slice(0, 140) : ""}`);
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
 const UNIT_SETS: Record<string, [Mutation[], string]> = {
   session: [SESSION, "test/lms-session.test.ts"],
   "log-reader": [LOG_READER, "test/lms-log-reader.test.ts"],
@@ -218,8 +283,8 @@ const UNIT_SETS: Record<string, [Mutation[], string]> = {
   runtime: [RUNTIME, "test/lms-harness-runtime.test.ts"],
 };
 const which = process.argv[2] ?? "all";
-if (!(which in UNIT_SETS) && which !== "driver" && which !== "all") {
-  console.error(`usage: mutate-lms.ts [${[...Object.keys(UNIT_SETS), "driver", "all"].join("|")}]`);
+if (!(which in UNIT_SETS) && which !== "driver" && which !== "origins" && which !== "all") {
+  console.error(`usage: mutate-lms.ts [${[...Object.keys(UNIT_SETS), "driver", "origins", "all"].join("|")}]`);
   process.exit(2);
 }
 try {
@@ -232,6 +297,10 @@ try {
   if (which === "driver" || which === "all") {
     console.log("--- driver (web/verify/lms-e2e.ts, in Chrome)");
     runDriver();
+  }
+  if (which === "origins" || which === "all") {
+    console.log("--- origins (the shipped LMS pages, rebuilt into scratch courses; web/verify/lms-e2e.ts in Chrome)");
+    await runOrigins();
   }
 } finally {
   restoreAll();
