@@ -78,6 +78,40 @@ category or element; an empty element has no check, so the value is judged "fals
   which has no `getId`, `getTime` and so on, so every interaction value is judged "false". The port keeps this.
 - Like every golden record here, these were made on Java 8, whose `Integer.parseInt` takes a leading "+".
 
+## The session and the verdict, ported
+
+- Ported in `src/lms/session.ts`: the session's data (field names as the original's), the applet's 48 public
+  methods, the verdict, and the log line format. The file becomes a `SessionStore`, the static fields an
+  `AppletRuntime`, and the TCP connection a `LogSink`.
+- `session-scenarios.ts` makes 201 call sequences (7,171 calls) the way the pages make them: a fresh session
+  read in full; every verdict flag combination with every SCO completed or one SCO not (incomplete,
+  terminated, empty, "Completed"); current-SCO bookkeeping; the wizard's answers; indexes out of range; log
+  messages of every type, with null and multi-line text; a session that was never started; a session deleted
+  behind the applet's back; and `initializeSession` twice. `session-oracle.js` runs them on the original applet
+  under `jjs`, listening on port 8083 itself, and records each call's return value or exception, each log line,
+  and the applet's public methods with their signatures (`session-golden.json`). Reruns are byte-identical.
+  It refuses to run if `\lmsrte` exists, and deletes the one it makes.
+- The port gives the original's result or exception on every call and the original's log lines in every
+  scenario (`test/lms-session.test.ts`). Seven planted faults (fresh session on every `initializeSession`, a
+  cached session, the optional checks swapped, `setCurrentSCO` leaving the other course's index, statuses
+  compared without case, no "WARNING: " prefix, a null text sent as "null") each fail it.
+
+Findings the port keeps:
+
+- The verdict's last line names an "ADL Accredited Auditor"; `VersionHandler`'s own copy says "Certified".
+- Statuses are compared with `equals`: a SCO whose status is "Completed" is not complete, and the verdict is
+  "Error - Unable to determine conformance status."
+- A log type is sent as given, and the log reader takes the first character as the type: type "" with text
+  "no type" arrives as type "n", type "12" as type "1"; a message with a line break arrives as two lines, the
+  second with its first character as its type.
+- `writeLogEntry(null, ...)` throws `NullPointerException`; so `LogWriter`'s own default for a null type ("9")
+  is never reached.
+- A course other than 1 or 2 prints "LMSRTESession.getLMSRTESco -- Invalid SCO requested" and the call then
+  throws `NullPointerException`; an index outside a course throws `ArrayIndexOutOfBoundsException`.
+- With no session file, every read prints a stack trace to the Java console (76 such reads, 1,492 console lines, in one oracle run)
+  and carries on with the defaults. The port counts these reads (`readFailures`) so the course can say so
+  instead of carrying on.
+
 ## What this means for the port
 
 - The session moves from `\lmsrte` to the browser's storage on the LMS's content site, with a session file as
