@@ -16,10 +16,24 @@
  * Every dialog is matched against the list of dialogs a clean run shows (DIALOGS). In a clean run an
  * unlisted dialog fails the run.
  *
- * Usage: node --experimental-strip-types --no-warnings web/verify/lms-e2e.ts [--faults a,b]
- *   Run scripts/build-web.ts first (it builds site/lms/LMSTestCourse0{1,2}.zip).
+ * Usage: node --experimental-strip-types --no-warnings web/verify/lms-e2e.ts [--faults a,b] [--cross-site]
+ *          [--interrupt cleared|damaged] [--courses <folder>]
+ *   Run scripts/build-web.ts first (it builds site/lms/LMSTestCourse0{1,2}.zip); --courses reads the two
+ *   course zips from another folder (scripts/mutate-lms.ts builds planted-fault courses there).
  *   --faults turns on the stand-in's fault switches (web/verify/lms/runtime.ts FAULTS) for this run; the
  *   run then reports the verdict and every failed line instead of expecting a conformant verdict.
+ *   --cross-site puts the content on another site, as an LMS with its courses on a CDN does: the LMS's page
+ *   is on lms.test and frames the stand-in's player (harness.html, with the courses) on cdn.test, both
+ *   mapped to 127.0.0.1. Chrome then keeps the SCO frames' storage apart from the console window's (seen
+ *   with Chrome 158: a frame under another site sees neither its origin's top-level storage nor the
+ *   other way round; two ports of one host are one site and share it). The tester carries the session
+ *   with session files, as the console and the SCO bar tell them to: console to SCO after step 4, SCO to
+ *   console after each course.
+ *   --interrupt loses the SCO side's stored session once Course I's sco03 has ended: "cleared" removes it,
+ *   "damaged" cuts it in half, as a broken write would leave it. The tester has saved a session file from
+ *   sco03's bar just before. sco04 must say its checks did not run, with the message for that state, make
+ *   no API call and leave storage as it found it; the tester then loads the saved file, as the message
+ *   says, and the run must still end conformant.
  */
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -31,7 +45,7 @@ import { buildSync } from "esbuild";
 import { readZip } from "../zip.ts";
 import { FAULTS, OPTIONAL_ELEMENT, type Fault } from "./lms/runtime.ts";
 import { screenItems, logFileText, readWizardLines } from "../../src/lms/console-log.ts";
-import { readLog } from "../../src/lms/standin.ts";
+import { readLog, SESSION_KEY, LOG_KEY, LOG_LOST_KEY, REFUSAL_MESSAGES } from "../../src/lms/standin.ts";
 import { readLines } from "../../src/lms/log-reader.ts";
 import { VERDICTS } from "../../src/lms/session.ts";
 
@@ -43,6 +57,12 @@ const faultArg = process.argv.indexOf("--faults");
 const faults = faultArg > 0 ? (process.argv[faultArg + 1] ?? "").split(",").filter((f) => f !== "") : [];
 for (const f of faults) if (!(f in FAULTS)) { console.error(`unknown fault ${f}; known: ${Object.keys(FAULTS).join(", ")}`); process.exit(2); }
 const clean = faults.length === 0;
+const crossSite = process.argv.includes("--cross-site");
+const interruptArg = process.argv.indexOf("--interrupt");
+const interrupt = interruptArg > 0 ? process.argv[interruptArg + 1] ?? "" : null;
+if (interrupt !== null && interrupt !== "cleared" && interrupt !== "damaged") { console.error("--interrupt takes cleared or damaged"); process.exit(2); }
+const coursesArg = process.argv.indexOf("--courses");
+const coursesDir = coursesArg > 0 ? process.argv[coursesArg + 1] ?? "" : join(port, "site", "lms");
 
 /**
  * What ADL's test does with each fault switch on its own: the verdict, and the lines that must name the
@@ -120,7 +140,7 @@ const EXPECT: Record<Fault, { verdict: Verdict; lines: RegExp[]; why: string; on
 
 const files = new Map<string, Uint8Array>();
 for (const [dir, zip] of [["c1", "LMSTestCourse01.zip"], ["c2", "LMSTestCourse02.zip"]] as const) {
-  const p = join(port, "site", "lms", zip);
+  const p = join(coursesDir, zip);
   if (!existsSync(p)) { console.error(`${p} not built: run scripts/build-web.ts first`); process.exit(2); }
   const buf = readFileSync(p);
   const z = await readZip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
@@ -129,6 +149,11 @@ for (const [dir, zip] of [["c1", "LMSTestCourse01.zip"], ["c2", "LMSTestCourse02
 files.set("/harness.html", readFileSync(join(here, "lms", "harness.html")));
 const bundled = buildSync({ entryPoints: [join(here, "lms", "harness.ts")], bundle: true, format: "iife", target: "es2020", write: false, charset: "utf8" });
 files.set("/harness.js", bundled.outputFiles[0]!.contents);
+// --cross-site: the LMS's own page, which frames the player on the content site
+files.set("/host.html", new TextEncoder().encode(
+  "<!doctype html><meta charset=\"utf-8\"><title>Stand-in LMS (outer page)</title>" +
+  "<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>" +
+  "<iframe id=\"player\"></iframe><script>document.getElementById(\"player\").src = new URLSearchParams(location.search).get(\"player\");</script>"));
 
 const TYPES: Record<string, string> = {
   ".html": "text/html", ".htm": "text/html", ".js": "text/javascript", ".css": "text/css", ".xml": "application/xml",
@@ -146,7 +171,10 @@ const server = createServer((req, res) => {
 });
 await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
 const addr = server.address();
-const origin = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+const serverPort = typeof addr === "object" && addr ? addr.port : 0;
+/** where the stand-in's player and the courses are served; with --cross-site, the LMS's page is on lmsOrigin */
+const origin = crossSite ? `http://cdn.test:${serverPort}` : `http://127.0.0.1:${serverPort}`;
+const lmsOrigin = `http://lms.test:${serverPort}`;
 
 // ------------------------------------------------------------------ Chrome, one socket, a session per page
 
@@ -158,7 +186,8 @@ const chromePaths = [
 const chromePath = process.env.CHROME ?? chromePaths.find((p) => existsSync(p));
 if (!chromePath) { console.error("no Chrome or Edge found (set CHROME)"); process.exit(2); }
 const profile = mkdtempSync(join(tmpdir(), "scorm12-lms-e2e-"));
-const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
+const hostRules = crossSite ? ["--host-resolver-rules=MAP lms.test 127.0.0.1, MAP cdn.test 127.0.0.1"] : [];
+const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", ...hostRules, "about:blank"], { stdio: "ignore" });
 
 let chromeExit: string | null = null;
 // on Windows the process started can hand the browser on and exit with 0; only a failure exit means a crash
@@ -229,12 +258,15 @@ on("Page.javascriptDialogOpening", (p, sessionId) => {
 /** One session per page: setDiscoverTargets also reports pages that already exist, so a second attach would
  * deliver every dialog twice (and a doubled "next" would skip a SCO). */
 const attaching = new Map<string, Promise<string>>();
+/** every target's last reported address, attached or not */
+const latestUrl = new Map<string, string>();
 function attach(targetId: string, url: string): Promise<string> {
   const known = attaching.get(targetId);
   if (known) return known;
   const p = (async () => {
     const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
-    pages.set(targetId, { session: sessionId, url });
+    // an address change reported while attaching would otherwise be lost
+    pages.set(targetId, { session: sessionId, url: latestUrl.get(targetId) ?? url });
     await cdp("Page.enable", {}, sessionId);
     await cdp("Runtime.enable", {}, sessionId);
     await cdp("Network.enable", {}, sessionId);
@@ -251,13 +283,24 @@ on("Runtime.exceptionThrown", (p, sessionId) => {
 });
 on("Target.targetCreated", (p) => {
   const t = p.targetInfo;
-  if (t.type === "page" && !pages.has(t.targetId)) void attach(t.targetId, t.url).catch(() => undefined);
+  // --cross-site: the player is a frame from another site, which Chrome runs as a target of its own
+  if ((t.type === "page" || (crossSite && t.type === "iframe")) && !pages.has(t.targetId)) void attach(t.targetId, t.url).catch(() => undefined);
 });
 on("Target.targetInfoChanged", (p) => {
+  latestUrl.set(p.targetInfo.targetId, p.targetInfo.url);
   const page = pages.get(p.targetInfo.targetId);
   if (page) page.url = p.targetInfo.url;
 });
 await cdp("Target.setDiscoverTargets", { discover: true });
+
+// session files: what a page saves lands in downloadDir; a page's file picker is answered with a file
+const downloadDir = join(profile, "downloads");
+mkdirSync(downloadDir, { recursive: true });
+await cdp("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: downloadDir, eventsEnabled: true });
+const downloaded: string[] = [];
+on("Browser.downloadProgress", (p) => { if (p.state === "completed") downloaded.push(join(downloadDir, p.guid)); });
+const choosers: { session: string; backendNodeId: number }[] = [];
+on("Page.fileChooserOpened", (p, sessionId) => choosers.push({ session: sessionId ?? "", backendNodeId: p.backendNodeId }));
 
 async function evaluate<T = unknown>(session: string, expr: string, userGesture = false): Promise<T> {
   const r = await cdp("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true, userGesture }, session);
@@ -288,21 +331,48 @@ const buttonByText = (root: string, text: string) => `Array.from(${root}.querySe
 let harness = "";
 let consoleSession = "";
 let storageDump: Record<string, string | null> = {};
+/** --cross-site: each session file the tester carried, in order */
+const transfers: string[] = [];
 
 try {
   const targets = (await cdp("Target.getTargets")).targetInfos as { targetId: string; type: string; url: string }[];
   const first = targets.find((t) => t.type === "page")!;
-  harness = await attach(first.targetId, first.url);
+  const top = await attach(first.targetId, first.url);
   const query = clean ? "" : `?faults=${faults.join(",")}`;
-  await cdp("Page.navigate", { url: `${origin}/harness.html${query}` }, harness);
+  const player = `${origin}/harness.html${query}`;
+  if (crossSite) {
+    await cdp("Page.navigate", { url: `${lmsOrigin}/host.html?player=${encodeURIComponent(player)}` }, top);
+    // Chrome's current list, not the events: a frame target is announced before its address is known, and the
+    // event with the address can come before the attach that would record it
+    const end = Date.now() + 30000;
+    let seen: { targetId: string; type: string; url: string }[] = [];
+    while (!harness && Date.now() < end) {
+      seen = (await cdp("Target.getTargets")).targetInfos;
+      const frame = seen.find((t) => t.type === "iframe" && t.url.startsWith(`${origin}/harness.html`));
+      if (frame) {
+        harness = await attach(frame.targetId, frame.url);
+        pages.get(frame.targetId)!.url = frame.url;
+      } else await sleep(100);
+    }
+    if (!harness) throw new Error(`the player frame on the content site did not appear as a target of its own; targets: ${JSON.stringify(seen.map((t) => [t.type, t.url]))}; top page: ${JSON.stringify(await evaluate(top, "location.href + ' ' + document.readyState + ' ' + document.body.innerHTML.slice(0, 200)").catch((e: Error) => e.message))}`);
+  } else {
+    harness = top;
+    await cdp("Page.navigate", { url: player }, harness);
+  }
   await until(harness, `typeof window.harness === "object"`, "the stand-in LMS page");
-  console.log(`stand-in LMS at ${origin}/harness.html${query}${clean ? "" : " (faults: " + faults.join(", ") + ")"}`);
+  console.log(`stand-in LMS at ${player}${crossSite ? `, framed by ${lmsOrigin}/host.html` : ""}${clean ? "" : " (faults: " + faults.join(", ") + ")"}`);
+  if (crossSite || interrupt) await cdp("Page.setInterceptFileChooserDialog", { enabled: true }, harness);
+  if (crossSite) {
+    check(await evaluate<boolean>(harness, `(function () { try { return window.top.location.href === undefined; } catch (e) { return true; } })()`), "the player is framed by a page of another site");
+  }
 
   // Course I, first SCO: no session yet, so it must wait and call nothing
   const items1 = await evaluate<{ id: string; href: string }[]>(harness, `harness.start("c1")`);
   check(items1.length === 9, `Course I's manifest gives 9 launchable items (${items1.map((i) => i.id).join(", ")})`);
   await until(harness, bar(`r.textContent.indexOf("did not run") >= 0`), "the first SCO's bar");
   check((await evaluate<number>(harness, `harness.lms.calls.length`)) === 0, "with no test session the first SCO made no API call");
+  const partitionNote = await evaluate<boolean>(harness, bar(`r.textContent.indexOf("Browsers keep the storage of such a frame apart") >= 0`));
+  check(partitionNote === crossSite, `the SCO's bar ${crossSite ? "explains" : "does not mention"} storage kept apart for a frame under another site`);
 
   // the tester opens the console from the SCO's bar
   await evaluate(harness, bar(`${buttonByText("r", "Open test console")}.click()`), true);
@@ -315,6 +385,52 @@ try {
   if (!consoleSession) throw new Error("the test console did not open");
   await until(consoleSession, wizard(`!!d.getElementById("continue01")`), "the wizard in the console");
   check(true, "the console opened in its own window with ADL's wizard");
+  if (crossSite) await cdp("Page.setInterceptFileChooserDialog", { enabled: true }, consoleSession);
+  const splitNotice = await evaluate<boolean>(consoleSession, `document.body.innerText.indexOf("do not share storage") >= 0`);
+  check(splitNotice === crossSite, `the console ${crossSite ? "says" : "does not say"} that it and the SCO page do not share storage`);
+
+  type Side = "console" | "sco";
+  /** The tester presses Save session file on one side; returns where the browser saved it. */
+  async function saveSessionFile(from: Side): Promise<string> {
+    const saved = downloaded.length;
+    if (from === "console") await evaluate(consoleSession, `(document.getElementById("save-session").click(), true)`, true);
+    else await evaluate(harness, bar(`(${buttonByText("r", "Save session file")}.click(), true)`), true);
+    for (const end = Date.now() + 15000; downloaded.length === saved; await sleep(100)) if (Date.now() > end) throw new Error(`no session file was saved from the ${from}`);
+    return downloaded[downloaded.length - 1]!;
+  }
+  /** The tester saves a session file on one side and loads it on the other, as the console's notice says. */
+  async function moveSession(from: Side, to: Side): Promise<void> {
+    await loadSessionFile(to, await saveSessionFile(from), `${from} to ${to}`);
+  }
+  /** The tester presses Load session file on one side and picks the file; the page's answer is followed. */
+  async function loadSessionFile(to: Side, file: string, label: string): Promise<void> {
+    const session = to === "console" ? consoleSession : harness;
+    const picked = choosers.length;
+    if (to === "console") await evaluate(consoleSession, `(document.getElementById("load-session").click(), true)`, true);
+    else await evaluate(harness, bar(`(${buttonByText("r", "Load session file")}.click(), true)`), true);
+    for (const end = Date.now() + 15000; choosers.length === picked; await sleep(100)) if (Date.now() > end) throw new Error(`the ${to} asked for no file`);
+    const chooser = choosers[choosers.length - 1]!;
+    if (chooser.session !== session) throw new Error(`a file was asked for on the wrong page (wanted the ${to})`);
+    await cdp("DOM.setFileInputFiles", { files: [file], backendNodeId: chooser.backendNodeId }, session);
+    // the page confirms with its own dialog; on a SCO still waiting, it offers to run the checks
+    const doc = to === "console" ? "document" : `document.getElementById("sco").contentDocument`;
+    const text = await until<string>(session, `(function () { var d = ${doc}; var g = d && d.querySelector("dialog[open]"); return g ? g.textContent : ""; })()`, `the ${to}'s answer to the session file`, 15000);
+    if (!/Session loaded/.test(text)) throw new Error(`the ${to} did not load the session file: ${text}`);
+    // compared before the dialog is answered: "Run the checks" starts a SCO, which writes to its session.
+    // The session byte for byte as the file holds it; the log as the code reads it (no log and an empty one
+    // read alike)
+    const inFile = JSON.parse(readFileSync(file, "utf8")) as { session: string; log: string[]; logLost: number };
+    const read = (key: string) => (to === "console" ? consoleStorage(key) : scoStorage(key));
+    const raw: Record<string, string | null> = { [LOG_KEY]: await read(LOG_KEY), [LOG_LOST_KEY]: await read(LOG_LOST_KEY) };
+    const held = readLog({ getItem: (k: string) => raw[k] ?? null, setItem() {}, removeItem() {} });
+    const same = (await read(SESSION_KEY)) === inFile.session && JSON.stringify(held.lines) === JSON.stringify(inFile.log) && held.lost === inFile.logLost;
+    check(same, `${label}: the ${to}'s storage now holds the file's session and log, unchanged`);
+    const answer = /Run the checks/.test(text) ? "Run the checks" : "Close";
+    await evaluate(session, `(function () { var d = ${doc}; Array.from(d.querySelectorAll("dialog[open] button")).find(function (b) { return b.textContent === ${JSON.stringify(answer)}; }).click(); return true; })()`, true);
+    transfers.push(`${label}${answer === "Run the checks" ? ", then Run the checks" : ""}`);
+  }
+  const scoStorage = (key: string) => evaluate<string | null>(harness, `localStorage.getItem(${JSON.stringify(key)})`);
+  const consoleStorage = (key: string) => evaluate<string | null>(consoleSession, `localStorage.getItem(${JSON.stringify(key)})`);
 
   // wizard step 0: the product, then Continue
   const w = (expr: string, what: string) => evaluate(consoleSession, wizard(expr)).then((v) => { if (!v) throw new Error("wizard: " + what); return v; });
@@ -341,18 +457,60 @@ try {
   await until(consoleSession, wizard(`!d.getElementById("complete05").disabled && d.getElementById("complete05").offsetParent !== null`), "step 5's Course I Complete button");
   check(true, "wizard steps 0 to 4 answered; step 5 shown");
 
-  // Course I runs: the waiting SCO now offers to run its checks
-  await until(harness, bar(`!!${buttonByText("r", "Run this SCO's checks")}`), "the bar's Run button after the session arrived");
-  await evaluate(harness, bar(`(${buttonByText("r", "Run this SCO's checks")}.click(), true)`), true);
+  if (crossSite) {
+    // the session exists in the console's storage only: the waiting SCO must not see it, nor make one
+    await sleep(1500);
+    check(await consoleStorage(SESSION_KEY) !== null, "the wizard's session is in the console's storage");
+    check(await scoStorage(SESSION_KEY) === null, "the SCO's storage still holds no session: none was made up on that side");
+    check(await evaluate<boolean>(harness, bar(`r.textContent.indexOf("no test session") >= 0 && !${buttonByText("r", "Run this SCO's checks")}`)), "the waiting SCO still says no test session and offers no run");
+    check((await evaluate<number>(harness, `harness.lms.calls.length`)) === 0, "and has still made no API call");
+    // the console's notice: after step 4, save here and load from a SCO page's bar; the SCO then offers to run
+    await moveSession("console", "sco");
+  } else {
+    // Course I runs: the waiting SCO now offers to run its checks
+    await until(harness, bar(`!!${buttonByText("r", "Run this SCO's checks")}`), "the bar's Run button after the session arrived");
+    await evaluate(harness, bar(`(${buttonByText("r", "Run this SCO's checks")}.click(), true)`), true);
+  }
+
+  let afterNext: (() => Promise<void>) | null = null;
+  /**
+   * --interrupt: once Course I's sco03 has ended, the tester saves a session file from its bar; then the SCO
+   * side's stored session is lost (cleared, or cut in half as a broken write would leave it) before sco04
+   * launches. sco04 must say so, call nothing, and leave storage as it found it; the tester then loads the
+   * saved file, as the message says, and the run goes on.
+   */
+  const interruption = interrupt === null ? undefined : async (n: number): Promise<void> => {
+    if (n !== 3) return;
+    const file = await saveSessionFile("sco");
+    const good = (await scoStorage(SESSION_KEY))!;
+    const lost = interrupt === "cleared" ? null : good.slice(0, Math.floor(good.length / 2));
+    await evaluate(harness, lost === null ? `(localStorage.removeItem(${JSON.stringify(SESSION_KEY)}), true)` : `(localStorage.setItem(${JSON.stringify(SESSION_KEY)}, ${JSON.stringify(lost)}), true)`);
+    const callsBefore = await evaluate<number>(harness, "harness.lms.calls.length");
+    const dialogsBefore = dialogs.length;
+    afterNext = async () => {
+      const message = REFUSAL_MESSAGES[interrupt === "cleared" ? "missing" : "damaged"];
+      await until(harness, bar(`r.textContent.indexOf("did not run") >= 0`), "sco04's bar after the session was lost");
+      const barText = await evaluate<string>(harness, bar(`r.textContent`));
+      check(barText.includes("This SCO's checks did not run. " + message), `with the session ${interrupt}, sco04 says its checks did not run: "${message}"`);
+      await sleep(1500);
+      check((await evaluate<number>(harness, "harness.lms.calls.length")) === callsBefore, "and made no API call");
+      check((await scoStorage(SESSION_KEY)) === lost, interrupt === "cleared" ? "no new session was made in the lost one's place" : "the damaged text was kept as it was, not replaced");
+      check(dialogs.length === dialogsBefore, "no SCO dialog appeared");
+      await loadSessionFile("sco", file, "the file saved before the loss, loaded on sco04");
+    };
+  };
 
   /** Plays one course to its last SCO (ADL's ad-hoc API page), answering dialogs as they come. */
-  async function playCourse(label: string, lastItem: string): Promise<void> {
+  async function playCourse(label: string, lastItem: string, beforeNext?: (n: number) => Promise<void>): Promise<void> {
     const deadline = Date.now() + 180000;
+    let nexts = 0;
     for (;;) {
       if (Date.now() > deadline) throw new Error(`${label}: no progress for 3 minutes; state ${JSON.stringify(await evaluate(harness, "harness.state()").catch(() => null))}`);
       const action = actions.shift();
       if (action === "next") {
+        if (beforeNext) await beforeNext(++nexts);
         if (!(await evaluate<boolean>(harness, `harness.next()`))) throw new Error(`${label}: a SCO asked for the next SCO after the last one`);
+        if (afterNext) { const f = afterNext; afterNext = null; await f(); }
         continue;
       }
       if (action === "relaunch") { await evaluate(harness, `harness.relaunch()`); continue; }
@@ -370,15 +528,28 @@ try {
     }
   }
 
-  await playCourse("Course I", items1[items1.length - 1]!.id);
+  await playCourse("Course I", items1[items1.length - 1]!.id, interruption);
   check(true, "Course I played to its last SCO");
+  if (crossSite) {
+    // the SCOs' log lines went to the SCO side only; the console sees them once the tester carries them over
+    check(await consoleStorage(LOG_KEY) === null, "before the file comes back, the console has none of the SCOs' log lines");
+    await moveSession("sco", "console");
+  }
   await evaluate(consoleSession, wizard(`(d.getElementById("complete05").click(), true)`));
 
   const items2 = await evaluate<{ id: string }[]>(harness, `harness.start("c2")`);
   check(items2.length === 3, `Course II's manifest gives 3 launchable items (${items2.map((i) => i.id).join(", ")})`);
   await playCourse("Course II", items2[items2.length - 1]!.id);
   check(true, "Course II played to its last SCO");
-  await evaluate(harness, `harness.leave()`);
+  if (crossSite) {
+    await moveSession("sco", "console");
+    const before = [await scoStorage(SESSION_KEY), await scoStorage(LOG_KEY)];
+    await evaluate(harness, `harness.leave()`);
+    const after = [await scoStorage(SESSION_KEY), await scoStorage(LOG_KEY)];
+    check(before[0] === after[0] && before[1] === after[1], "leaving the last SCO changed nothing the file had not carried");
+  } else {
+    await evaluate(harness, `harness.leave()`);
+  }
   await until(consoleSession, wizard(`!d.getElementById("complete06").disabled`), "step 6's Course II Complete button");
   await evaluate(consoleSession, wizard(`(d.getElementById("complete06").click(), true)`));
   await sleep(1000);
@@ -403,8 +574,8 @@ try {
     .map((l) => `[${l[0]}] ${plain(l.slice(1)).replace(/&quot;/g, "\"").replace(/&amp;/g, "&").trim()}`);
 
   mkdirSync(out, { recursive: true });
-  const tag = clean ? "clean" : faults.join("+");
-  writeFileSync(join(out, `lms-e2e-${tag}.json`), JSON.stringify({ faults, verdictShown, verdictFiled, failed, dialogs, consoleErrors, missing, calls: await evaluate(harness, "harness.lms.calls.length") }, null, 1));
+  const tag = (clean ? "clean" : faults.join("+")) + (crossSite ? "-cross-site" : "") + (interrupt ? `-interrupt-${interrupt}` : "");
+  writeFileSync(join(out, `lms-e2e-${tag}.json`), JSON.stringify({ faults, crossSite, interrupt, transfers, verdictShown, verdictFiled, failed, dialogs, consoleErrors, missing, calls: await evaluate(harness, "harness.lms.calls.length") }, null, 1));
   writeFileSync(join(out, `lms-e2e-${tag}-log.txt`), shown);
   writeFileSync(join(out, `lms-e2e-${tag}-results.htm`), fileText);
 
@@ -448,6 +619,9 @@ try {
     check(dialogs.every((d) => d.listed), "every dialog was on the list");
     check(consoleErrors.length === 0, `no uncaught script errors (${consoleErrors.length})`);
   }
+  const expectedTransfers = crossSite ? ["console to sco, then Run the checks", "sco to console", "sco to console"] : [];
+  if (interrupt) expectedTransfers.splice(crossSite ? 1 : 0, 0, "the file saved before the loss, loaded on sco04, then Run the checks");
+  check(JSON.stringify(transfers) === JSON.stringify(expectedTransfers), `session files carried: ${transfers.join("; ") || "none"}`);
   for (const e of consoleErrors) console.log(`    script error: ${e}`);
 } catch (e) {
   failures.push(e instanceof Error ? e.message : String(e));
