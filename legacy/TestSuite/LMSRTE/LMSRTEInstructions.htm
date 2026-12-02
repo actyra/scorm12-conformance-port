@@ -1,0 +1,1553 @@
+<!doctype html public "-//W3C//DTD XHTML 1.0 Strict//EN" "DTD/xhtml1-strict.dtd">
+<html>
+   <script language="JAVASCRIPT">
+   /****************************************************************************
+   **
+   ** Filename:  LMSRTEInstructions.htm
+   **
+   ** File Description:
+   **
+   ** Author: CTC ADLI Project Team
+   **
+   ** Contract Number:
+   ** Company Name: CTC
+   **
+   ** Module/Package Name:
+   ** Module/Package Description:
+   **
+   **
+   ** Design Issues:
+   **
+   ** Implementation Issues:
+   ** Known Problems:
+   ** Side Effects:
+   **
+   ** References:  ADL SCORM
+   **
+   /****************************************************************************
+   **
+   ** The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+   ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+   ** redistribute this software in source and binary code form, provided that
+   ** i) this copyright notice and license appear on all copies of the software;
+   ** and ii) Licensee does not utilize the software in a manner which is
+   ** disparaging to ADL Co-Lab.
+   **
+   ** This software is provided "AS IS," without a warranty of any kind.  ALL
+   ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+   ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+   ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+   ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+   ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+   ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+   ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+   ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+   ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+   ** SOFTWARE, EVEN IF ADL Co-Lab  HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+   ** DAMAGES.
+   **
+   **
+   ** Date Changed   Author            Reason for Changes
+   ** ------------   ----------------  -----------------------------------------
+   **
+   ** 06/14/2001     Jeff Falls        Fixed consistancy issues at the begining
+   **                                  of the log messages.  Moved actual
+   **                                  conformance reporting messages to
+   **                                  compiled code (LMSRTEApplet.java).
+   **
+   ** 05/23/2001     J. Falls           PT - 868: Fixed error in vocabulary of
+   **                                   data model element cmi.core.credit.
+   **                                   Changed all instances of "no credit" to
+   **                                   "no-credit."
+   **
+   ** 08/13/2001     J. Falls           PT - 967: Removed all calls to the IE
+   **                                   focus() method.  Added visibility to the
+   **                                   Instructions table to fix the focus
+   **                                   problem with the student ID text box.
+   **
+   ** 08/22/2001     J. Falls          The terminateTest() has a call to
+   **                                  logReader that was commented out.  See
+   **                                  comment for details.
+   **
+   ** 12/20/2001     B. Capone         Changed references of 1.1 to 1.2
+   **
+   ** 12/25/02       L. Morealli       Changed basic formality verbiage flow.
+   **                                  Also, when the LMS does not support no-credit
+   **                                  vocab for cmi.core.credit, the message
+   **                                  being printed out in the instructions
+   **                                  sub-frame was not consistent with the
+   **                                  stylesheet text due to the javascript
+   **                                  call.  Hardcoded the text characteristics
+   **                                  in the div tag where
+   **                                  id = creditInstructionsDiv
+   **
+   ** 1/28/2002      S. Thropp         Changes to reflect sending logging information
+   **                                  to a file versus to the Log frame.
+   **
+   ** 03/06/2002     B. Capone         PT 1783: Moved the link for the Detailed
+   **                                  Log from the bottom of the Summary Log up
+   **                                  towards the top of the log.
+   **
+   ** 03/21/2002     B. Capone         PT 1887: Modified text in instructions
+   **                                  for Joe Student.
+   **
+   *******************************************************************************/
+   </script>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT">
+      <meta http-equiv="Pragma" content="no-cache">
+
+      <title>
+         Instructions for the LMS Runtime Environment Conformance Test Suite
+      </title>
+
+      <script language="javascript">
+         /**********************************************************************
+         ** define page scoped variables
+         **********************************************************************/
+
+         //log window
+         var logWindow = parent.frames.item("Log");
+         var summaryLog = parent.log.logReader;
+         var cDate;
+
+         //define the log message type "constants"
+         var _INFO = 0;       //  0 = informational (diagnostic, trace, etc.)
+         var _WARNING = 1;    //  1 = warning
+         var _PASSED = 2;     //  2 = conformance check passed
+         var _FAILED = 3;     //  3 = conformance check failure
+         var _TERMINATE = 4;  //  4 = termination due to nonconformance or error
+         var _CONFORMANT = 5; //  5 = subject is found to be conformant
+         var _OTHER = 9;      //  other
+
+         /**********************************************************************
+         ** end of page scoped variables
+         **********************************************************************/
+
+         /**********************************************************************
+         **
+         ** function:  initializeTest()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:
+         **    This function initializes the instructions and log frames to
+         **    begin the test
+         **
+         **********************************************************************/
+         function initializeTest()
+         {
+            topOfForm.scrollIntoView();
+
+            inst.pname.value = "";
+            inst.pversion.value = "";
+            inst.pvname.value = "";
+         }
+
+         /**********************************************************************
+         **
+         ** function:  startTest()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:
+         **    This function initializes the test session state and starts the
+         **    test
+         **
+         **********************************************************************/
+         function startTest()
+         {
+            lmsRTEApplet.deleteSession();
+            lmsRTEApplet.initializeSession();
+
+            cDate = new Date;
+            var logMsg = "";
+
+            logMsg = "Test Identification Information:<br />";
+            logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date: " +
+                      cDate.toLocaleString() + "<br />";
+            logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LMS " +
+                      "Product: " + inst.pname.value + "<br />";
+            logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LMS " +
+                      "Version: " + inst.pversion.value + "<br />";
+            logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" +
+                      "LMS Vendor/Developer: " + inst.pvname.value;
+
+            var dLogYear, dLogMonth, dLogDay, dLogHour, dLogMin, dLogSec = "";
+            dLogYear = new String(cDate.getYear());
+            dLogMonth = new String(cDate.getMonth() + 1);
+            dLogDay = new String(cDate.getDate() );
+            dLogHour = new String(cDate.getHours() );
+            dLogMin = new String(cDate.getMinutes() );
+            dLogSec = new String(cDate.getSeconds() );
+
+            var dLogDate = "";
+            dLogDate = String( dLogYear + dLogMonth + dLogDay + dLogHour + dLogMin + dLogSec);
+
+            summaryLog.setLogFileName(dLogDate);
+
+            summaryLog.writeSummaryLogInfo( _INFO, logMsg );
+            summaryLog.writeSummaryLogInfo( _OTHER, " " );
+
+            summaryLog.writeSummaryLogInfo( _INFO, "Starting " +
+                                        lmsRTEApplet.getJarVersion() +
+                                        "<br />" );
+
+            summaryLog.writeSummaryLogInfo( _INFO, "Starting Step 1 - Import ADL " +
+                                        "SCORM Test Course I");
+
+            procedureTable.style.visibility = "visible";
+            row_step_1.style.visibility = "visible";
+            row_step_1.scrollIntoView();
+
+            inst.continue01.disabled = true;
+            inst.pname.readOnly = true;
+            inst.pversion.readOnly = true;
+            inst.pvname.readOnly = true;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  courseOneImportComplete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the Course 1 Import
+         **              process is finished.  Depending on which button
+         **              was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function courseOneImportComplete()
+         {
+            inst.complete1.disabled = true;
+
+            for( i =0 ; i < 2; i++ )
+            {
+               inst.cpRadio[i].disabled = true;
+            }
+
+            if( inst.cpRadio[0].checked )
+            {
+               summaryLog.writeSummaryLogInfo(_FAILED, "The LMS Does not support " +
+                              "Course Import via a Content Package.");
+               summaryLog.writeSummaryLogInfo(_TERMINATE, "The test has been " +
+                              "terminated");
+
+               terminateTest();
+               return;
+
+            }
+
+            // Import of Content Package appears to be successful
+            if( inst.cpRadio[1].checked )
+            {
+               summaryLog.writeSummaryLogInfo( _PASSED, "The operator indicated " +
+                              "that the Course was imported successfully " +
+                              "using the supplied Content Package." );
+               status_ok_1.style.visibility = "visible";
+               lmsRTEApplet.setCourseOneCPImport(true);
+            }
+
+            row_step_2.style.visibility = "visible";
+            row_step_2.scrollIntoView();
+
+            summaryLog.writeSummaryLogInfo( _OTHER, " " );
+            summaryLog.writeSummaryLogInfo( _INFO, "Starting Step 2 - Import ADL " +
+                           "Test Course II" );
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  courseTwoImportComplete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the Course 2 Import
+         **              process is finished.  Depending on which button
+         **              was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function courseTwoImportComplete()
+         {
+            inst.complete2.disabled = true;
+            for( var i = 0; i < 2; i++ )
+            {
+               inst.cpTwoRadio[i].disabled = true;
+            }
+
+            if ( inst.cpTwoRadio[0].checked )
+            {
+               summaryLog.writeSummaryLogInfo(_FAILED, "The LMS Does not support " +
+                              "Course Import via a Content Package.");
+               summaryLog.writeSummaryLogInfo(_TERMINATE, "The test has been " +
+                              "terminated");
+
+               terminateTest();
+               return;
+            }
+
+            // import Content Package appears to be successful
+            if( inst.cpTwoRadio[1].checked )
+            {
+               summaryLog.writeSummaryLogInfo( _PASSED, "The operator indicated " +
+                              "that the Course was imported successfully " +
+                              "using the supplied Content Package." );
+               status_ok_2.style.visibility = "visible";
+
+               lmsRTEApplet.setCourseTwoCPImport(true);
+            }
+
+            summaryLog.writeSummaryLogInfo(_OTHER, " ");
+            summaryLog.writeSummaryLogInfo( _INFO, "Starting Step 3 - Enroll " +
+                           "Student in Test Course I" );
+
+            row_step_3.style.visibility = "visible";
+            row_step_3.scrollIntoView();
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  enrollStudent1()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the enrollment of Student
+         **              1 is finished.  Depending on which button
+         **              was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function enrollStudent1()
+         {
+            inst.enroll1[0].disabled = true;
+            inst.enroll1[1].disabled = true;
+            inst.continueEnroll1.disabled = true;
+
+            // Successfully enrolled Student 1
+            if( inst.enroll1[0].checked )
+            {
+               enrollStudent1SuccessDiv.style.visibility = "visible";
+            }
+            else
+            {
+               enrollStudent1FailDiv.style.visibility = "visible";
+               status_fail_3.style.visibility = "visible";
+            }
+
+            enrollStudent1CompleteDiv.style.visibility = "visible";
+
+            enrollStudent1SuccessDiv.scrollIntoView();
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  enrollStudent1Complete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the enrollment of Student
+         **              1 is finished and the test operator has supplied the
+         **              Student ID assigned by the LMS.  Depending on which
+         **              button was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function enrollStudent1Complete()
+         {
+            inst.student1Id.readOnly = true;
+            inst.complete03.disabled = true;
+
+            // successfully enrolled student 1
+            if( inst.enroll1[0].checked )
+            {
+               status_ok_3.style.visibility = "visible";
+               lmsRTEApplet.setIsStudentRegistered(0, true);
+
+               if( inst.student1Id.value != "" )
+               {
+                  lmsRTEApplet.setStudentId( 0, inst.student1Id.value );
+               }
+
+               summaryLog.writeSummaryLogInfo( _PASSED, "The operator indicated " +
+                              "that the Student was enrolled successfully." );
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               summaryLog.writeSummaryLogInfo( _INFO, "Starting Step 4 - Enroll " +
+                              "Students in Test Course II");
+
+               row_step_4.style.visibility = "visible";
+               row_step_4.scrollIntoView();
+            }
+            else
+            {
+               status_fail_3.style.visibility = "visible";
+
+               summaryLog.writeSummaryLogInfo( _FAILED, "The operator indicated " +
+                              "that the Student was NOT enrolled " +
+                              "successfully.");
+               summaryLog.writeSummaryLogInfo(_TERMINATE, "The test has been " +
+                              "terminated");
+
+               terminateTest();
+            }
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  cmContinue()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:  Function called when the tester indicates whether
+         **               or not the LMS supports credit and no-credit
+         **
+         **********************************************************************/
+         function cmContinue()
+         {
+            inst.credit[0].disabled = true;
+            inst.credit[1].disabled = true;
+            inst.mode[0].disabled = true;
+            inst.mode[1].disabled = true;
+            inst.creditModeContinue.disabled = true;
+
+            // claims NO support for cmi.core.credit
+            if( inst.credit[1].checked )
+            {
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               summaryLog.writeSummaryLogInfo(_OTHER,"NOTICE: The operator " +
+                              "indicated that the cmi.core.credit data element"+
+                              " could not be set to a value of &quot;no-credit"+
+                              "&quot; (i.e. Mary Learner could not be enrolled"+
+                              " in the course for &quot;no-credit&quot;).");
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               var msgTxt = "Assure that this test student is registered for " +
+                            "this course and all of its SCOs for credit " +
+                            "(i.e. a value of &quot;credit&quot; will be " +
+                            "returned for the cmi.core.credit data model " +
+                            "element.)";
+               creditInstructionsDiv.innerHTML = msgTxt;
+            }
+            else
+            {
+               lmsRTEApplet.setClaimCreditSupport( true );
+            }
+
+            // claims NO support for cmi.core.lesson_mode
+            if( inst.mode[1].checked )
+            {
+               summaryLog.writeSummaryLogInfo(_OTHER,"NOTICE: The operator " +
+                              "indicated that the cmi.core.lesson_mode data " +
+                              "element could not be set to a value of " +
+                              "&quot;browse&quot; (i.e. Mary Learner could not"+
+                              " be enrolled in the course in "+
+                              "&quot;browse&quot; mode)." );
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               modeInstructionsDiv.innerHTML = "";
+            }
+            else
+            {
+               lmsRTEApplet.setClaimModeSupport(true);
+            }
+
+            enrollStudent2Div.style.visibility = "visible";
+            enrollStudent2Div2.style.visibility = "visible";
+            creditInstructionsDiv.style.visibility = "visible";
+            modeInstructionsDiv.style.visibility = "visible";
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  enrollStudent2()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the enrollment of Student
+         **              2 is finished.  Depending on which button
+         **              was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function enrollStudent2()
+         {
+            inst.enroll2[0].disabled = true;
+            inst.enroll2[1].disabled = true;
+            inst.continueEnroll2.disabled = true;
+
+            enrollStudent2CompleteDiv.style.visibility = "visible";
+
+            if( inst.enroll2[0].checked ) // successfully enrolled student 1
+            {
+               enrollStudent2SuccessDiv.style.visibility = "visible";
+            }
+            else
+            {
+               enrollStudent2FailDiv.style.visibility = "visible";
+               status_fail_4.style.visibility = "visible";
+            }
+
+            enrollStudent2SuccessDiv.scrollIntoView();
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  enrollStudent2Complete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: This function is called once the enrollment of Student
+         **              2 is finished and the test operator has supplied the
+         **              Student ID assigned by the LMS.  Depending on which
+         **              button was pushed, determines the outcome to the Log
+         **
+         **********************************************************************/
+         function enrollStudent2Complete()
+         {
+            inst.student2Id.readOnly = true;
+            inst.complete04.disabled = true;
+            if( inst.enroll2[0].checked ) // successfully enrolled student 2
+            {
+               status_ok_4.style.visibility = "visible";
+               lmsRTEApplet.setIsStudentRegistered( 1, true );
+
+               if( inst.student2Id.value != "" )
+               {
+                  lmsRTEApplet.setStudentId(1, inst.student2Id.value);
+               }
+
+               summaryLog.writeSummaryLogInfo( _PASSED, "The operator indicated " +
+                              "that the Student was enrolled successfully.");
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               summaryLog.writeSummaryLogInfo( _INFO, "Starting Step 5 - Take " +
+                              "Test Course I" );
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+               summaryLog.outputLogFileRef();
+               row_step_5.style.visibility = "visible";
+               row_step_5.scrollIntoView();
+            }
+            else // Did NOT successfully enroll student 2
+            {
+               status_fail_4.style.visibility = "visible";
+               summaryLog.writeSummaryLogInfo( _FAILED, "The operator indicated " +
+                              "that the Student was NOT enrolled " +
+                              "successfully." );
+               summaryLog.writeSummaryLogInfo( _TERMINATE, "The test has been " +
+                              "terminated" );
+
+               terminateTest();
+            }
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  course1Abort()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:  Function that handles the about course 1 test
+         **
+         **
+         **********************************************************************/
+         function course1Abort()
+         {
+            var msg = "Are you sure you want to stop the test?\n";
+            msg += "Press OK to stop the test.\n";
+            msg += "Press Cancel to continue the test.";
+
+            if( confirm(msg) )
+            {
+               // this function is called if the operator aborts the test
+               // during course 1
+               inst.complete05.disabled = true;
+               inst.abort05.disabled = true;
+               lmsRTEApplet.setSessionCompleted( true );
+
+               status_fail_5.style.visibility = "visible";
+               summaryLog.writeSummaryLogInfo(_FAILED, "The operator aborted the " +
+                              "test during ADL SCORM Test Course I.");
+               summaryLog.writeSummaryLogInfo(_TERMINATE, "The test has been " +
+                              "terminated");
+
+               terminateTest();
+            }
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  course1Complete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: Function called when Course 1 is complete. The function
+         **              sets up the test for Course 2 and indicates to the
+         **              tester the next steps.
+         **
+         **********************************************************************/
+         function course1Complete()
+         {
+            // need to check the session state to determine if we continue from
+            // here May not be able to go to the next step, or may have already
+            // determined conformance category...
+
+            var courseOneStatus = lmsRTEApplet.getCourseOneStatus();
+
+            if( courseOneStatus == "incomplete" )
+            {
+               var msg = "Can not continue yet. ADL SCORM Test Course I is not";
+               msg += " complete.  Do you wish to continue the test?\n";
+               msg += "Press OK to continue the test.\n";
+               msg += "Press Cancel to ABORT the test.";
+
+               if( ! confirm(msg) )
+               {
+                  course1Abort();
+               }
+            }
+            else if( courseOneStatus == "terminated" )
+            {
+               course1Abort();
+            }
+            else
+            {
+               // Course I is complete - can continue to the next Course
+               status_ok_5.style.visibility = "visible";
+               row_step_6.style.visibility = "visible";
+               row_step_6.scrollIntoView();
+
+               summaryLog.writeSummaryLogInfo(_PASSED, "ADL SCORM Test Course I " +
+                              "has been completed.");
+               summaryLog.writeSummaryLogInfo(_OTHER, " ");
+               summaryLog.writeSummaryLogInfo(_INFO, "Starting Step 6 - Take " +
+                              "Test Course II");
+
+               inst.complete05.disabled = true;
+               inst.abort05.disabled = true;
+            }
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  course2Abort()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: Function called if Course 2 is aborted
+         **
+         **********************************************************************/
+         function course2Abort()
+         {
+            // this function is called if the operator aborts the test during
+            // course 2
+            var msg = "Are you sure you want to stop the test?\n";
+            msg += "Press OK to stop the test.\n";
+            msg += "Press Cancel to continue the test.";
+
+            if( confirm(msg) )
+            {
+               inst.complete06.disabled = true;
+               inst.abort06.disabled = true;
+               lmsRTEApplet.setSessionCompleted(true);
+               status_fail_6.style.visibility = "visible";
+               summaryLog.writeSummaryLogInfo(_FAILED, "The operator aborted the " +
+                              "test during ADL SCORM Test Course II.");
+               summaryLog.writeSummaryLogInfo(_TERMINATE, "The test has been " +
+                              "terminated");
+               terminateTest();
+            }
+
+            return;
+         }
+
+         /**********************************************************************
+         **
+         ** function:  course2Complete()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description: Function called when Course 2 is complete.  This
+         **              starts the process of finishing the test and evaluating
+         **              conformance
+         **
+         **********************************************************************/
+         function course2Complete()
+         {
+            var sessionStatus = lmsRTEApplet.getSessionStatus();
+
+            if( sessionStatus == "incomplete" )
+            {
+               var msg = "Can not complete the test yet. ADL SCORM Test " +
+                         "Course II is not complete.  Do you wish to " +
+                         "continue the test?\n";
+               msg += "Press OK to continue the test.\n";
+               msg += "Press Cancel to ABORT the test.";
+
+               if( ! confirm(msg) )
+               {
+                  course2Abort();
+               }
+
+               return;
+            }
+            else if( sessionStatus== "terminated" )
+            {
+               course2Abort();
+            }
+            else
+            {
+               summaryLog.writeSummaryLogInfo( _OTHER, " " );
+
+               lmsRTEApplet.reportConformance();
+
+            }
+
+            inst.complete06.disabled = true;
+            inst.abort06.disabled = true;
+
+            status_ok_6.style.visibility = "visible";
+
+            summaryLog.writeSummaryLogInfo(_OTHER, " ");
+            summaryLog.writeSummaryLogInfo(_INFO, "The test is complete.");
+            terminateTest();
+         }
+
+         /**********************************************************************
+         **
+         ** function:  terminateTest()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:
+         ** This function is called when the test is either completed
+         ** or an unrecoverable condition has been met.  Unrecoverable
+         ** conditions may include fatal test software errors, test step
+         ** failure, or test subject errors.
+         **
+         **********************************************************************/
+         function terminateTest()
+         {
+
+            lmsRTEApplet.setSessionCompleted(true);
+
+            // stop accepting log messages from SCOs that may still
+            // be running...
+            //logWindow.exitLog();
+
+            /* the above call to logWindow is commented out to fix the problem
+            of the Conformance label and last messages not being written to
+            the log.  The design of the message log will be re-visited for 1.3*/
+
+            summaryLog.closeFile();
+         }
+
+         /**********************************************************************
+         **
+         ** function:  confirmQuit()
+         ** Input:   none
+         ** Output:  none
+         **
+         ** Description:
+         **    This function confirms that the session has ended.  A message is
+         **    displayed if the session has not ended.
+         **
+         **********************************************************************/
+         function confirmQuit()
+         {
+            if( lmsRTEApplet.getSessionCompleted() != true )
+            {
+               summaryLog.closeFile();
+               var msg = "The test is not complete.  If you leave this " +
+                         "page, \nthe test will be terminated and you will " +
+                         "lose the test log.";
+               return msg;
+            }
+         }
+      </script>
+      <link rel="stylesheet" href="../css/CPTS_Styles.css" type="text/css" />
+      <style type="text/css">
+      <!--
+         p.stepCount
+         {
+            font-family: arial;
+            font-size: 10px;
+         }
+         p.stepText
+         {
+            font-family: arial;
+            font-size: 12px;
+         }
+         p.stepTitle
+         {
+            text-align: center;
+            font-size: 14px;
+         }
+         p.instText
+         {
+            font-family: arial;
+            font-size: 14px;
+         }
+      -->
+      </style>
+
+   </head>
+
+   <body onload="initializeTest();" onbeforeunload="return confirmQuit();">
+      <object classid="clsid:8AD9C840-044E-11D1-b3e9-00805F499D93"
+codebase="http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0"
+              height="1"  width="1" id="lmsRTEApplet">
+         <param name="name" value="lmsRTEApplet">
+         <param name="code" value="org/adl/testsuite/rte/lms/LMSRTEApplet.class" >
+         <param name="type" value="application/x-java-applet;version=1.3" >
+         <param name="codebase" value="../" >
+         <param name="mayscript" value="true" >
+         <param name="scriptable" value="true" >
+         <param name="archive" value="testsuite.jar" >
+      </object>
+
+      <form id="inst">
+         <a id="topOfForm" name="topOfForm" />
+         <h2>Instructions</h2>
+
+         <p class="instText">
+            Before beginning this test, verify that the test subject Learning
+            Management System (LMS) has been properly installed and configured
+            according to the vendor/developer's instructions.
+         </p>
+
+         <p class="instText">
+            Complete the test using the step-by-step instructions below.  As
+            the test runs, messages to indicate the test progress and status
+            will be displayed in the Log page located to the right.  You may
+            print the log at any time during or at the conclusion of the test.
+         </p>
+
+         <p class="instText">
+            <b>Please provide the following information:</b>
+         </p>
+
+         <center>
+         <table id="vendorInfo" width="75%" border="0" cellspacing="0"
+                cellpadding="2">
+            <tr>
+               <td class="cell">
+                  <label class="products">LMS Product Name:</label>
+               </td>
+               <td class="cell">
+                  <input id="pname" name="pname" />
+               </td>
+            </tr>
+            <tr>
+               <td class="cell">
+                  <label class="products">LMS Version/Release Number:</label>
+               </td>
+               <td class="cell">
+                  <input id="pversion" name="pversion" />
+               </td>
+            </tr>
+            <tr>
+               <td class="cell">
+                  <label class="products">LMS Vendor/Developer:</label>
+               </td>
+               <td class="cell">
+                  <input id="pvname" name="pvname" />
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <input type="button" value="Continue" id="continue01"
+                         name="continue01" onclick="startTest();" />
+               </td>
+            </tr>
+         </table>
+         </center>
+
+         <br /><br />
+         <table id="procedureTable" width="100%" border="1" cellspacing="0"
+                cellpadding="12" cols="2" style="VISIBILITY: hidden">
+            <thead>
+               <tr>
+                  <td class="cell">&nbsp;Step&nbsp;</td>
+                  <td class="cell">Instructions</td>
+               </tr>
+            </thead>
+            <tbody>
+               <!-- ***************************** -->
+               <!-- STEP 1 - IMPORT TEST COURSE I -->
+               <!-- ***************************** -->
+               <tr id="row_step_1" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">1 of 6</p>
+
+                     <div id="status_ok_1" style="VISIBILITY: hidden" >
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_1" style="VISIBILITY: hidden" >
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <p class="stepTitle">Import ADL SCORM Test Course I</p>
+                     <br />
+
+                     <p class="stepText">
+                        Assure that the ADL test courses do not exist in the
+                        LMS. Manually inspect the LMS course catalog, or list
+                        of available courses to assure that the ADL SCORM Test
+                        Course I, and/or ADL SCORM Test Course II have not been
+                        previously loaded or imported.  If either one or both
+                        of the ADL SCORM Test Courses are present within the
+                        LMS, they must be deleted prior to continuing this step.
+                     </p>
+                     <br />
+                     <hr />
+                     <br />
+
+                     <p class="stepText">
+                        <b>1A. If the Test Subject LMS vendor claims that the
+                        LMS is able to import courses using a Content Package</b>
+                        then import the test course, using the Content Package located at:
+                        <br />
+                        <a href=".\courses\LMSTestCourse01.zip" target="_new">
+                           drive:\install_dir\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\LMSTestCourse01.zip
+                        </a>
+                        <br />
+
+                        otherwise, skip to 1B.
+                     </p>
+
+                     <br />
+
+                     <p class="stepText">
+                        <b>
+                           Import the ADL SCORM Test Course I using the supplied
+                           Content Package now.
+                        </b>
+                     </p>
+                     <p class="stepText">
+                        (Note that it is permissible to manually copy the
+                        courses' directories and/or contents to the LMS's web
+                        server location if needed.  The purpose of this step
+                        is to determine if the LMS supports the import of data
+                        about the course using the Content Package, for which no formal
+                        conformance requirements exist.)
+                     </p>
+                     <p class="stepText">
+                        Observe the Content Package import process for the course as it
+                        executes to determine if the LMS appears to be able to
+                        successfully import the course using the Content Package Manifest.
+                     </p>
+                     <p class="stepText">
+                        If the LMS generates any error messages to indicate
+                        that the import process failed for the test course,
+                        note these error messages along with any additional
+                        relevant information using the "Add Comments" hyperlink
+                        in the log window. Click the "Course Import was
+                        attempted but was not successful" radio button, then
+                        click continue.  The test is concluded.
+                     </p>
+
+                     <br />
+                     <hr />
+                     <br />
+
+                     <table width="90%" border="0" cellspacing="1"
+                            cellpadding="6">
+                        <tr>
+                           <td class="cell">
+                              <input checked id="cpRadio" name="cpRadio"
+                                     type="radio" />
+                           </td>
+                           <td class="cell">
+                           <p class="stepText">
+                              The LMS <STRONG>unsuccessfully</strong> imported the Course using
+                              the supplied Content Package.  (Add comments describing problem(s)
+                              encountered to the test log using the "Add
+                              Comments" link.)
+                           </p>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="cell">
+                              <input id="cpRadio" name="cpRadio"
+                                     type="radio" />
+                           </td>
+                           <td class="cell">
+                           <p class="stepText">
+                              The LMS <STRONG>successfully</strong> imported the
+                              Course using the supplied Content Package.
+                           </p>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="cell">
+                              <input id="complete1" name="complete1"
+                                     type="button" value="Continue"
+                                     onclick="courseOneImportComplete();" />
+                           </td>
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+
+               <!-- ***************************** -->
+               <!-- STEP 2 - IMPORT TEST COURSE II-->
+               <!-- ***************************** -->
+               <tr id="row_step_2" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">2 of 6</p>
+
+                     <div id="status_ok_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <h2 class="stepTitle">Import ADL SCORM Test Course II</h2>
+
+                     <p class="stepText">
+                        The operator indicated that Course I was imported/loaded
+                        successfully.  Please import Course II using the same
+                        method that was used for Course I and then indicate the
+                        result below:
+                     </p>
+
+                     <hr />
+
+                     <p class="stepText">
+                        The Content Package for ADL SCORM Test Course II is
+                        located in:
+                        <a href=".\courses\LMSTestCourse02.zip" target="_new">
+drive:\install_dir\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\LMSTestCourse02.zip
+                        </a>
+
+                        <br />
+                     </p>
+                     <p class="stepText">
+                        The contents of the course are located in:
+                    drive:\install_dir\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses
+                     </p>
+
+                     <hr />
+
+                     <table width="90%" border="0" cellspacing="1"
+                            cellpadding="6">
+                        <tr>
+                           <td class="cell">
+                              <input checked id="cpTwoRadio" name="cpTwoRadio"
+                                     type="radio" />
+                           </td>
+                           <td class="cell">
+                              <p class="stepText">
+                              The LMS <strong>unsuccessfully</strong> imported
+                              the Course using the supplied Content Package.
+                              </p>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="cell">
+                              <input id="cpTwoRadio" name="cpTwoRadio"
+                                     type="radio" />
+                           </td>
+                           <td class="cell">
+                              <p class="stepText">
+                              The LMS <STRONG>successfully</strong> imported the
+                              Course using the supplied Content Package.
+                              </p>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="cell">
+                              <input id="complete2" name="complete2"
+                                     type="button" value="Continue"
+                                     onclick="courseTwoImportComplete();" />
+                           </td>
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+               <!-- ***************************************** -->
+               <!-- STEP 3 - Enroll Student 1 in Test Course I-->
+               <!-- ***************************************** -->
+               <tr id="row_step_3" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">3 of 6</p>
+
+                     <div id="status_ok_3" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_3" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <h2 class="stepTitle">
+                        Enroll a Student in ADL SCORM Test Course I
+                     </h2>
+
+                     <p class="stepText">
+                        The purpose of this step is to enroll or register a
+                        fictitious test student for ADL SCORM Test Course
+                        I.  The student's name must be registered as <b>"Joe
+                        Student"</b> (first name: Joe, last name: Student).
+                     </p>
+                     <p class="stepText">
+                        The SCORM Version 1.2 Run-Time Environment Data Model
+                        supports a "credit/no-credit" feature in the form of
+                        the cmi.core.credit mandatory data model element.
+                        &nbsp;Assure that this test student is registered for
+                        this course and all of its SCOs for credit (i.e. a
+                        value of "credit" will be returned for the
+                        cmi.core.credit data model element).
+                     </p>
+                     <p class="stepText">
+                        The SCORM Version 1.2 Run-Time Environment Data Model
+                        also supports the ability for LMSs to operate in
+                        "browse", "review", and/or "normal" modes in the form of
+                        the cmi.core.lesson_mode optional data model element.
+                        &nbsp;If the test subject LMS supports the "Mode"
+                        feature, assure that this student is registered for this
+                        course such that the student experiences all SCOs in
+                        "normal" mode (i.e. a value of "normal" is returned by
+                        the LMS for the cmi.core.lesson_mode data model
+                        element).
+                     </p>
+                     <p class="stepText">
+                        Note:  It is permissible to create a "class", "session"
+                        or other type of student grouping if required by the
+                        LMS for the registration of the student for this course.
+                     </p>
+                     <p class="stepText">
+                        Enroll the student now, and then return here to provide
+                        the following information:
+                     </p>
+
+                     <hr />
+                     <br />
+
+                     <p class="stepText">
+                        Did the LMS allow you to successfully enroll the student
+                        for the Test Course?
+                     </p>
+                     <label>Yes</label>&nbsp;&nbsp;&nbsp;
+                     <input type="radio" id="enroll1" name="enroll1" checked />
+                     <br />
+                     <label>No</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                     <input type="radio" id="enroll1" name="enroll1"  />
+                     <br />
+                     <p>
+                        <input id="continueEnroll1" name="continueEnroll1"
+                               type="button" value=Continue
+                               onclick="enrollStudent1();" />
+                     </p>
+
+                     <hr />
+
+                     <div id="enrollStudent1FailDiv" style="VISIBILITY: hidden">
+                     <p class="stepText">
+                        Please describe why the student could not be
+                        registered/enrolled in the test course using
+                        the "Add Comments" button in the log.
+                     </p>
+                     </div>
+                     <div class="stepCount" id="enrollStudent1SuccessDiv"
+                          style="VISIBILITY: hidden">
+                        <p class="stepText">
+                           Please enter the Student ID assigned to the
+                           student by the LMS during enrollment:
+                           <br />
+                           <input id="student1Id"
+                                  name="student1Id" />
+                        </p>
+                     </div>
+                     <div id="enrollStudent1CompleteDiv"
+                          style="VISIBILITY: hidden">
+                        <p>
+                           <input id="complete03" name="complete03"
+                                  type="button" value="Complete"
+                                  onclick="enrollStudent1Complete();" />
+                        </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <!-- **************************************** -->
+               <!-- STEP 4 - Enroll Student in Test Course II-->
+               <!-- **************************************** -->
+               <tr id=row_step_4 style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">4 of 6</p>
+
+                     <div id="status_ok_4" style="VISIBILITY: hidden" >
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_4" style="VISIBILITY: hidden" >
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <h2 class="stepTitle">
+                        Enroll a Student in ADL SCORM Test Course II
+                     </h2>
+
+                     <p class="stepText">
+                        The purpose of this step is to enroll or register a
+                        fictitious test student for ADL SCORM Test Course II.
+                        &nbsp;This student and course test the correctness of
+                        the cmi.core.credit and cmi.core.lesson_mode data model
+                        elements and vocabularies.
+                     </p>
+                     <p class="stepText">
+                        The SCORM Version 1.2 Run-Time Environment Data Model
+                        supports a "credit/no-credit" feature in the form of the
+                        cmi.core.credit data model element. How the value of
+                        cmi.core.credit is determined by an LMS's implementation
+                        is outside the scope of the SCORM 1.2 specification and
+                        LMS Conformance Test.
+                     </p>
+                     <p class="stepText">
+                        Does the LMS provide the ability for a student to
+                        experience a course (or SCOs within the course) for
+                        either "credit" or "no-credit" (i.e. supports both
+                        vocabulary elements for the cmi.core.credit mandatory
+                        data model element)?
+                        <br />
+                        <label>Yes</label>&nbsp;&nbsp;
+                        <input type="radio" id="credit" name="credit" checked />
+                        <br />
+                        <label>No</label>&nbsp;&nbsp;&nbsp;
+                        <input type="radio" id="credit" name="credit" />
+                     </p>
+
+                     <hr />
+
+                     <p class="stepText">
+                        The SCORM Version 1.2 Run-Time Environment Data Model
+                        also supports the ability for LMSs to operate in
+                        "browse", "review", and/or "normal" modes in the form of
+                        the cmi.core.lesson_mode optional data model element.
+                        Whether an LMS implements this optional element, and an
+                        LMS determines the value of this element are outside
+                        the scope of the SCORM 1.2 specification and the LMS
+                        Conformance Test.
+                     </p>
+                     <p class="stepText">
+                        Does the LMS support the ability for a student to
+                        experience a course (or SCOs within the course) in
+                        "browse" mode, "review" mode, or "normal" mode (i.e. The
+                        LMS supports the cmi.core.lesson_mode data model element
+                        and in addition supports the "browse", "normal" and
+                        "review" vocabularies for the element)?
+                        <br />
+                        <label>Yes</label>&nbsp;&nbsp;
+                        <input type="radio" id="mode" name="mode" checked />
+                        <br />
+                        <label>No</label>&nbsp;&nbsp;&nbsp;
+                        <input type="radio" id="mode" name="mode" />
+                     </p>
+
+                     <hr />
+
+                     <input type="button" id="creditModeContinue"
+                            name="creditModeContinue" value="Continue"
+                            onclick="cmContinue();" />
+
+                     <br />
+                     <hr />
+
+                     <div id="enrollStudent2Div" style="visibility: hidden">
+                     <p class="stepText">
+                        The student's name must be registered as <b>"Mary
+                        Learner"</b> (first name: Mary, last name: Learner).
+                     </p>
+                     </div>
+                     <div id="creditInstructionsDiv" style="visibility: hidden
+                                                            font-family: arial;
+                                                            font-size: 12px;">
+                     <p class="stepText">
+                        Assure that this test student is registered for this
+                        course and all of its SCOs for <b>"no-credit"</b> (i.e.
+                        a value of "no-credit" will be returned for the
+                        cmi.core.credit data model element).
+                     </p>
+                     </div>
+
+                     <br /><br />
+                     <div id="modeInstructionsDiv" style="visibility:hidden">
+                        <p class="stepText">
+                        Assure that this student is registered for this course
+                        such that the student experiences all SCOs in
+                        <b>"browse"</b> mode (i.e. a value of "browse" is
+                        returned by the LMS for the cmi.core.lesson_mode data
+                        model element).</p>
+                     </div>
+
+                     <div id="enrollStudent2Div2" style="visibility: hidden">
+                        <p class="stepText">
+                           Note:  It is permissible to create a "class", "session"
+                           or other type of student grouping if required by the LMS
+                           for the registration of the student for this course.
+                        </p>
+
+                        <p class="stepText">
+                           Enroll the student now, and then return here to provide
+                           the following information:
+                        </p>
+
+                        <hr  />
+
+                        <br />
+                        <p class="stepText">
+                           Did the LMS allow you to successfully enroll the student
+                           for the Test Course?
+                        </p>
+                        <label>Yes</label>&nbsp;&nbsp;&nbsp;
+                        <input type="radio" id="enroll2" name="enroll2" checked />
+
+                        <br />
+                        <label>No</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="radio" id="enroll2" name="enroll2"  />
+
+                        <br />
+
+                        <p>
+                           <input id="continueEnroll2" name="continueEnroll2"
+                                  type="button" value=Continue
+                                  onclick="enrollStudent2();" />
+                        </p>
+
+                        <hr />
+                     </div>
+
+                     <div id="enrollStudent2FailDiv" style="VISIBILITY: hidden">
+                     <p class="stepText">
+                        Please describe why the student could not be
+                        registered/enrolled in the test course using the "Add
+                        Comments" button in the log.
+                      </p>
+                     </div>
+                     <div id="enrollStudent2SuccessDiv"
+                          style="VISIBILITY: hidden">
+                        <p class="stepText">
+                           Please enter the Student Id assigned to the student
+                           by the LMS during enrollment:
+                           <br />
+                           <input type="TEXT" id="student2Id"
+                                  name="student2Id" />
+                        </p>
+                     </div>
+                     <div id="enrollStudent2CompleteDiv"
+                          style="VISIBILITY: hidden">
+                        <p>
+                           <input id="complete04" name="complete04"
+                                  type="button" value="Complete"
+                                  onclick="enrollStudent2Complete();" />
+                        </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <!-- ****************************************** -->
+               <!--STEP 5 -- START TEST COURSE I as JOE STUDENT-->
+               <!-- ****************************************** -->
+               <tr id="row_step_5" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">5 of 6</p>
+
+                     <div id="status_ok_5" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_5" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <h2 class="stepTitle">
+                        Take ADL SCORM Test Course I as Joe Student
+                     </h2>
+
+                     <p class="stepText">
+                        <strong>
+                           Please read the instructions for this step entirely
+                           before proceeding.
+                        </strong>
+                     </p>
+
+                     <p class="stepText">
+                        You will first log into the LMS using the information
+                        (username, password, etc...) that was previously
+                        created for the fictitious student, <b>Joe Student</b>.
+                     </p>
+                     <p class="stepText">
+                        After successfully logging into the LMS as Joe Student,
+                        begin taking ADL SCORM Test Course I.
+                     </p>
+                     <p class="stepText">
+                        If the LMS supports automatic sequencing of SCOs, the
+                        first SCO in the LMS Test course should be launched
+                        when you begin the course. If the LMS does NOT support
+                        automatic sequencing of SCOs, then manually select or
+                        navigate through each SCO in the sequence in which
+                        they are displayed using whatever mechanism is provided
+                        by the LMS (e.g. menu, back/next buttons, etc...).
+                     </p>
+                     <p class="stepText">
+                        Each SCO contained in the LMS Test course will perform
+                        a specific testing function.  Certain SCOs will prompt
+                        you for input at various stages of execution.  The final
+                        SCO in ADL SCORM Test Course I will provide an
+                        opportunity for "ad-hoc" LMS API testing.  This will
+                        allow you to issue API calls to the LMS in any order or
+                        manner you desire for the purpose of assessing the
+                        LMS's API implementation beyond the tests performed
+                        automatically by the preceding SCOs.
+                     </p>
+                     <p class="stepText">
+                        As the test progresses through each SCO, information
+                        about the actions being performed and their outcomes
+                        will be written to the test log in the adjacent frame
+                        to the right.  You will be able to view any errors that
+                        may be encountered, as well as the step-by-step
+                        progression of the test.  When all the SCOs of both
+                        courses have been completed, an indication of
+                        conformance or non-conformance will be displayed in the
+                        log frame.  You may print or save the log at any point
+                        during or at the completion of the test (provided you
+                        do so before closing the browser or navigating away
+                        from the log page.)
+                     </p>
+                     <p class="stepText">
+                        If a SCO encounters a problem communicating with the
+                        LMS, or an unexpected fatal error occurs and the
+                        testing software is not able to continue, the test will
+                        be stopped.  Whenever possible the test software will
+                        attempt to continue when conformance errors are
+                        encountered.
+                     </p>
+                     <p class="stepText">
+                        Please begin now and return here when Course I is
+                        complete.  After completing Course I press the "Course
+                        I Complete" button below.  You may abort the test at
+                        any time by pressing the "Abort" button below.
+                     </p>
+
+                     <p>
+                        <input id="complete05" name="complete05" type="button"
+                               value="Course I Complete"
+                               onclick="course1Complete();" />
+                        <input id="abort05" name="abort05" type="button"
+                               value="Abort Test Now" onclick="course1Abort();" />
+                     </p>
+                  </td>
+               </tr>
+
+               <!-- *********************************************-->
+               <!--STEP 6 -- START TEST COURSE II as MARY LEARNER-->
+               <!-- *********************************************-->
+               <tr id="row_step_6" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p class="stepCount">6 of 6</p>
+
+                     <div id="status_ok_6" style="VISIBILITY: hidden" >
+                        <img src="../images/smallcheck.gif" />
+                     </div>
+                     <div id="status_fail_6" style="VISIBILITY: hidden" >
+                        <img src="../images/smallstop.gif" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <h2 class="stepTitle">
+                        Take ADL SCORM Test Course II as Mary Learner
+                     </h2>
+
+                     <p class="stepText">
+                        <strong>
+                           Please read the instructions for this step entirely
+                           before proceeding.
+                        </strong>
+                     </p>
+                     <p class="stepText">
+                        You will first log into the LMS using the information
+                        (username, password, etc...) that was previously
+                        created for the fictitious student, <b>Mary Learner</b>.
+                     </p>
+                     <p class="stepText">
+                        After successfully logging in to the LMS as Mary
+                        Learner, begin taking ADL SCORM Test Course II.
+                     </p>
+                     <p class="stepText">
+                        If the LMS supports automatic sequencing of SCOs, the
+                        first SCO in the LMS Test course should be launched
+                        when you begin the course. If the LMS does NOT support
+                        automatic sequencing of SCOs, then manually select or
+                        navigate through each SCO in the sequence in which they
+                        are displayed using whatever mechanism is provided
+                        by the LMS (e.g. menu, back/next buttons, etc...).
+                     </p>
+                     <p class="stepText">
+                        Each SCO contained in the LMS Test course will perform
+                        a specific testing function.  Certain SCOs will prompt
+                        you for input at various stages of execution.  The
+                        final SCO in the course will provide an opportunity for
+                        "ad-hoc" LMS API testing.  This will allow you to issue
+                        API calls to the LMS in any order or manner you desire
+                        for the purpose of assessing the LMS's API
+                        implementation beyond the tests performed automatically
+                        by the preceding SCOs.
+                     </p>
+                     <p class="stepText">
+                        As the test progresses through each SCO, information
+                        about the actions being performed and their outcomes
+                        will be written to the test log in the adjacent
+                        frame to the right.  You will be able to view any
+                        errors that may be encountered, as well as the step-by-
+                        step progression of the test.  When the final SCO
+                        has been finished, an indication of conformance or
+                        non-conformance will be displayed in the log frame.
+                        &nbsp;You may print or save the log at any point during
+                        or at the completion of the test (provided you do so
+                        before closing the browser or navigating away from the
+                        log page.)
+                     </p>
+                     <p class="stepText">
+                        If a SCO encounters a problem communicating with the
+                        LMS, or an unexpected fatal error occurs and the testing
+                        software is not able to continue, the test will be
+                        stopped.  Whenever possible the test software will
+                        attempt to continue when conformance errors are
+                        encountered.
+                     </p>
+                     <p class="stepText">
+                        Please begin now and return here when Course II is
+                        complete.  After completing Course II press the "Course
+                        II Complete" button below to view the conformance status
+                        of the LMS.  You may abort the test at any time by
+                        pressing the "Abort" button below.
+                     </p>
+                     <p>
+                        <input id="complete06" name="complete06" type="button"
+                               value="Course II Complete"
+                               onclick="course2Complete();" />
+                        <input id="abort06" name="abort06" type="button"
+                               value="Abort Test Now"
+                               onclick="course2Abort();" />
+                     </p>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </form>
+   </body>
+</html>

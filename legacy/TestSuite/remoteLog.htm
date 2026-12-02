@@ -1,0 +1,499 @@
+<html>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT">
+      <meta http-equiv="Pragma" content="no-cache">
+
+      <title>Test Log</title>
+
+      <script type="text/javascript">
+      //variables to control the Test Suite Version
+      var adl;
+      var scorm;
+      var testsuite;
+      var testlog;
+      var logTitleText;
+
+      // Variables used to indicate which browser is being used
+      var isNav4 = false;
+      var isIE4 = false;
+
+      var allowUnload = false;
+
+      // Variable used to hold the contents of the Log for Netscape browsers
+      var navTempText = "";
+
+      // variable to hold the html content of the log
+      var htmlcontent;
+
+      // variable to hold the logReader applet object
+      var appObj;
+
+      //************************************************************************
+      // Function: initializeTest()
+      //
+      // Description:
+      //    This function initializes the testing procedures.  It determines
+      //    the appropriate browser and sets to variables accordingly.
+      //    If a supported browser is used the function begins the test.
+      //************************************************************************
+      function initializeTest()
+      {
+         appObj = document.logReader;
+
+         if (navigator.appVersion.charAt(0) == "4")
+         {
+            if (navigator.appName == "Netscape")
+            {
+                isNav4 = true;
+                setUp();
+             }
+             else if (navigator.appVersion.indexOf("MSIE") != -1)
+             {
+                isIE4 = true;
+             }
+             else
+             {
+                alert("Browser not supported");
+             }
+          }
+          else
+          {
+             alert("Browser not supported");
+          }
+
+          adl = "Advanced Distributed Learning (ADL)";
+          scorm = "Sharable Content Object Reference Model (SCORM&reg;) " +
+                  appObj.getSCORMVersion();
+          testsuite = "Test Suite " + appObj.getTestsuiteVersion();
+          testlog = appObj.getJarVersion() + " Log";
+
+          displayInterface();
+       }
+
+       //************************************************************************
+       // Function: displayInterface()
+       //
+       // Description:
+       //************************************************************************
+       function displayInterface()
+       {
+          logTitleText = "      <table class=\"logTitle\">\n";
+          logTitleText += "         <tr>\n";
+
+          if ( isIE4 )
+          {
+            logTitleText += "            <td>\n";
+          }
+          else
+          {
+             logTitleText += "            <td align=\"center\">\n";
+             logTitleText += "<font color=\"Purple\" face=\"Arial\" size=\"-1\">";
+          }
+
+          logTitleText += "               <strong>\n              ";
+          logTitleText += adl;
+          logTitleText += "\n               </strong>\n";
+
+          if ( ! isIE4 )
+          {
+             logTitleText += "</font>";
+          }
+
+          logTitleText += "            </td>\n";
+          logTitleText += "         </tr>\n";
+          logTitleText += "         <tr>\n";
+
+          if ( isIE4 )
+          {
+            logTitleText += "            <td>\n";
+          }
+          else
+          {
+             logTitleText += "            <td align=\"center\">\n";
+             logTitleText += "<font color=\"Purple\" face=\"Arial\" size=\"-1\">";
+          }
+
+          logTitleText += "               <strong>\n                 ";
+          logTitleText += scorm;
+          logTitleText += "\n             </strong>\n";
+
+          if ( ! isIE4 )
+          {
+             logTitleText += "</font>";
+          }
+
+          logTitleText += "            </td>\n";
+          logTitleText += "         </tr>\n";
+          logTitleText += "         <tr>\n";
+
+          if ( isIE4 )
+          {
+            logTitleText += "            <td>\n";
+          }
+          else
+          {
+             logTitleText += "            <td align=\"center\">\n";
+             logTitleText += "<font color=\"Purple\" face=\"Arial\" size=\"-1\">";
+          }
+
+          logTitleText += "               <strong>\n                 ";
+          logTitleText += testsuite;
+          logTitleText += "\n             </strong>\n";
+
+          if ( ! isIE4 )
+          {
+             logTitleText += "</font>";
+          }
+
+          logTitleText += "            </td>\n";
+          logTitleText += "         </tr>\n";
+          logTitleText += "         <tr>\n";
+
+          if ( isIE4 )
+          {
+            logTitleText += "            <td>\n";
+          }
+          else
+          {
+             logTitleText += "            <td align=\"center\">\n";
+             logTitleText += "<font color=\"Purple\" face=\"Arial\" size=\"-1\">";
+          }
+
+          logTitleText += "               <strong>\n                 ";
+          logTitleText += testlog;
+          logTitleText += "\n             </strong>\n";
+
+          if ( ! isIE4 )
+          {
+             logTitleText += "</font>";
+          }
+
+          logTitleText += "            </td>\n";
+          logTitleText += "         </tr>\n";
+          logTitleText += "      </table>\n";
+
+          if (isIE4)
+          {
+             logText.insertAdjacentHTML("BeforeEnd", logTitleText);
+          }
+          else
+          {
+             document.logTextLayer.document.write(logTitleText);
+             navTempText += logTitleText;
+          }
+       }
+
+       //************************************************************************
+       // Function: writeLogEntry
+       //
+       // Description:  This function is responsible for formatting and writing out
+       //  the log text to the Log.htm page.
+       //************************************************************************
+       function writeLogEntry(type, msg)
+       {
+          // the supported types are:
+          //      0 = informational (diagnostic, trace, etc.)
+          //      1 = warning
+          //      2 = conformance check passed
+          //      3 = conformance check failure
+          //      4 = test suite termination due to nonconformance or error
+          //      5 = subject is found to be conformant
+          //      other = display no icon and use default font.
+          //
+
+          var displayMsg = "";
+          if (type == 0)
+          {
+             displayMsg += "     <img src=\"images/smallinfo.gif\">" +
+                           "     <font style=\"font-size:15px;\" color=\"blue\">";
+          }
+          else if (type == 1)
+          {
+             displayMsg += "     <img src=\"images/smallwarning.gif\">" +
+                           "     <font style=\"font-size:15px;\" color=\"darkorange\">";
+          }
+          else if (type == 2)
+          {
+             displayMsg += "     <img src=\"images/smallcheck.gif\">" +
+                           "     <font style=\"font-size:15px;\" color=\"green\">";
+          }
+          else if (type == 3)
+          {
+             displayMsg += "     <img src=\"images/smallxuser.gif\">" +
+                           "     <font style=\"font-size:15px;\" color=\"red\">";
+          }
+          else if (type == 4)
+          {
+             displayMsg += "     <img src=\"images/smallstop.gif\">" +
+                           "     <font style=\"font-size:15px;\" color=\"red\">";
+          }
+          else if (type == 5)
+          {
+             displayMsg += "     <img src=\"../images/adl_tm_24x16.jpg\">" +
+                           "     <font style=\"font-size:15px;\" color=\"purple\">";
+          }
+          else
+          {
+             displayMsg += "     <font style=\"font-size:15px;\" color=\"black\">";
+          }
+
+          displayMsg += "&nbsp;&nbsp;&nbsp;" + msg + "</font>";
+
+          if (isIE4)
+          {
+             displayMsg += "<br>";
+             logText.insertAdjacentHTML("BeforeEnd", displayMsg);
+             logText.scrollIntoView(false);
+          }
+          else
+          {
+             displayMsg += "<br>";
+             document.logTextLayer.document.write(displayMsg);
+             navTempText += displayMsg;
+          }
+       }
+
+       //************************************************************************
+       // Function: exitLog()
+       //
+       // Description: This function stops the Log Reader and does any clean up
+       //   neccesary
+       //************************************************************************
+       function exitLog()
+       {
+          navTempText = "";
+       }
+
+       //***********************************************************************
+       // Function: printLog()
+       //
+       // Description:  Function used to print the Log contents
+       //***********************************************************************
+       //function printLog()
+       //{
+       //   if ( isIE4 )
+       //   {
+       //      print();
+       //   }
+       //   else
+       //   {
+       //     alert("Print is not yet implemented for Netscape");
+       //
+       //     appObj.printLogContent(navTempText);
+       //   }
+       //}
+
+       //************************************************************************
+       // Function: saveLog()
+       //
+       // Description:  Function used to save the Log contents
+       //************************************************************************
+       function saveLog()
+       {
+          var currentTime = new Date();
+          var hour = currentTime.getHours();
+          var min = currentTime.getMinutes();
+          var month = currentTime.getMonth();
+          // add one to the Month - JavaScript Months start 0 - Jan, 1 - Feb.
+          month = month + 1;
+          var date = currentTime.getDate()
+
+          // Build Default file name: Example - TestLog_7_12_1059.htm
+          var time = "TestLog_" + month + "_" + date + "_" + hour + min
+
+          if ( isIE4 )
+          {
+             readInLog();
+             document.logReader.saveLogContentIE(htmlcontent,time);
+          }
+          else
+          {
+             //the logged messages have already been appended in writeLogEntry()
+             navTempText += "   </body>\n</html>";
+
+             appObj.saveLogContentNS(navTempText);
+          }
+       }
+
+       //************************************************************************
+       // Function: readInLog()
+       //
+       // Description:
+       //  This function reads the contents of the log frame and
+       //  stores them in the "htmlcontent" variable
+       //************************************************************************
+       function readInLog()
+       {
+
+          htmlcontent = "<html>\n";
+          htmlcontent += "   <head>\n";
+          htmlcontent += "      <meta http-equiv=\"expires\" content=\"Tue, 20 Aug 1999 01:00:00 GMT\">\n";
+          htmlcontent += "      <meta http-equiv=\"Pragma\" content=\"no-cache\">\n\n";
+          htmlcontent += "      <title>Test Log</title>\n";
+          htmlcontent += "      <style>\n";
+          htmlcontent += "         table.logTitle\n";
+          htmlcontent += "         {\n";
+          htmlcontent += "            font-size: 12px;\n";
+          htmlcontent += "            font-family :  Arial, Helvetica, sans-serif;\n";
+          htmlcontent += "            color: Purple;\n";
+          htmlcontent += "            text-align: center;\n";
+          htmlcontent += "         }\n";
+          htmlcontent += "      </style>\n";
+          htmlcontent += "   </head>\n\n";
+          htmlcontent += "   <body>\n ";
+          //htmlcontent += logTitleText;
+
+          htmlcontent += logText.innerHTML;
+          htmlcontent += "   </body>\n</html>";
+       }
+
+       //************************************************************************
+       // Function: setUp()
+       //
+       // Description:  This function sets up the variable used to hold the Log's
+       //  content (if using Netscape)
+       //************************************************************************
+       function setUp()
+       {
+          navTempText = "<html>\n";
+          navTempText += "   <head>\n";
+          navTempText += "      <meta http-equiv=\"expires\" content=\"Tue, 20 Aug 1999 01:00:00 GMT\">\n";
+          navTempText += "      <meta http-equiv=\"Pragma\" content=\"no-cache\">\n\n";
+          navTempText += "      <title>Test Log</title>\n";
+          navTempText += "      <style>\n";
+          navTempText += "         table.logTitle\n";
+          navTempText += "         {\n";
+          navTempText += "            font-size: 12px;\n";
+          navTempText += "            font-family :  Arial, Helvetica, sans-serif;\n";
+          navTempText += "            color: Purple;\n";
+          navTempText += "            text-align: center;\n";
+          navTempText += "         }\n";
+          navTempText += "      </style>\n";
+          navTempText += "   </head>\n\n";
+          navTempText += "   <body>\n ";
+          navTempText += logTitleText;
+       }
+
+       //************************************************************************
+       // Function: clearLog()
+       //
+       // Description:  Function used to clear the log
+       //************************************************************************
+       function clearLog()
+       {
+          if (isIE4)
+          {
+             logText.innerHTML = "";
+          }
+          else
+          {
+             // Clear the log for Navigator
+          }
+       }
+
+       //************************************************************************
+       // Function: editLog()
+       //
+       // Description: Function used to edit the Log.
+       //************************************************************************
+       function editLog()
+       {
+          var logeditor = "";
+
+          if (isIE4)
+          {
+            logeditor = window.open("LogEditor.htm","LogEditor","HEIGHT=375,WIDTH=600");
+          }
+          else
+          {
+            logeditor = window.open("LogEditor.htm","LogEditor");
+          }
+       }
+
+       //************************************************************************
+       // Function: legendLog()
+       //
+       // Description: Function used to view a pop-up of the legend for the log.
+       //************************************************************************
+       function legendLog()
+       {
+         if (isIE4)
+          {
+            window.open("LogLegend.htm", "LogLegend", "height=325, width=420");
+          }
+          else
+          {
+            window.open("LogLegend.htm", "LogLegend");
+          }
+       }
+
+       </script>
+
+       <style>
+         table.logTitle
+         {
+            font-size: 12px;
+            font-family :  Arial, Helvetica, sans-serif;
+            color: Purple;
+            text-align: center;
+         }
+       </style>
+   </head>
+
+   <body onload="initializeTest();" onbeforeunload="exitLog();">
+
+      <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93"
+              width="1" height="1"
+codebase="http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0"
+              id="logReader">
+         <param name="name" value="logReader">
+         <param name="code" value="org/adl/util/LogReader.class">
+         <param name="type" value="application/x-java-applet;version=1.3">
+         <param name="mayscript" value="true">
+         <param name="scriptable" value="true">
+         <param name="archive" value="testsuite.jar">
+
+         <comment>
+
+            <applet code = "org/adl/util/LogReader.class"
+                    archive = "testsuite.jar"
+                    name = "logReader"
+                    id = "logReader"
+                    width = "1"
+                    height = "1"
+                    mayscript = "true">
+            </applet>
+
+         </comment>
+      </object>
+
+      <table border="0">
+         <tr>
+            <!-- requirement removed by CCB
+            <td>
+               <a href="javascript:printLog();">Print Log</a>
+            </td>
+            <td>&nbsp;&nbsp;&nbsp;</td>
+            -->
+            <td>
+               <a href="javascript:saveLog();">Save Log</a>
+            </td>
+            <td>&nbsp;&nbsp;&nbsp;</td>
+            <td>
+               <a href="javascript:editLog();">Add Comments</a>
+            </td>
+            <td>&nbsp;&nbsp;&nbsp;</td>
+            <td>
+               <a href="javascript:legendLog();">Log Legend</a>
+            </td>
+         </tr>
+      </table>
+
+      <br />
+
+      <layer name="logTextLayer" id="logTextLayer"
+             left="10" top="80" width="300" height="10000">
+          <div id="logText" />
+      </layer>
+   </body>
+</html>

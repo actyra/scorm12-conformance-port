@@ -175,6 +175,34 @@ byte-identical), from `org.adl.util.LogReader`, `LogReaderThread` and `LogWriter
 - Not recorded: text outside ASCII. Sender and reader both used the platform's charset, so what survived
   depended on the tester's machine.
 
+## The log page, ported
+
+- Ported in `src/lms/log-reader.ts`:
+  - `readLines` splits what was sent as `readLine` split it.
+  - `routeLine` and `runReader` route lines and record where and why the reader stopped, with what it never read.
+  - `summaryEval` builds the string the page evaluated; `transformMessage` and `LOG_FILE_HEADER` make the log file.
+  - `logPageEntry` is the log page's `writeLogEntry`, and `wizardLogDate` the wizard's file date.
+  - `decodeEval` gives what a browser's eval showed for a screen line, or null where it would not have
+    shown the text.
+- `test/lms-log-reader.test.ts` holds the port to the original three ways:
+  - the Java classes, through `log-reader-golden.json`;
+  - the log page's own `writeLogEntry`, cut from `legacy/TestSuite/remoteLog.htm` and run, for 72 type and
+    message pairs;
+  - a real eval in sloppy mode for 75 screen lines, including every escape form, malformed escapes and raw quotes.
+- Ten planted faults each fail a check:
+  - splitting only at LF;
+  - type 6 sent to the file;
+  - type 6 shown as 6;
+  - types compared as strings on the log page;
+  - the wrong icon for type 3;
+  - reading on past an empty line;
+  - an unknown escape keeping its backslash;
+  - today's `getYear`;
+  - the header's `&nbsp` normalised;
+  - a raw quote decoded as if escaped.
+- Left out: `transformMessage`'s branches for types 4 and 5. Those types always go to the screen, so the
+  branches can never run (a planted fault in one survived for that reason).
+
 ## The session's lifetime
 
 - `initializeSession` is called once, by the suite's wizard (`LMSRTEInstructions.htm:161`), directly after
