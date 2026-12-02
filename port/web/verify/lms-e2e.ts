@@ -258,12 +258,15 @@ on("Page.javascriptDialogOpening", (p, sessionId) => {
 /** One session per page: setDiscoverTargets also reports pages that already exist, so a second attach would
  * deliver every dialog twice (and a doubled "next" would skip a SCO). */
 const attaching = new Map<string, Promise<string>>();
+/** every target's last reported address, attached or not */
+const latestUrl = new Map<string, string>();
 function attach(targetId: string, url: string): Promise<string> {
   const known = attaching.get(targetId);
   if (known) return known;
   const p = (async () => {
     const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
-    pages.set(targetId, { session: sessionId, url });
+    // an address change reported while attaching would otherwise be lost
+    pages.set(targetId, { session: sessionId, url: latestUrl.get(targetId) ?? url });
     await cdp("Page.enable", {}, sessionId);
     await cdp("Runtime.enable", {}, sessionId);
     await cdp("Network.enable", {}, sessionId);
@@ -284,6 +287,7 @@ on("Target.targetCreated", (p) => {
   if ((t.type === "page" || (crossSite && t.type === "iframe")) && !pages.has(t.targetId)) void attach(t.targetId, t.url).catch(() => undefined);
 });
 on("Target.targetInfoChanged", (p) => {
+  latestUrl.set(p.targetInfo.targetId, p.targetInfo.url);
   const page = pages.get(p.targetInfo.targetId);
   if (page) page.url = p.targetInfo.url;
 });
@@ -338,12 +342,19 @@ try {
   const player = `${origin}/harness.html${query}`;
   if (crossSite) {
     await cdp("Page.navigate", { url: `${lmsOrigin}/host.html?player=${encodeURIComponent(player)}` }, top);
-    const end = Date.now() + 15000;
+    // Chrome's current list, not the events: a frame target is announced before its address is known, and the
+    // event with the address can come before the attach that would record it
+    const end = Date.now() + 30000;
+    let seen: { targetId: string; type: string; url: string }[] = [];
     while (!harness && Date.now() < end) {
-      harness = [...pages.values()].find((p) => p.url.startsWith(`${origin}/harness.html`))?.session ?? "";
-      if (!harness) await sleep(100);
+      seen = (await cdp("Target.getTargets")).targetInfos;
+      const frame = seen.find((t) => t.type === "iframe" && t.url.startsWith(`${origin}/harness.html`));
+      if (frame) {
+        harness = await attach(frame.targetId, frame.url);
+        pages.get(frame.targetId)!.url = frame.url;
+      } else await sleep(100);
     }
-    if (!harness) throw new Error("the player frame on the content site did not appear as a target of its own");
+    if (!harness) throw new Error(`the player frame on the content site did not appear as a target of its own; targets: ${JSON.stringify(seen.map((t) => [t.type, t.url]))}; top page: ${JSON.stringify(await evaluate(top, "location.href + ' ' + document.readyState + ' ' + document.body.innerHTML.slice(0, 200)").catch((e: Error) => e.message))}`);
   } else {
     harness = top;
     await cdp("Page.navigate", { url: player }, harness);
