@@ -94,7 +94,8 @@ category or element; an empty element has no check, so the value is judged "fals
 - The port gives the original's result or exception on every call and the original's log lines in every
   scenario (`test/lms-session.test.ts`). Seven planted faults (fresh session on every `initializeSession`, a
   cached session, the optional checks swapped, `setCurrentSCO` leaving the other course's index, statuses
-  compared without case, no "WARNING: " prefix, a null text sent as "null") each fail it.
+  compared without case, no "WARNING: " prefix, a null text sent as "null") each fail it
+  (`npm run mutate:lms -- session`).
 
 Findings the port keeps:
 
@@ -189,7 +190,7 @@ byte-identical), from `org.adl.util.LogReader`, `LogReaderThread` and `LogWriter
   - the log page's own `writeLogEntry`, cut from `legacy/TestSuite/remoteLog.htm` and run, for 72 type and
     message pairs;
   - a real eval in sloppy mode for 75 screen lines, including every escape form, malformed escapes and raw quotes.
-- Ten planted faults each fail a check:
+- Ten planted faults each fail a check (`npm run mutate:lms -- log-reader`):
   - splitting only at LF;
   - type 6 sent to the file;
   - type 6 shown as 6;
@@ -293,7 +294,11 @@ once per fault switch (13 runs), each in a fresh headless Chrome; CI runs the se
   `I_SCO3`, so the course is part of the key.
 
 `test/lms-harness-runtime.test.ts` checks these rules. 24 faults planted one at a time in the runtime were all
-caught (the script is described in the PR, not kept in the repo).
+caught (`npm run mutate:lms -- runtime`).
+
+`scripts/mutate-lms.ts` holds every planted fault this file counts, 69 in all: the session (7), the log reader
+(10), the applet stand-in (8), the test console and course build (17), this runtime (24) and the driver (3).
+Each source file is put back after its fault. `npm run mutate:lms` runs them all; it is not part of CI.
 
 ### How the run goes
 
@@ -348,7 +353,8 @@ Each switch breaks one rule in the stand-in's adapter layer and leaves ADL's dat
 
 Each run must reach its verdict and name its fault with the lines in `EXPECT`, and no other warning or failure
 may appear. Three planted wrong expectations (a wrong category, a verdict reader that cannot see RTE1, and a
-mandatory element counted as optional) each made the run fail and name the cause.
+mandatory element counted as optional) each made the run fail and name the cause
+(`npm run mutate:lms -- driver`).
 
 ### Findings about ADL's test
 
