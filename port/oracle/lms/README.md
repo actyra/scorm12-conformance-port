@@ -112,6 +112,32 @@ Findings the port keeps:
   and carries on with the defaults. The port counts these reads (`readFailures`) so the course can say so
   instead of carrying on.
 
+## Argument types at the call sites
+
+From `applet-calls.ts --tsv` over the courses and the suite's pages (2026-12-01):
+
+- No page calls `getLMSRTESco`, so no page calls Java methods on an object the applet returns.
+- Every `int` argument is a number literal (`testLaunch(1, 3)`), a sum or difference of one (`sco-1`), or an
+  `int` the applet itself returned (`counter` from `getCourseOneCurrentSCOIndex()`, then `counter++`;
+  `visit` from `getCurrentSCOLaunchCount()`). Every `boolean` argument is `true` or `false`.
+- `String` arguments are literals, strings built by concatenation, form field values (`inst.student1Id.value`),
+  and, for `verifyElementType`, the element name and **whatever the LMS under test returned from
+  `LMSGetValue`**. That last one is the only value whose type the suite does not control.
+- So the stand-in converts only what the pages need, and refuses any other conversion with an error naming it.
+  For a `String` parameter it takes null and undefined as Java `null` (which the type check reads as ""), and
+  a number or boolean as its JavaScript string. **This is an assumption.** How IE's Java plug-in converted
+  these was not found: Oracle's LiveConnect page refused the fetch (HTTP 403), and the WebKit and Mozilla
+  LiveConnect 3 tests describe other browsers. The choice decides some verdicts: for `cmi.core.score.raw`,
+  `entry`, `exit`, `session_time`, `total_time` and the `student_data` elements, "" passes the type check and
+  the string "undefined" fails it. The stand-in lists every call that relied on the assumption.
+
+## The session's lifetime
+
+- `initializeSession` is called once, by the suite's wizard (`LMSRTEInstructions.htm:161`), directly after
+  `deleteSession` (`:160`), on the "continue" button. `deleteSession` clears `sessionInitialized`, so on that
+  path the static flag always lets the fresh session through. No course page calls either method. So whether
+  the flag lasts for one Java runtime (the original) or one page (the port) changes nothing the suite does.
+
 ## What this means for the port
 
 - The session moves from `\lmsrte` to the browser's storage on the LMS's content site, with a session file as
