@@ -26,7 +26,8 @@ This folder holds unmodified copies of the original ADL software that the TypeSc
 | `CTS1_2_7STSetup.exe` | ADL's original Windows installer for the suite (May 2004) | Installs the complete original suite (applet pages, LMS test courses, Content Package and Metadata tests) to run it as it shipped. See `../docs/running-the-original-suite-in-edge-ie-mode.md` |
 | `testsuite.jar` | The suite's Java code, taken unmodified from the installer's cabinet (byte-identical to the copy the installer puts in `ADL/TestSuite1_2_7/TestSuite/`) | Lets the oracle scripts run the original logic directly, without installing anything |
 | `SCORM1_2_TestSuite1_2_7ST_ReadMe.htm` | ADL's original ReadMe | Holds the suite's license (section VI), installation notes and revision history. The license requires its notice to travel with every copy |
-| `SHA256SUMS` | SHA-256 checksums of the three files above | Lets you confirm the files are the unmodified originals (`sha256sum -c SHA256SUMS`) |
+| `TestSuite/LMSRTE/LMSRTEInstructions.htm`, `TestSuite/remoteLog.htm`, `TestSuite/css/CPTS_Styles.css`, `TestSuite/images/small{check,stop,info,warning,xuser}.gif` | The LMS Run-Time Environment test's wizard page, its log page, the stylesheet and the log icons, taken unmodified from the installer's cabinet (byte-identical to the copies the installer puts in `ADL/TestSuite1_2_7/TestSuite/`, at the same paths) | The ported LMS test ships the wizard page with named, checked patches applied (`../port/oracle/lms/README.md`), and its tests run the log page's own `writeLogEntry` against the port |
+| `SHA256SUMS` | SHA-256 checksums of the files above | Lets you confirm the files are the unmodified originals (`sha256sum -c SHA256SUMS`) |
 
 The 2005 Sun Java 1.3.1 runtime installer that sat next to these files in the original download set is **not**
 included. Nothing here needs it, because the suite was verified running on a Java 8 plug-in. It is also third-party
