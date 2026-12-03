@@ -1,0 +1,40 @@
+<html>
+<head>
+<title>LMS live probe</title>
+<script language="JAVASCRIPT">
+// Probe for a live run of ADL's LMS test: (1) does the course's applet start here, in Edge's IE mode, and
+// answer a read-only call; (2) does a synchronous request from this page reach a loopback server.
+var lines = [];
+function note(k, v) { lines.push(k + "=" + v); }
+function sync(url, body) {
+  var x = new XMLHttpRequest();
+  x.open("POST", url, false);
+  x.send(body);
+  return x.status + " " + x.responseText;
+}
+function probe() {
+  note("documentMode", document.documentMode);
+  note("userAgent", navigator.userAgent);
+  try { note("applet.getStudentName(0)", String(lmsRTEApplet.getStudentName(0))); }
+  catch (e) { note("applet.getStudentName(0)", "THROWS " + (e.message || e)); }
+  try { note("syncXHR", sync("http://127.0.0.1:8766/ping", "hello")); }
+  catch (e) { note("syncXHR", "THROWS " + (e.message || e)); }
+  document.getElementById("out").innerText = lines.join("\n");
+  try { sync("http://127.0.0.1:8766/report", lines.join("\n")); } catch (e) { }
+}
+</script>
+</head>
+<body onload="window.setTimeout(probe, 4000);">
+<object classid=clsid:8AD9C840-044E-11D1-b3e9-00805F499D93
+codebase="http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0"
+height="1"  width="1" id=lmsRTEApplet>
+<param name="name" value="lmsRTEApplet">
+<param name="code" value="org/adl/testsuite/rte/lms/LMSRTEApplet.class">
+<param name="type" value="application/x-java-applet;version=1.3">
+<param name="mayscript" value="true">
+<param name="scriptable" value="true">
+<param name="archive" value="LMSTestCourse.jar">
+</object>
+<pre id="out">probing in 4 s</pre>
+</body>
+</html>
