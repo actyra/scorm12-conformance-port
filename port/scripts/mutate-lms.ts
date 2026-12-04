@@ -2,7 +2,7 @@
  * Plants faults one at a time and checks that the tests catch each one: the evidence behind the planted-fault
  * counts in oracle/lms/README.md and the LMS pull requests. Not run in CI (the driver set starts Chrome).
  *
- *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|driver|origins|all]
+ *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|driver|origins|extra|all]
  *
  * session:    the applet's port (src/lms/session.ts), against test/lms-session.test.ts.
  * log-reader: the log page and its reader (src/lms/log-reader.ts), against test/lms-log-reader.test.ts.
@@ -16,6 +16,9 @@
  * origins:    the shipped LMS pages (the SCO bar, the console, the session file), for the cross-site and
  *             lost-session runs. Each mutation is built into scratch copies of both courses (the site is not
  *             touched), then the driver runs on them in that mode; caught when the run fails naming the cause.
+ * extra:      the port's extra-checks course (src/lms/extra-checks.ts, web/lms/extra-page.ts). Each mutation is
+ *             built into a scratch copy of the course, then web/verify/lms-extra-e2e.ts runs on it; caught when
+ *             the run fails naming the cause.
  *
  * Each source file is restored after its mutation, and on Ctrl+C. Exit code 1 if any mutation survived or did
  * not apply.
@@ -162,6 +165,38 @@ const ORIGINS: OriginMutation[] = [
     find: "if (sharesStorageWithOpener(s) === \"no\") {", replace: "if (sharesStorageWithOpener(s) === \"never\") {" },
 ];
 
+/**
+ * A mutation of the port's extra-checks course (src/lms/extra-checks.ts, web/lms/extra-page.ts): the course is
+ * rebuilt with it into a scratch folder and web/verify/lms-extra-e2e.ts runs on it; `cause` must appear in the
+ * failure.
+ */
+interface ExtraMutation extends Mutation {
+  cause: string;
+}
+const XC = "src/lms/extra-checks.ts";
+const XP = "web/lms/extra-page.ts";
+const PASSED = "passed: got.value === expected && got.error === \"0\"";
+const EXTRA: ExtraMutation[] = [
+  { id: "x1 an empty entry passes as resume", file: XC, cause: "entry-never-resume: check resume passed, expected it to fail",
+    find: PASSED, replace: "passed: (got.value === expected || (id === \"resume\" && got.value === \"\")) && got.error === \"0\"" },
+  { id: "x2 \"not attempted\" passes as a kept status", file: XC, cause: "status-not-kept: check status-incomplete-kept passed, expected it to fail",
+    find: PASSED, replace: "passed: (got.value === expected || got.value === \"not attempted\") && got.error === \"0\"" },
+  { id: "x3 launch 1 exits with logout, not suspend", file: XC, cause: "clean: check resume failed, expected it to pass",
+    find: "{ element: \"cmi.core.exit\", value: \"suspend\" },", replace: "{ element: \"cmi.core.exit\", value: \"logout\" }," },
+  { id: "x4 launch 2 does not set completed", file: XC, cause: "clean: check status-completed-kept failed, expected it to pass",
+    find: "export const SECOND_WRITES: readonly Write[] = [{ element: \"cmi.core.lesson_status\", value: \"completed\" }];", replace: "export const SECOND_WRITES: readonly Write[] = [];" },
+  { id: "x5 no record taken as launch 1 whatever the entry", file: XC, cause: "record removed after launch 1: the page ended in",
+    find: "if (entry.value !== \"ab-initio\" || entry.error !== \"0\") {", replace: "if (false) {" },
+  { id: "x6 browse mode not refused", file: XC, cause: "first launch in browse mode: the page ended in",
+    find: "if (mode.value === \"browse\") {", replace: "if (mode.value === \"browsed\") {" },
+  { id: "x7 the page marks every check passed", file: XP, cause: "entry-never-resume: the page shows",
+    find: "li.className = c.passed ? \"passed\" : \"failed\";", replace: "li.className = \"passed\";" },
+  { id: "x8 one press removes the record", file: XP, cause: "start again: one press removed the record",
+    find: "if (resetButton.dataset.armed !== \"yes\") {", replace: "if (false) {" },
+  { id: "x9 a damaged record is judged", file: XP, cause: "damaged record: the page",
+    find: "if (stored === \"damaged\") {", replace: "if (stored === null && stored !== null) {" },
+];
+
 const restore = new Map<string, string>();
 function restoreAll(): void {
   for (const [path, text] of restore) writeFileSync(path, text);
@@ -275,6 +310,43 @@ async function runOrigins(): Promise<void> {
   }
 }
 
+async function runExtra(): Promise<void> {
+  const { writeExtraCourse } = await import("./build-lms-extra.ts");
+  const scratch = mkdtempSync(join(tmpdir(), "scorm12-mutate-extra-"));
+  try {
+    for (const m of EXTRA) {
+      total++;
+      const path = join(port, m.file);
+      const orig = readFileSync(path, "utf8");
+      let next: string;
+      try {
+        next = mutated(orig, m.find, m.replace);
+      } catch (e) {
+        bad.push(m.id);
+        console.log(`${m.id}: NOT APPLIED (${(e as Error).message})`);
+        continue;
+      }
+      const courses = join(scratch, m.id.split(" ")[0]!);
+      restore.set(path, orig);
+      writeFileSync(path, next);
+      try {
+        writeExtraCourse(courses);
+      } finally {
+        writeFileSync(path, orig);
+        restore.delete(path);
+      }
+      const r = node(["web/verify/lms-extra-e2e.ts", "--courses", courses]);
+      const out = (r.stdout ?? "") + (r.stderr ?? "");
+      const caught = r.status !== 0 && out.includes(m.cause);
+      if (!caught) bad.push(m.id);
+      const line = out.split("\n").find((l) => l.includes(m.cause)) ?? out.split("\n").find((l) => l.trim().startsWith("- ")) ?? "";
+      console.log(`${m.id}: ${caught ? "caught" : "SURVIVED"}${line ? ": " + line.trim().slice(0, 160) : ""}`);
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
 const UNIT_SETS: Record<string, [Mutation[], string]> = {
   session: [SESSION, "test/lms-session.test.ts"],
   "log-reader": [LOG_READER, "test/lms-log-reader.test.ts"],
@@ -283,8 +355,8 @@ const UNIT_SETS: Record<string, [Mutation[], string]> = {
   runtime: [RUNTIME, "test/lms-harness-runtime.test.ts"],
 };
 const which = process.argv[2] ?? "all";
-if (!(which in UNIT_SETS) && which !== "driver" && which !== "origins" && which !== "all") {
-  console.error(`usage: mutate-lms.ts [${[...Object.keys(UNIT_SETS), "driver", "origins", "all"].join("|")}]`);
+if (!(which in UNIT_SETS) && which !== "driver" && which !== "origins" && which !== "extra" && which !== "all") {
+  console.error(`usage: mutate-lms.ts [${[...Object.keys(UNIT_SETS), "driver", "origins", "extra", "all"].join("|")}]`);
   process.exit(2);
 }
 try {
@@ -301,6 +373,10 @@ try {
   if (which === "origins" || which === "all") {
     console.log("--- origins (the shipped LMS pages, rebuilt into scratch courses; web/verify/lms-e2e.ts in Chrome)");
     await runOrigins();
+  }
+  if (which === "extra" || which === "all") {
+    console.log("--- extra (the port's extra-checks course, rebuilt into scratch; web/verify/lms-extra-e2e.ts in Chrome)");
+    await runExtra();
   }
 } finally {
   restoreAll();

@@ -1,0 +1,186 @@
+/**
+ * extra/extra.js, the script of the port's extra-checks SCO (ExtraLMSChecks.zip, built by
+ * scripts/build-lms-extra.ts). What each launch checks and why: src/lms/extra-checks.ts.
+ *
+ * On load: find the LMS's API, LMSInitialize, read the five elements, decide the launch from the course's
+ * record in this browser, make the launch's writes, LMSCommit, store the record, LMSFinish, and show the
+ * results and what to do next. It shows no pop-up dialog; everything is on the page.
+ *
+ * document.body.dataset.state tells a driver where the page stopped: "launched-1", "launched-2",
+ * "launched-3", "done", "refused", "no-api" or "failed".
+ */
+import {
+  EXTRA_KEY, LAUNCHES, READ_ELEMENTS, CHECK_TITLES, planLaunch, recordLaunch, finished, parseRecord, summarize, checkLine,
+  type ExtraRecord, type Readings, type WriteResult,
+} from "../../src/lms/extra-checks.ts";
+
+interface Api {
+  LMSInitialize(arg: string): unknown;
+  LMSFinish(arg: string): unknown;
+  LMSGetValue(element: string): unknown;
+  LMSSetValue(element: string, value: string): unknown;
+  LMSCommit(arg: string): unknown;
+  LMSGetLastError(): unknown;
+}
+
+/** SCORM 1.2 RTE 3.3.6.1: the LMS's API object is named API, in a window above the SCO or in the opener's */
+function apiIn(start: Window | null): Api | null {
+  let w = start;
+  for (let i = 0; w !== null && i < 10; i++) {
+    try {
+      const api = (w as unknown as { API?: Api }).API;
+      if (api) return api;
+    } catch {
+      // a window on another origin: the API cannot be there for this SCO
+    }
+    if (w.parent === w) break;
+    w = w.parent;
+  }
+  return null;
+}
+
+function findApi(): Api | null {
+  return apiIn(window) ?? apiIn(window.opener as Window | null);
+}
+
+const statusEl = document.getElementById("status")!;
+const nextEl = document.getElementById("next")!;
+const checksEl = document.getElementById("checks")!;
+const callsEl = document.getElementById("calls")!;
+const resetButton = document.getElementById("reset") as HTMLButtonElement;
+
+function setState(state: string, status: string, next: string): void {
+  document.body.dataset.state = state;
+  statusEl.textContent = status;
+  nextEl.textContent = next;
+}
+
+function showChecks(record: ExtraRecord | null): void {
+  const s = summarize(record);
+  checksEl.replaceChildren(
+    ...s.checks.map((c) => {
+      const li = document.createElement("li");
+      li.className = c.passed ? "passed" : "failed";
+      li.textContent = checkLine(c);
+      return li;
+    }),
+  );
+}
+
+function logCall(text: string): void {
+  const li = document.createElement("li");
+  li.textContent = text;
+  callsEl.append(li);
+}
+
+let storage: Storage | null = null;
+try {
+  storage = window.localStorage;
+  storage.getItem(EXTRA_KEY);
+} catch {
+  storage = null;
+}
+
+resetButton.addEventListener("click", () => {
+  if (resetButton.dataset.armed !== "yes") {
+    resetButton.dataset.armed = "yes";
+    resetButton.textContent = "Press again to remove this browser's record of the extra checks";
+    return;
+  }
+  storage?.removeItem(EXTRA_KEY);
+  resetButton.dataset.armed = "";
+  resetButton.textContent = "Start again in this browser";
+  showChecks(null);
+  setState(
+    "reset",
+    "This browser's record of the extra checks was removed.",
+    "Have the LMS start a new attempt of this course for the learner (or enroll a learner who has never taken it), then launch it. That launch is launch 1 of 3.",
+  );
+});
+
+function run(): void {
+  if (storage === null) {
+    setState("failed", "This browser does not let this page keep data, so the extra checks cannot count the launches.", "Allow this site to keep data, or use another browser.");
+    return;
+  }
+  const api = findApi();
+  if (api === null) {
+    setState("no-api", "No SCORM 1.2 API was found above this page.", "Launch this course from the LMS.");
+    return;
+  }
+  const call = (name: string, f: () => unknown): string => {
+    const v = String(f());
+    logCall(`${name} returned "${v}"`);
+    return v;
+  };
+  const lastError = (): string => String(api.LMSGetLastError());
+  const init = call('LMSInitialize("")', () => api.LMSInitialize(""));
+  if (init !== "true") {
+    setState("failed", `LMSInitialize("") returned "${init}" (error ${lastError()}). The extra checks did not run.`, "ADL's test reports that kind of failure.");
+    return;
+  }
+  const readings = {} as Readings;
+  for (const e of READ_ELEMENTS) {
+    const value = call(`LMSGetValue("${e}")`, () => api.LMSGetValue(e));
+    readings[e] = { value, error: lastError() };
+  }
+  const stored = parseRecord(storage.getItem(EXTRA_KEY));
+  if (stored === "damaged") {
+    call('LMSFinish("")', () => api.LMSFinish(""));
+    setState("refused", "This browser's record of the extra checks is damaged, so the launches cannot be counted. Nothing was written to the LMS.", 'Use "Start again in this browser" below.');
+    return;
+  }
+  const plan = planLaunch(stored, readings);
+  if (plan.kind === "refuse") {
+    call('LMSFinish("")', () => api.LMSFinish(""));
+    showChecks(stored);
+    setState("refused", plan.reason, "");
+    return;
+  }
+  if (plan.kind === "done") {
+    call('LMSFinish("")', () => api.LMSFinish(""));
+    showChecks(stored);
+    const s = summarize(stored);
+    setState("done", `All ${LAUNCHES} launches were made earlier. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`, "Nothing more to do. Nothing was written to the LMS in this launch.");
+    return;
+  }
+  const writes: WriteResult[] = plan.writes.map((w) => {
+    const returned = call(`LMSSetValue("${w.element}", "${w.value}")`, () => api.LMSSetValue(w.element, w.value));
+    return { ...w, returned, error: lastError() };
+  });
+  const commit = call('LMSCommit("")', () => api.LMSCommit(""));
+  let record = recordLaunch(stored, readings, plan, writes, commit);
+  storage.setItem(EXTRA_KEY, JSON.stringify(record));
+  const finish = call('LMSFinish("")', () => api.LMSFinish(""));
+  record = finished(record, finish);
+  storage.setItem(EXTRA_KEY, JSON.stringify(record));
+  showChecks(record);
+  if (plan.launch < LAUNCHES) {
+    setState(
+      `launched-${plan.launch}`,
+      `Launch ${plan.launch} of ${LAUNCHES} is done.`,
+      "Leave this course, log out of the LMS, log in again as the same learner, and launch this course again. Use this same browser.",
+    );
+    return;
+  }
+  const s = summarize(record);
+  setState(
+    "launched-3",
+    `Launch ${LAUNCHES} of ${LAUNCHES} is done. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`,
+    "Nothing more to do.",
+  );
+}
+
+// the titles of the checks, before any has run
+document.getElementById("plan")!.replaceChildren(
+  ...Object.values(CHECK_TITLES).map((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    return li;
+  }),
+);
+try {
+  run();
+} catch (e) {
+  setState("failed", `The extra checks stopped: ${e instanceof Error ? e.message : String(e)}`, "If an LMS call threw this, the LMS's API is at fault; ADL's test checks the API itself.");
+}

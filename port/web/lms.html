@@ -95,6 +95,28 @@
       <strong>Save session file</strong> and <strong>Load session file</strong>, in the console and in the bar on each course page.</p>
   </section>
 
+  <section class="panel" aria-labelledby="extra-title">
+    <h2 id="extra-title">Two extra checks (optional, not part of ADL's verdict)</h2>
+    <p>ADL's test never checks two things the SCORM 1.2 Run-Time Environment asks of an LMS: that a SCO which left with
+      <code>cmi.core.exit</code> "suspend" gets <code>cmi.core.entry</code> "resume" when it is launched again, and that
+      <code>cmi.core.lesson_status</code> is kept from one launch to the next. An LMS can fail both and still be rated conformant.
+      This port's own one-page course checks both. It is not ADL's, and its results do not change ADL's verdict.</p>
+    <div class="downloads">
+      <a href="lms/ExtraLMSChecks.zip" download>Extra LMS checks (.zip)</a>
+    </div>
+    <ol class="steps">
+      <li>Import <code>ExtraLMSChecks.zip</code> as a SCORM 1.2 course and enroll a learner who has never taken it, in normal mode
+        (not browse).</li>
+      <li>Log in as that learner and launch the course. The page says <em>Launch 1 of 3 is done</em>.</li>
+      <li>Leave the course, log out of the LMS, log in again as the same learner and launch it again: that is launch 2. Do the same once
+        more for launch 3. Use the same browser throughout. After launch 3 the page shows each check as PASSED or FAILED, with the rule
+        it comes from.</li>
+    </ol>
+    <p class="note">The page counts the launches in this browser's storage, not from what the LMS says, because what the LMS says is
+      what is being checked. If the count and the LMS cannot both be right (another browser, another learner, the storage cleared),
+      the page judges nothing, writes nothing to the LMS and says why.</p>
+  </section>
+
   <section class="panel" aria-labelledby="diff-title">
     <h2 id="diff-title">How this differs from the original</h2>
     <ul>

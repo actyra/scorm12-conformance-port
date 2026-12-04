@@ -23,10 +23,16 @@ interface Course {
   items: CourseItem[];
 }
 
-/** The wizard's steps 3 and 4: Joe Student takes Course I for credit, Mary Learner Course II for no-credit in browse mode. */
+/**
+ * The wizard's steps 3 and 4: Joe Student takes Course I for credit, Mary Learner Course II for no-credit in
+ * browse mode. x1 and x2 are the port's extra-checks course (web/verify/lms-extra-e2e.ts), taken in normal
+ * mode and, to see it refused, in browse mode.
+ */
 export const LEARNERS: Record<string, Learner> = {
   c1: { id: "JOE-STUDENT-01", name: "Student, Joe", credit: "credit", lessonMode: "normal" },
   c2: { id: "MARY-LEARNER-01", name: "Learner, Mary", credit: "no-credit", lessonMode: "browse" },
+  x1: { id: "EXTRA-NORMAL-01", name: "Normal, Extra", credit: "credit", lessonMode: "normal" },
+  x2: { id: "EXTRA-BROWSE-01", name: "Browse, Extra", credit: "credit", lessonMode: "browse" },
 };
 
 const params = new URLSearchParams(location.search);

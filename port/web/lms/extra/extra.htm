@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extra LMS checks: resume and lesson status</title>
+<style>
+  body { margin: 0 auto; max-width: 52rem; padding: 1rem 1.25rem; font: 15px/1.5 system-ui, sans-serif; color: #1b1b1b; background: #fff; }
+  h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+  .sub { margin: 0 0 1rem; color: #555; }
+  #status { font-weight: 600; }
+  #next { margin-top: .25rem; }
+  ol, ul { padding-left: 1.4rem; }
+  li.passed::marker { color: #1a7f37; }
+  li.failed { color: #b42318; }
+  details { margin-top: 1rem; }
+  button { font: inherit; padding: .35rem .8rem; margin-top: 1rem; }
+  footer { margin-top: 1.5rem; color: #666; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Extra LMS checks: resume and lesson status</h1>
+<p class="sub">From the SCORM 1.2 conformance port, not from ADL. ADL's LMS test does not make these two checks, and their results are
+  not part of ADL's verdict. Launch this one SCO three times, as the same learner, in the same browser.</p>
+<p id="status">Starting...</p>
+<p id="next"></p>
+<h2>Results</h2>
+<ul id="checks"></ul>
+<details>
+  <summary>What the three launches check</summary>
+  <ol id="plan"></ol>
+  <p>Launch 1 sets the lesson status to "incomplete" and exits with "suspend". Launch 2 sets the status to "completed".
+    Which launch this is comes from this browser's record, not from the LMS.</p>
+</details>
+<details>
+  <summary>The calls this launch made to the LMS</summary>
+  <ol id="calls"></ol>
+</details>
+<button id="reset" type="button">Start again in this browser</button>
+<footer>SCORM 1.2 conformance port __VERSION__</footer>
+<script src="extra.js"></script>
+</body>
+</html>
