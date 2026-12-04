@@ -4,10 +4,11 @@
  * underneath. It produces the two outputs the original does: the on-screen log (the applet's messages)
  * and the CP_Log.htm file (as lines).
  *
- * What is ported so far (stage 1): reading the manifest as Cp1252, the first parse for well-formed input,
- * pruneTree, the serialize-and-reparse, the whole ADL application-profile layer and both message streams.
- * What is not yet: Xerces' well-formedness messages (stage 2) and schema validation (stage 3). The
- * validator is therefore a required argument, and input the parser refuses throws CpNotPorted.
+ * What is ported so far (stages 1 and 2): reading the manifest as Cp1252, the first parse with every
+ * message Xerces 1.4.4 raises (src/cp/xerces, a translation of it), pruneTree, the serialize-and-reparse,
+ * the whole ADL application-profile layer and both message streams. What is not yet: schema validation
+ * (stage 3). The validator is therefore a required argument. Input the original never finishes parsing,
+ * and XML the translation does not model, throw CpNotPorted.
  */
 import { decodeCp1252, throughCp1252 } from "./cp1252.ts";
 import type { Element } from "./dom.ts";
@@ -17,7 +18,7 @@ import { ADLManifest } from "./adl/manifest.ts";
 import { PackageFiles } from "./platform.ts";
 import { pruneTree } from "./prune.ts";
 import { reparse, serializeElement } from "./reparse.ts";
-import { XmlError, parseXml } from "./xml.ts";
+import { parseLikeAdl, XercesHang, XercesNotModeled, type XercesResult } from "./xerces/index.ts";
 import { JavaException } from "../java/runtime.ts";
 
 /** A part of the original the port does not reproduce yet; the caller must not present a result. */
@@ -104,20 +105,43 @@ class Tester {
     this.handler.addMessage(cls, type, text);
   }
 
-  /** ADLDOMParser.parseFile with getFileSource: the bytes decoded as Cp1252, whatever the declaration says. */
+  /**
+   * ADLDOMParser.parseFile with getFileSource. A file is read through FileReader: its bytes decoded as
+   * Cp1252, whatever the declaration says. A path that is not a file gives an InputSource with no stream
+   * (getFileSource adds no message for that; Xerces reports it). Every message Xerces raises goes to the
+   * error handler, which records it as a well-formedness failure; with continue-after-fatal-error on the
+   * parse goes on, so a not well-formed manifest can still leave a document behind.
+   */
   private parseFile(path: string): boolean {
-    if (!this.files.isFile(path)) throw new CpNotPorted("a manifest that is missing or not a file (a Xerces well-formedness message)");
-    const parts = path.split("\\");
-    this.baseDir = parts.slice(0, -1).join("\\").replace(/\\/g, "/") + "/";
-    let text: string;
-    try {
+    let text: string | null = null;
+    if (this.files.isFile(path)) {
+      const parts = path.split("\\");
+      this.baseDir = parts.slice(0, -1).join("\\").replace(/\\/g, "/") + "/";
       text = decodeCp1252(this.read(path));
-      this.root = parseXml(text).root;
+    }
+    let r: XercesResult;
+    try {
+      r = parseLikeAdl(text);
     } catch (e) {
-      if (e instanceof XmlError) throw new CpNotPorted(e.kind === "not-well-formed" ? `well-formedness messages (${e.message})` : `XML construct not modeled: ${e.message}`);
+      if (e instanceof XercesHang) throw new CpNotPorted(`a manifest the original never finishes parsing (${e.message})`);
+      if (e instanceof XercesNotModeled) throw new CpNotPorted(`XML construct not modeled: ${e.message}`);
       throw e;
     }
-    return true;
+    // warning(), error() and fatalError() alike, with validation off
+    for (const err of r.errors) {
+      this.add(MessageClassification.WELLFORMED, MessageType.FAILED, err.message);
+      this.wellFormed = false;
+    }
+    if (r.threw !== null) {
+      const what = r.threw === "SAXException" ? "SAX Exception!" : "IO Exception!";
+      this.add(MessageClassification.WELLFORMED, MessageType.FAILED, "Error in parsing new input source.  " + what);
+      this.wellFormed = false;
+      this.valid = false;
+    }
+    // document.hasChildNodes(): a document element is a child, so with a root this is always true; without
+    // one the return value only gates pruneTree, which also needs the root
+    this.root = r.root;
+    return r.root !== null;
   }
 
   checkManifest(path: string, pif: string): void {

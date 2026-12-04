@@ -38,7 +38,7 @@ HEADER = """NOTICE
 
 This repository contains three kinds of material under different terms.
 
-1. Material written for this project: everything outside legacy/ except the files listed in 3,
+1. Material written for this project: everything outside legacy/ except the files listed in 3 and 4,
    including the TypeScript port in port/, the MCP server, the tests, the oracle scripts and the
    documentation. Copyright (c) 2026 Actyra. Released under the MIT License (see LICENSE).
 
@@ -65,6 +65,16 @@ This repository contains three kinds of material under different terms.
    - port/oracle/cp/seeds/: ADL's sample courses LMSTestCourse01.zip and LMSTestCourse02.zip, installed
      in the suite's TestSuite/LMSRTE/Courses folder, under the ADL license below.
 
+4. port/src/cp/xerces/: a TypeScript translation of part of Apache Xerces-J 1.4.4, the XML parser
+   inside testsuite.jar, made so the Content Package port reports XML errors exactly as the original
+   does. Translated from the Apache source release Xerces-J-src.1.4.4.zip
+   (https://archive.apache.org/dist/xml/xerces-j/, SHA256
+   a5701c465f8728e92d2911a54041445ebb7212f2d21683228577e76bce19dc1d), whose files carry "Copyright (c)
+   1999-2001 The Apache Software Foundation" (years vary by file) and note that Xerces "was originally
+   based on software copyright (c) 1999, International Business Machines, Inc.". Each translated file
+   names the Java file it comes from. Under the Apache Software License 1.1 reproduced below. This
+   product includes software developed by the Apache Software Foundation (http://www.apache.org/).
+
 The ADL Initiative has been formally sunset ("The ADL Initiative has been formally sunset.",
 https://adlnet.github.io/dodireference/, checked 2026-11-30). These files are kept so the original
 remains available for verification and preservation. See legacy/README.md.
@@ -76,7 +86,8 @@ ADL license (verbatim from SCORM1_2_TestSuite1_2_7ST_ReadMe.htm, section VI)
 
 APACHE_HEADER = """
 ----------------------------------------------------------------------------------------------------
-Apache Software License 1.1 for the Apache Xerces code in testsuite.jar (verbatim from the same section)
+Apache Software License 1.1 for the Apache Xerces code in testsuite.jar and its translation in
+port/src/cp/xerces/ (verbatim from the same section)
 ----------------------------------------------------------------------------------------------------
 """
 

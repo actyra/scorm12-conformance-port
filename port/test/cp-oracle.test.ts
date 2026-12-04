@@ -46,9 +46,8 @@ test("anchor cases: what the original says about them", () => {
   assert.ok(says("ext-element", "The manifest contains extensions"));
   // a package's own copy of the schema is ignored: the 5-character title limit in it has no effect
   assert.ok(says("sl-package-xsd-modified", "The manifest is valid against the controlling documents"));
-  // the original never finishes a whitespace-only manifest; the oracle stops it and records that
-  assert.equal(byId.get("wf-whitespace-only")!.thr, "TIMEOUT");
-  assert.equal(golden.filter((g) => g.thr !== null).length, 1);
+  // the original never finishes these; the oracle stops them and records that
+  assert.deepEqual(golden.filter((g) => g.thr !== null).map((g) => [g.id, g.thr]), [["wf-whitespace-only", "TIMEOUT"], ["wfr-subset-unterminated-value", "TIMEOUT"]]);
 });
 
 test("CP_Log.htm: every log file the original wrote re-renders byte for byte", () => {
@@ -61,10 +60,10 @@ test("CP_Log.htm: every log file the original wrote re-renders byte for byte", (
     const text = renderCpLog(g.log, g.logFinished ?? true);
     assert.deepEqual(parseCpLog(text), { lines: g.log, finished: g.logFinished }, g.id);
   }
-  // the only logs kept raw: the run the oracle had to stop, and the runs the original aborted, whose
+  // the only logs kept raw: the runs the oracle had to stop, and the runs the original aborted, whose
   // log is left empty (an exception swallowed in run() before FileWriter flushed anything)
   const aborted = golden.filter((g) => g.thr === null && g.logRaw === "").map((g) => g.id);
-  assert.deepEqual(raw.sort(), ["wf-whitespace-only", ...aborted].sort());
+  assert.deepEqual(raw.sort(), [...golden.filter((g) => g.thr !== null).map((g) => g.id), ...aborted].sort());
   assert.ok(aborted.length > 0);
   for (const id of aborted) assert.deepEqual(byId.get(id)!.applet.map(([, m]) => m), ["", "*".repeat(51), "Manifest Test Conformance Summary"], id);
 });

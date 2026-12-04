@@ -188,6 +188,39 @@ add("wf-empty-file", "");
 add("wf-only-declaration", '<?xml version = "1.0"?>\n');
 add("wf-whitespace-only", "   \n\n");
 
+// Recovery: the original parses with continue-after-fatal-error, so after an error Xerces keeps
+// scanning and may report more (or the same error many times). These put the scanner in different
+// states when the error hits.
+mut("wfr-two-errors", [["<title>Lesson Two</title>", "<title>Lessons & Tests</title>"], ['identifierref="RES2"', 'identifierref="RES<2"']]);
+mut("wfr-missing-title-end", [["<title>Lesson Two</title>", "<title>Lesson Two"]]);
+mut("wfr-missing-resource-end", [["         <file href=\"sco2.htm\"/>\n      </resource>\n", "         <file href=\"sco2.htm\"/>\n"]]);
+mut("wfr-missing-manifest-child-end", [["   </resources>\n", ""]]);
+mut("wfr-root-unquoted-attribute", [['<manifest identifier="MANIFEST1"', "<manifest identifier=MANIFEST1"]]);
+mut("wfr-root-duplicate-attribute", [['<manifest identifier="MANIFEST1"', '<manifest identifier="MANIFEST1" identifier="M2"']]);
+mut("wfr-root-lt-in-attribute", [['<manifest identifier="MANIFEST1"', '<manifest identifier="M<1"']]);
+mut("wfr-lt-in-text", [["<title>Lesson Two</title>", "<title>a < b</title>"]]);
+mut("wfr-raw-ampersand-twice", [["<title>Lesson Two</title>", "<title>a & b & c</title>"]]);
+mut("wfr-ampersand-in-attribute", [['identifierref="RES2"', 'identifierref="R&S2"']]);
+mut("wfr-text-after-root", [["</manifest>\n", "</manifest>\ntrailing text\n"]]);
+mut("wfr-cdata-unterminated", [["<title>Lesson Two</title>", "<title><![CDATA[Lesson Two</title>"]]);
+mut("wfr-comment-unterminated", [["   <resources>", "   <!-- never closed\n   <resources>"]]);
+mut("wfr-pi-reserved-in-body", [["   <resources>", "   <?XML x?>\n   <resources>"]]);
+mut("wfr-end-tag-space-before-name", [["</organizations>", "</ organizations>"]]);
+mut("wfr-start-tag-unclosed", [['<item identifier="ITEM2" identifierref="RES2">', '<item identifier="ITEM2" identifierref="RES2"']]);
+add("wfr-eof-in-start-tag", BASE_MANIFEST.slice(0, BASE_MANIFEST.indexOf('identifier="ITEM2"') + 'identifier="IT'.length));
+add("wfr-eof-in-comment", BASE_MANIFEST.replace("</manifest>\n", "<!-- trailing"));
+add("wfr-eof-after-lt", BASE_MANIFEST.replace("</manifest>\n", "<"));
+mut("wfr-subset-bad-entity-name", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY 1t "x"> ]>\n']]);
+mut("wfr-subset-unterminated-value", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY t "x> ]>\n']]);
+mut("wfr-subset-unknown-declaration", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!FOO bar> ]>\n']]);
+mut("wfr-subset-entity-with-markup", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY t "<b>bold</b>"> ]>\n'], ["<title>Course One</title>", "<title>&t;</title>"]]);
+mut("wfr-entity-recursive", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY a "&b;"> <!ENTITY b "&a;"> ]>\n'], ["<title>Course One</title>", "<title>&a;</title>"]]);
+mut("wfr-entity-unbalanced", [['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [ <!ENTITY t "<b>x"> ]>\n'], ["<title>Course One</title>", "<title>&t;</b></title>"]]);
+mut("wfr-xmlns-prefix-empty", [['xmlns:adlcp="', 'xmlns:adlcp="" xmlns:x="']]);
+mut("wfr-two-colons-in-name", [["   <resources>", "   <a:b:c xmlns:a=\"urn:a\"/>\n   <resources>"]]);
+add("wfr-bom-only", "﻿");
+add("wfr-text-only", "just text\n");
+
 // ---------------------------------------------------------------- character encoding
 // The original reads the manifest through java.io.FileReader, i.e. in the JVM's default encoding
 // (Cp1252), whatever the XML declaration says. These cases pin that down.
