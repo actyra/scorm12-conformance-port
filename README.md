@@ -33,14 +33,22 @@ The supporting code the SCO test needs (the SCORM 1.2 data model, its validators
 run inside your browser tab; it is not uploaded anywhere. Works in current Chrome, Edge, Firefox and Safari (not in
 Firefox private windows, which turn off the service workers the checker needs).
 
+**To let Claude check a course (Claude Desktop):** download `scorm12-conformance-<version>.mcpb` from the
+[latest release](https://github.com/actyra/scorm12-conformance-port/releases/latest) and double-click it; Claude Desktop asks to install the extension. Then ask Claude to
+check a course and give it the path of the .zip or folder. The test page opens in your browser: go through the
+course, press End SCO, and tell Claude you are done. Claude Desktop runs the extension with its own Node; nothing
+else needs installing.
+
 **To work on the code:** requires Node 22 (tested on 22.16.0).
 
 ```
 cd port
 npm install
-npm run check        # typecheck + 167 tests (golden records from the original, MCP protocol, session lifecycle, zip reader)
+npm run check        # typecheck + 169 tests (golden records from the original, MCP protocol, session lifecycle, zip reader)
 npm run build:web    # builds the course checker web page into port/site/
 npm run verify:web   # runs the built page in headless Chrome against the original's live record and test courses
+npm run build:mcpb   # builds the Claude Desktop extension into port/dist/
+npm run verify:mcpb  # unpacks that extension, starts it as Claude Desktop would, and drives it in headless Chrome
 ```
 
 To use the MCP server with Claude Code (or any MCP client), see [port/mcp/README.md](port/mcp/README.md):
@@ -60,6 +68,7 @@ Every claim below can be re-run.
 | Live run of the original suite in Edge IE mode, with a test course making 4,340 API calls | the port matched every call and all 16,924 log messages |
 | The same 4,340 calls through the MCP server's browser harness in Chromium | 0 divergent calls |
 | The same 4,340 calls through the course checker web page, built and served as on GitHub Pages, in headless Chrome (`npm run verify:web`) | 0 divergent calls, 16,924 log entries; test courses (finish on click, finish on unload, never finish, manifest in a subfolder, awkward file names, byte ranges, missing files) all as expected; no request to any other site |
+| The packed Claude Desktop extension, unpacked with the official `mcpb` tool and started as its manifest says, driven in headless Chrome (`npm run verify:mcpb`) | tools match the manifest; compiled modules load; the 4,340 calls: 0 divergent from the live record and the engine; click, unload and never-ended courses as expected |
 | Regenerating the golden records from `legacy/testsuite.jar` (`npm run oracle:sco`, `npm run oracle:validator` with Java 8 `jjs` on the PATH) | byte-identical to the committed `port/oracle/*-golden.json` |
 | Comparison tools given planted differences | caught every one |
 
@@ -76,7 +85,7 @@ MCP server and harness.
 | `port/oracle/live/` | Tools and the record of the live comparison against the original running in Edge IE mode |
 | `port/mcp/` | The MCP server, the browser harness and the verification scripts |
 | `port/web/` | The course checker web page: page, script, zip reader, the service worker that serves the course, and its browser check |
-| `port/scripts/` | Builds the checker site (`build-web.ts`) and its icons (`make-icons.ts`) |
+| `port/scripts/` | Builds the checker site (`build-web.ts`), its icons (`make-icons.ts`) and the Claude Desktop extension (`build-mcpb.ts`) |
 | `.github/workflows/pages.yml` | Runs the tests and the browser check, then publishes the checker to GitHub Pages |
 | `docs/` | Plain-language guides (Markdown and HTML): what the suite is, how to run the original in Edge IE mode, and how to check AI-written courses |
 | `legacy/` | The original ADL installer, `testsuite.jar`, ADL's ReadMe (with its license), and checksums |
