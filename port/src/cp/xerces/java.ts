@@ -29,6 +29,28 @@ const HIERARCHY: Record<string, string> = {
   FileNotFoundException: "IOException",
   SAXException: "Exception",
   SAXParseException: "SAXException",
+  SAXNotRecognizedException: "SAXException",
+  SAXNotSupportedException: "SAXException",
+  ClassCastException: "RuntimeException",
+  CloneNotSupportedException: "Exception",
+  UnsupportedEncodingException: "IOException",
+  ConnectException: "IOException",
+  UnknownHostException: "IOException",
+  EmptyStackException: "RuntimeException",
+  // org.apache.xerces.utils.URI.MalformedURIException extends IOException
+  MalformedURIException: "IOException",
+  // org.apache.xerces.validators.datatype
+  XMLException: "Exception",
+  InvalidDatatypeValueException: "XMLException",
+  InvalidDatatypeFacetException: "XMLException",
+  SchemaDateTimeException: "RuntimeException",
+  // org.apache.xerces.validators.common.CMException
+  CMException: "Exception",
+  // org.apache.xerces.utils.regex.ParseException
+  ParseException: "RuntimeException",
+  // TraverseSchema's private ComplexTypeRecoverableError and ParticleRecoverableError
+  ComplexTypeRecoverableError: "Exception",
+  ParticleRecoverableError: "Exception",
 };
 
 /** A Java exception raised by translated code. */
@@ -132,6 +154,228 @@ export function newString(data: CharArray, offset: number, count: number): strin
   let s = "";
   for (let i = 0; i < count; i += 8192) s += String.fromCharCode(...data.subarray(offset + i, offset + Math.min(count, i + 8192)));
   return s;
+}
+
+/** String.hashCode(): s[0]*31^(n-1) + ... + s[n-1], in 32-bit int arithmetic. */
+export function stringHashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+/** A Java object usable as a Hashtable key: a String (by value), or any object with Java identity semantics. */
+export type JavaKey = string | object;
+
+let nextIdentityHash = 1;
+const identityHashes = new WeakMap<object, number>();
+
+/**
+ * Object.hashCode() for a key that is not a String. Java's identity hash is not reproducible; a table
+ * keyed by such objects must not be enumerated by anything observable (each use says so where it is).
+ */
+function keyHash(k: JavaKey): number {
+  if (typeof k === "string") return stringHashCode(k);
+  let h = identityHashes.get(k);
+  if (h === undefined) {
+    h = nextIdentityHash++;
+    identityHashes.set(k, h);
+  }
+  return h;
+}
+
+interface HashtableEntry<K, V> {
+  hash: number;
+  key: K;
+  value: V;
+  next: HashtableEntry<K, V> | null;
+}
+
+/**
+ * java.util.Hashtable (JDK 8): the bucket array, head insertion within a bucket, rehash to 2n+1 when
+ * count reaches threshold = (int)(capacity * loadFactor), and keys()/elements() enumerating from the
+ * last bucket down to the first. Enumeration order is therefore exactly the JDK's for String keys.
+ * A null key or value throws NullPointerException, as the JDK does.
+ */
+export class JavaHashtable<K extends JavaKey, V> {
+  private table: (HashtableEntry<K, V> | null)[];
+  private count = 0;
+  private threshold: number;
+  private readonly loadFactor: number;
+
+  constructor(initialCapacity = 11, loadFactor = 0.75) {
+    if (initialCapacity < 0) throwJava("IllegalArgumentException", "Illegal Capacity: " + initialCapacity);
+    if (initialCapacity === 0) initialCapacity = 1;
+    this.loadFactor = loadFactor;
+    this.table = new Array<HashtableEntry<K, V> | null>(initialCapacity).fill(null);
+    this.threshold = Math.min(Math.trunc(initialCapacity * loadFactor), 0x7fffffff - 8 + 1);
+  }
+
+  size(): number {
+    return this.count;
+  }
+
+  isEmpty(): boolean {
+    return this.count === 0;
+  }
+
+  get(key: K): V | null {
+    if (key === null || key === undefined) npe("Hashtable.get(null)");
+    const hash = keyHash(key);
+    const index = (hash & 0x7fffffff) % this.table.length;
+    for (let e: HashtableEntry<K, V> | null = this.table[index] ?? null; e !== null; e = e.next) {
+      if (e.hash === hash && e.key === key) return e.value;
+    }
+    return null;
+  }
+
+  containsKey(key: K): boolean {
+    if (key === null || key === undefined) npe("Hashtable.containsKey(null)");
+    const hash = keyHash(key);
+    const index = (hash & 0x7fffffff) % this.table.length;
+    for (let e: HashtableEntry<K, V> | null = this.table[index] ?? null; e !== null; e = e.next) {
+      if (e.hash === hash && e.key === key) return true;
+    }
+    return false;
+  }
+
+  private rehash(): void {
+    const oldCapacity = this.table.length;
+    const oldMap = this.table;
+    const newCapacity = (oldCapacity << 1) + 1;
+    const newMap = new Array<HashtableEntry<K, V> | null>(newCapacity).fill(null);
+    this.threshold = Math.min(Math.trunc(newCapacity * this.loadFactor), 0x7fffffff - 8 + 1);
+    this.table = newMap;
+    for (let i = oldCapacity; i-- > 0;) {
+      for (let old: HashtableEntry<K, V> | null = oldMap[i] ?? null; old !== null;) {
+        const e = old;
+        old = old.next;
+        const index = (e.hash & 0x7fffffff) % newCapacity;
+        e.next = newMap[index]!;
+        newMap[index] = e;
+      }
+    }
+  }
+
+  /** put: the previous value, or null */
+  put(key: K, value: V): V | null {
+    if (value === null || value === undefined) npe("Hashtable.put(key, null)");
+    if (key === null || key === undefined) npe("Hashtable.put(null, value)");
+    let hash = keyHash(key);
+    let index = (hash & 0x7fffffff) % this.table.length;
+    for (let e: HashtableEntry<K, V> | null = this.table[index] ?? null; e !== null; e = e.next) {
+      if (e.hash === hash && e.key === key) {
+        const old = e.value;
+        e.value = value;
+        return old;
+      }
+    }
+    if (this.count >= this.threshold) {
+      this.rehash();
+      hash = keyHash(key);
+      index = (hash & 0x7fffffff) % this.table.length;
+    }
+    this.table[index] = { hash, key, value, next: this.table[index]! };
+    this.count++;
+    return null;
+  }
+
+  remove(key: K): V | null {
+    if (key === null || key === undefined) npe("Hashtable.remove(null)");
+    const hash = keyHash(key);
+    const index = (hash & 0x7fffffff) % this.table.length;
+    let prev: HashtableEntry<K, V> | null = null;
+    for (let e: HashtableEntry<K, V> | null = this.table[index] ?? null; e !== null; prev = e, e = e.next) {
+      if (e.hash === hash && e.key === key) {
+        if (prev !== null) prev.next = e.next;
+        else this.table[index] = e.next;
+        this.count--;
+        return e.value;
+      }
+    }
+    return null;
+  }
+
+  clear(): void {
+    for (let index = this.table.length; --index >= 0;) this.table[index] = null;
+    this.count = 0;
+  }
+
+  /** keys(): a snapshot in the JDK's enumeration order (last bucket first, each chain head to tail) */
+  keys(): K[] {
+    const out: K[] = [];
+    for (let i = this.table.length; i-- > 0;) {
+      for (let e: HashtableEntry<K, V> | null = this.table[i] ?? null; e !== null; e = e.next) out.push(e.key);
+    }
+    return out;
+  }
+
+  /** elements(): the values in the same order as keys() */
+  elements(): V[] {
+    const out: V[] = [];
+    for (let i = this.table.length; i-- > 0;) {
+      for (let e: HashtableEntry<K, V> | null = this.table[i] ?? null; e !== null; e = e.next) out.push(e.value);
+    }
+    return out;
+  }
+
+  /** entrySet() iteration order (the same walk) */
+  entries(): [K, V][] {
+    const out: [K, V][] = [];
+    for (let i = this.table.length; i-- > 0;) {
+      for (let e: HashtableEntry<K, V> | null = this.table[i] ?? null; e !== null; e = e.next) out.push([e.key, e.value]);
+    }
+    return out;
+  }
+
+  /** Hashtable.clone(): a shallow copy with the same bucket layout */
+  clone(): JavaHashtable<K, V> {
+    const t = new JavaHashtable<K, V>(this.table.length, this.loadFactor);
+    t.threshold = this.threshold;
+    t.count = this.count;
+    for (let i = 0; i < this.table.length; i++) {
+      let src: HashtableEntry<K, V> | null = this.table[i] ?? null;
+      let tail: HashtableEntry<K, V> | null = null;
+      while (src !== null) {
+        const copy: HashtableEntry<K, V> = { hash: src.hash, key: src.key, value: src.value, next: null };
+        if (tail === null) t.table[i] = copy;
+        else tail.next = copy;
+        tail = copy;
+        src = src.next;
+      }
+    }
+    return t;
+  }
+}
+
+/**
+ * java.util.StringTokenizer(str, delim, returnDelims=false): the tokens, in order. A delimiter is
+ * any char of `delim`; empty tokens are never returned.
+ */
+export function stringTokens(str: string, delim: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < str.length) {
+    while (i < str.length && delim.indexOf(str[i]!) >= 0) i++;
+    if (i >= str.length) break;
+    const start = i;
+    while (i < str.length && delim.indexOf(str[i]!) < 0) i++;
+    out.push(str.substring(start, i));
+  }
+  return out;
+}
+
+/** java.util.Vector.toString() / AbstractCollection.toString() of Strings: "[a, b]" */
+export function vectorToString(v: readonly (string | null)[]): string {
+  return "[" + v.map((s) => (s === null ? "null" : s)).join(", ") + "]";
+}
+
+/** java.lang.String.trim() */
+export function javaTrim(s: string): string {
+  let b = 0;
+  let e = s.length;
+  while (b < e && s.charCodeAt(b) <= 0x20) b++;
+  while (e > b && s.charCodeAt(e - 1) <= 0x20) e--;
+  return s.substring(b, e);
 }
 
 /** Java int arithmetic: wrap to 32-bit two's complement. */

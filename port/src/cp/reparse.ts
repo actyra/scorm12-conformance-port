@@ -15,11 +15,9 @@
  *   - comments and processing instructions are written as they are
  * Text on either side of something pruneTree removed therefore comes back as one text node.
  *
- * Validation itself is not done here (see the validator stage); this module only rebuilds the DOM the
- * second parse produces for a document that validates, schema attribute defaults included.
+ * The second parse itself is the translated Xerces (xerces/index.ts validateLikeAdl), fed these bytes.
  */
-import { CDATA_SECTION_NODE, COMMENT_NODE, ELEMENT_NODE, ENTITY_REFERENCE_NODE, NS, PROCESSING_INSTRUCTION_NODE, TEXT_NODE, type Element, type XNode } from "./dom.ts";
-import { parseXml } from "./xml.ts";
+import { CDATA_SECTION_NODE, COMMENT_NODE, ELEMENT_NODE, ENTITY_REFERENCE_NODE, PROCESSING_INSTRUCTION_NODE, TEXT_NODE, type Element, type XNode } from "./dom.ts";
 
 const ENTITY_REF: Record<number, string> = { 60: "lt", 62: "gt", 34: "quot", 39: "apos", 38: "amp" };
 
@@ -131,31 +129,21 @@ class Writer {
   }
 }
 
-/** The serialized text of the document element, as XMLSerializer.serialize(Element) writes it (no declaration). */
+/** The serialized markup of the document element, as XMLSerializer.serialize(Element) writes it after the declaration. */
 export function serializeElement(root: Element): string {
   const w = new Writer();
   w.element(root, false);
   return w.out;
 }
 
-/** Attribute defaults the four controlling XSDs declare (the only two): added, unspecified, where absent. */
-const DEFAULTS: { ns: string; local: string; attr: string; value: string }[] = [
-  { ns: NS.CP, local: "organization", attr: "structure", value: "hierarchical" },
-  { ns: NS.MD, local: "location", attr: "type", value: "URI" },
-];
-
-function applyDefaults(e: Element): void {
-  for (const d of DEFAULTS) {
-    if (e.namespaceURI === d.ns && e.localName === d.local && !e.attributes.some((a) => a.namespaceURI === null && a.localName === d.attr)) {
-      e.setAttribute({ name: d.attr, localName: d.attr, namespaceURI: null, value: d.value, specified: false });
-    }
-  }
-  for (const c of e.children) if (c.nodeType === ELEMENT_NODE) applyDefaults(c);
-}
-
-/** The document element of the second parse, for a document the validator accepted. */
-export function reparse(root: Element): Element {
-  const second = parseXml(serializeElement(root)).root;
-  applyDefaults(second);
-  return second;
+/**
+ * Everything ADLDOMParser.parseDocumentNode's ByteArrayOutputStream holds: XMLSerializer.startDocument
+ * writes the XML declaration first (OutputFormat(Document) leaves the version null, so "1.0", the
+ * encoding "UTF-8", standalone off) and Printer.breakLine's "\n"; no DOCTYPE, because a document
+ * with only an internal subset has no system identifier (the corpus has no external one that is
+ * well-formed). The text goes out through a UTF-8 writer. A lone surrogate cannot occur: the
+ * manifest is read as Cp1252, and character references to surrogates are not well-formed.
+ */
+export function serializerOutput(root: Element): Uint8Array {
+  return new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8"?>' + "\n" + serializeElement(root));
 }

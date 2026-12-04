@@ -17,7 +17,7 @@
  */
 import { CDATA_SECTION_NODE, Comment, ELEMENT_NODE, Element, EntityRef, ProcessingInstruction, TEXT_NODE, Text, type Attr, type XNode } from "../dom.ts";
 import type { QName } from "./CharDataChunk.ts";
-import { XercesNotModeled, npe } from "./java.ts";
+import { XercesNotModeled, npe, throwJava } from "./java.ts";
 import { XMLParser } from "./XMLParser.ts";
 import type { XMLAttrList } from "./XMLAttrList.ts";
 import type { DTDHandler, XMLDocumentHandler } from "./XMLDocumentHandler.ts";
@@ -73,7 +73,14 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
     return this.fDocumentImpl;
   }
 
+  /** DOMParser.resetOrCopy(): XMLParser's, then init() */
+  protected override resetOrCopy(): void {
+    super.resetOrCopy();
+    this.init();
+  }
+
   protected init(): void {
+    this.fCurrentEntityName = -1;
     this.fDocumentImpl = null;
     this.fCurrentElementNode = null;
     this.fInDTD = false;
@@ -102,6 +109,36 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
   }
   setFeatureContinueAfterFatalError(flag: boolean): void {
     this.setContinueAfterFatalError(flag);
+  }
+
+  /**
+   * DOMParser.setFeature -> XMLParser.setFeature, for the feature identifiers the original sets
+   * (ADLDOMParser, XMLValidator.parseSchemaLocation's schema parser, TraverseSchema's import parsers).
+   * Any other identifier is not modeled.
+   */
+  setFeature(featureId: string, state: boolean): void {
+    switch (featureId) {
+      case "http://apache.org/xml/features/dom/defer-node-expansion":
+        if (this.fParseInProgress_()) throwJava("SAXNotSupportedException", "PAR004 Cannot setFeature(" + featureId + "): parse is in progress.\n" + featureId);
+        this.setDeferNodeExpansion(state);
+        return;
+      case "http://apache.org/xml/features/dom/include-ignorable-whitespace":
+        this.setIncludeIgnorableWhitespace(state);
+        return;
+      case "http://xml.org/sax/features/validation":
+        this.setValidation(state);
+        return;
+      case "http://xml.org/sax/features/namespaces":
+        this.setNamespaces(state);
+        return;
+      case "http://apache.org/xml/features/continue-after-fatal-error":
+        this.setContinueAfterFatalError(state);
+        return;
+      case "http://apache.org/xml/features/validation/schema":
+        this.setValidationSchema(state);
+        return;
+    }
+    throw new XercesNotModeled("DOMParser.setFeature(" + featureId + ")");
   }
 
   private current(): CurrentNode {
@@ -206,9 +243,11 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
         }
       }
       setAttributeNS(e, namespaceURI, attrName, attrValue);
-      // !xmlAttrList.isSpecified(attrHandle): every attribute here was in the start tag
       if (!xmlAttrList.isSpecified(attrHandle)) {
-        throw new XercesNotModeled("DOMParser: an attribute added from a default");
+        // ((AttrImpl)e.getAttributeNode(attrName)).setSpecified(false): a schema default
+        const at = findNamePoint(e.attributes, attrName, 0);
+        if (at < 0) npe("DOMParser.startElement: getAttributeNode(" + attrName + ")");
+        e.attributes[at]!.specified = false;
       }
       attrHandle = xmlAttrList.getNextAttr(attrHandle);
     }
@@ -218,8 +257,9 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
     let index = xmlAttrList.getFirstAttr(attrListIndex);
     while (index !== -1) {
       if (xmlAttrList.getAttType(index) === this.fStringPool.addSymbol("ID")) {
-        // putIdentifier: an attribute typed ID needs an ATTLIST declaration
-        throw new XercesNotModeled("DOMParser: an ID-typed attribute");
+        // fDocumentImpl.putIdentifier(name, e): DocumentImpl's identifier table only serves
+        // getElementById, which nothing downstream calls; the value lookup is kept for its NPE
+        this.str(xmlAttrList.getAttValue(index)) ?? npe("DocumentImpl.putIdentifier: Hashtable.put(null)");
       }
       index = xmlAttrList.getNextAttr(index);
     }

@@ -122,6 +122,21 @@ export class XMLDocumentScanner {
     // fAttrList = new XMLAttrList(fStringPool): the scanner's own list is never used (the validator keeps its own)
   }
 
+  /** reset(StringPool, CharBuffer): XMLParser.resetOrCopy calls it before a reused parser's next parse */
+  reset(stringPool: StringPool, literalData: CharBuffer): void {
+    this.fStringPool = stringPool;
+    this.fLiteralData = literalData;
+    this.fParseTextDecl = false;
+    this.fSeenRootElement = false;
+    this.fSeenDoctypeDecl = false;
+    this.fStandalone = false;
+    this.fScanningDTD = false;
+    this.fDispatcher = new XMLDeclDispatcher(this);
+    this.fScannerState = SCANNER_STATE_XML_DECL;
+    this.fScannerMarkupDepth = 0;
+    // fAttrList = new XMLAttrList(fStringPool): unused, as in the constructor
+  }
+
   setEventHandler(eventHandler: ScannerEventHandler): void {
     this.fEventHandler = eventHandler;
   }

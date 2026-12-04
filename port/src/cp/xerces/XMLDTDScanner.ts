@@ -12,7 +12,7 @@
  *
  * Not Java: scanDecls and scanComplexEntityValue carry a NoProgressGuard (java.ts). On
  * wfr-subset-unterminated-value the original never returns: a thread dump of Xerces 1.4.4 parsing it
- * (scratchpad probe/hangstack2.js, 2026-11-30) shows it inside XMLDTDScanner.scanDecls
+ * (port/oracle/xerces-probes/parse/hangstack2.js, 2026-11-30) shows it inside XMLDTDScanner.scanDecls
  * (XMLDTDScanner.java:1397, the while loop) after 4 s, having reported 77 fatal errors, the first
  * being the entity declaration's and the next ones "The markup declarations contained or pointed to
  * by the document type declaration must be well-formed." The translation reaches the same

@@ -4,11 +4,11 @@
  * underneath. It produces the two outputs the original does: the on-screen log (the applet's messages)
  * and the CP_Log.htm file (as lines).
  *
- * What is ported so far (stages 1 and 2): reading the manifest as Cp1252, the first parse with every
- * message Xerces 1.4.4 raises (src/cp/xerces, a translation of it), pruneTree, the serialize-and-reparse,
- * the whole ADL application-profile layer and both message streams. What is not yet: schema validation
- * (stage 3). The validator is therefore a required argument. Input the original never finishes parsing,
- * and XML the translation does not model, throw CpNotPorted.
+ * Ported: reading the manifest as Cp1252, the first parse with every message Xerces 1.4.4 raises
+ * (src/cp/xerces, a translation of it), pruneTree, the serializer, the second parse on the same parser
+ * with schema validation against the four controlling XSDs, the whole ADL application-profile layer and
+ * both message streams. Input the original never finishes parsing, and XML or schema constructs the
+ * translation does not model, throw CpNotPorted.
  */
 import { decodeCp1252, throughCp1252 } from "./cp1252.ts";
 import type { Element } from "./dom.ts";
@@ -17,18 +17,12 @@ import { MessageClassification, MessageHandler, MessageType, type Message } from
 import { ADLManifest } from "./adl/manifest.ts";
 import { PackageFiles } from "./platform.ts";
 import { pruneTree } from "./prune.ts";
-import { reparse, serializeElement } from "./reparse.ts";
-import { parseLikeAdl, XercesHang, XercesNotModeled, type XercesResult } from "./xerces/index.ts";
+import { serializerOutput } from "./reparse.ts";
+import { AdlParser, validateLikeAdl, XercesHang, XercesNotModeled, type XercesResult } from "./xerces/index.ts";
 import { JavaException } from "../java/runtime.ts";
 
 /** A part of the original the port does not reproduce yet; the caller must not present a result. */
 export class CpNotPorted extends Error {}
-
-/**
- * Schema validation of the pruned manifest (the second parse's verdict). `messages` are the FAILED texts
- * the original lists under validity, in order; empty when valid.
- */
-export type SchemaValidator = (pruned: Element, serialized: string) => { valid: boolean; messages: string[] };
 
 export interface ManifestTestInput {
   /** Every file of the package, by its path inside the package ("/" separators). */
@@ -37,7 +31,6 @@ export interface ManifestTestInput {
   manifest: string;
   /** "aggregation" or "resource", as the original page passes it. */
   pifType: string;
-  validator: SchemaValidator;
   /** Windows folder the package is taken to sit in (default C:\pkg); it appears in the log. */
   rootDir?: string;
   /** The original's tempdir (default C:\ts); it appears in the log link. */
@@ -93,12 +86,23 @@ class Tester {
 
   private readonly files: PackageFiles;
   private readonly read: (path: string) => Uint8Array;
-  private readonly validator: SchemaValidator;
+  /** the ADLDOMParser both parses run on */
+  private readonly parser = new AdlParser();
 
-  constructor(files: PackageFiles, read: (path: string) => Uint8Array, validator: SchemaValidator) {
+  constructor(files: PackageFiles, read: (path: string) => Uint8Array) {
     this.files = files;
     this.read = read;
-    this.validator = validator;
+  }
+
+  /** Xerces' refusals become CpNotPorted */
+  private xerces(run: () => XercesResult): XercesResult {
+    try {
+      return run();
+    } catch (e) {
+      if (e instanceof XercesHang) throw new CpNotPorted(`a manifest the original never finishes parsing (${e.message})`);
+      if (e instanceof XercesNotModeled) throw new CpNotPorted(`XML construct not modeled: ${e.message}`);
+      throw e;
+    }
   }
 
   private add(cls: number, type: number, text: string): void {
@@ -119,14 +123,7 @@ class Tester {
       this.baseDir = parts.slice(0, -1).join("\\").replace(/\\/g, "/") + "/";
       text = decodeCp1252(this.read(path));
     }
-    let r: XercesResult;
-    try {
-      r = parseLikeAdl(text);
-    } catch (e) {
-      if (e instanceof XercesHang) throw new CpNotPorted(`a manifest the original never finishes parsing (${e.message})`);
-      if (e instanceof XercesNotModeled) throw new CpNotPorted(`XML construct not modeled: ${e.message}`);
-      throw e;
-    }
+    const r = this.xerces(() => this.parser.parseFile(text));
     // warning(), error() and fatalError() alike, with validation off
     for (const err of r.errors) {
       this.add(MessageClassification.WELLFORMED, MessageType.FAILED, err.message);
@@ -144,6 +141,35 @@ class Tester {
     return r.root !== null;
   }
 
+  /**
+   * ADLDOMParser.setValidationOn + parseDocumentNode. The document element is serialized (XMLSerializer,
+   * UTF-8: the output format's default encoding) and parsed again by the same parser with schema
+   * validation. With validation on, every message goes to VALID and clears valid; a SAXException adds
+   * one VALID line, an IOException that line under VALID and again under WELLFORMED (it also clears
+   * wellFormed). Afterwards ADL reads super.getDocument().getDocumentElement(): a parse that never
+   * started a document leaves getDocument() null, and that NullPointerException ends the run.
+   */
+  private parseDocumentNode(): void {
+    const VALID = MessageClassification.VALID;
+    const bytes = serializerOutput(this.root!);
+    const r = this.xerces(() => validateLikeAdl(bytes, this.parser));
+    for (const err of r.errors) {
+      this.add(VALID, MessageType.FAILED, err.message);
+      this.valid = false;
+    }
+    if (r.threw === "SAXException") {
+      this.add(VALID, MessageType.FAILED, "Error in parsing new input source.  SAX Exception!");
+      this.valid = false;
+    } else if (r.threw === "IOException") {
+      this.add(VALID, MessageType.FAILED, "Error in parsing new input source.  IO Exception!");
+      this.valid = false;
+      this.add(MessageClassification.WELLFORMED, MessageType.FAILED, "Error in parsing new input source.  IO Exception!");
+      this.wellFormed = false;
+    }
+    if (r.root === null) throw new CpNotPorted("the second parse left no document (ADL dereferences getDocument(): a NullPointerException)");
+    this.root = r.root;
+  }
+
   checkManifest(path: string, pif: string): void {
     const WF = MessageClassification.WELLFORMED;
     const VALID = MessageClassification.VALID;
@@ -155,19 +181,15 @@ class Tester {
     this.add(VALID, MessageType.INFO, STARS_41);
     this.add(VALID, MessageType.INFO, "Testing the manifest for validity against the controlling documents");
     this.add(VALID, MessageType.INFO, STARS_41);
-    let second: Element | null = null;
     if (this.wellFormed) {
-      const verdict = this.validator(this.root!, serializeElement(this.root!));
-      for (const m of verdict.messages) this.add(VALID, MessageType.FAILED, m);
-      if (!verdict.valid) this.valid = false;
-      else second = reparse(this.root!);
+      this.parseDocumentNode();
     } else {
       this.add(VALID, MessageType.FAILED, "The manifest is NOT valid!");
       this.valid = false;
     }
     if (this.valid) {
       const manifest = new ADLManifest(this.files);
-      manifest.fillManifest(second!);
+      manifest.fillManifest(this.root!);
       const MIN = MessageClassification.MINIMUM;
       this.add(MIN, MessageType.INFO, STARS_41);
       this.add(MIN, MessageType.INFO, "Testing the manifest for minimum conformance");
@@ -236,7 +258,7 @@ export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
   const toFile = (type: number, text: string): void => void log.push([type, throughCp1252(text)]);
   const logPath = tsDir + "\\" + "Log_" + time + "\\CP_Log.htm";
   const link = `<br><a href=\\"${logPath.split("\\").join("/")}\\" target=\\"_blank\\">Click here to view complete manifest test log</a>`;
-  const tester = new Tester(files, read, input.validator);
+  const tester = new Tester(files, read);
   let exception: string | null = null;
   let finished = false;
 
