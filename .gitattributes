@@ -9,3 +9,9 @@
 legacy/** -text
 *.exe binary
 *.jar binary
+*.zip binary
+
+# Unmodified files from the original installer that the Content Package port and its oracle use
+# directly (the schemas, and ADL's two sample courses), with their checksum lists.
+port/cp/xsd/** -text
+port/oracle/cp/seeds/** -text
