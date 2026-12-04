@@ -333,6 +333,11 @@ mut("adlcp-element-with-child", [[ITEM1_MASTERY, "            <adlcp:masteryscor
 mut("adlcp-element-in-resource", [['<file href="sco2.htm"/>', '<file href="sco2.htm"/>\n         <adlcp:masteryscore>80</adlcp:masteryscore>']]);
 mut("adlcp-element-in-organization", [["         <title>Course One</title>\n", "         <title>Course One</title>\n         <adlcp:masteryscore>80</adlcp:masteryscore>\n"]]);
 mut("adlcp-location-in-metadata", [["      <schemaversion>1.2</schemaversion>\n", "      <schemaversion>1.2</schemaversion>\n      <adlcp:location>md.xml</adlcp:location>\n"]], { files: { "md.xml": `<?xml version="1.0"?>\n${LOM_OK}\n` } });
+// <location> is URL-decoded when the manifest is read (locationType is a plain string, so the schema lets a
+// bad escape through to URLDecoder, which throws)
+for (const loc of ["md%2Exml", "md%zz.xml", "md.xml%", "md%-1.xml"]) {
+  mut(`adlcp-location-${safeId(loc)}`, [["      <schemaversion>1.2</schemaversion>\n", `      <schemaversion>1.2</schemaversion>\n      <adlcp:location>${loc}</adlcp:location>\n`]], { files: { "md.xml": `<?xml version="1.0"?>\n${LOM_OK}\n` } });
+}
 mut("adlcp-schema-element", [["<schema>ADL SCORM</schema>", "<adlcp:schema>ADL SCORM</adlcp:schema>"]]);
 mut("adlcp-wrong-namespace-uri", [[`xmlns:adlcp="${NS_ADL}"`, 'xmlns:adlcp="http://www.adlnet.org/xsd/adl_cp_rootv1p1"']]);
 
@@ -507,12 +512,63 @@ for (const v of [
   "00:30:.5", "00:30:5.", "00:30:-1", "00:30:+1", "aa:30:00", "00:bb:00", "00:30:cc", "00::30:00", ":00:30:00",
   "00:30:00:", "00:30", "00:30:00:00", "", " 00:30:00", "00:30:00 ", "00:30:0x", "00:30:1e", "00:30:00.x", "00:30:00.1.2",
   "00:30:00.123", "00:30:NaN", "\u0661\u0662:30:00", "PT30M",
+  // the seconds token is all dots: StringTokenizer(".") has no token and checkTimespan does not catch that
+  "00:30:.", "00:30:..",
 ]) adlcp(`max-${v === "" ? "empty" : safeId(v)}`, { max: v });
 
 // ---------------------------------------------------------------- the resource package type
 mut("res-type-no-orgs@res", [[ORG_BLOCK, "   <organizations/>\n"]], { pifType: "resource" });
 mut("res-type-org-with-default@res", [[ORG_BLOCK, '   <organizations default="X"/>\n']], { pifType: "resource" });
 mut("res-type-adlcp-on-item@res", [[ITEM1_MASTERY, ADLCP_ALL({ pre: "x", max: "00:30:00", tla: "exit,message", dfl: "d", ms: "1" })]], { pifType: "resource" });
+
+// ---------------------------------------------------------------- the serialize-and-reparse step
+// The ADL layer reads a DOM that was pruned, written out by Xerces' XMLSerializer and parsed again, so
+// what it echoes (titles, attribute values) shows how whitespace, character references, CDATA,
+// entity references and comments survive that round trip. Two kinds never reach the ADL layer:
+//   - xml:space: ims_xml.xsd declares only xml:lang, xml:base and xml:link, and the CP types take
+//     other-namespace attributes strictly, so the original reports "Attribute "ANY---xml:space" must be
+//     declared"; so xml:space="preserve" cannot sit on a CP element of a manifest that passes validation
+//   - rt-title-cdata-gt: the serializer merges the two CDATA sections into <![CDATA[a]]>b]]>, which the
+//     second parse rejects ("]]>" in content); the original reports that under validity
+
+const TITLE2 = "<title>Lesson Two</title>";
+const title2 = (id: string, inner: string, o: Opts = {}) => mut(id, [[TITLE2, `<title>${inner}</title>`]], o);
+title2("rt-title-wrapped", "Lesson\n               Two");
+title2("rt-title-tab", "Lesson\tTwo");
+title2("rt-title-charref-lf", "Lesson&#10;Two");
+title2("rt-title-charref-cr", "Lesson&#13;Two");
+title2("rt-title-charref-crlf", "Lesson&#13;&#10;Two");
+title2("rt-title-charref-tab", "Lesson&#9;Two");
+title2("rt-title-crlf-literal", "Lesson\r\nTwo");
+title2("rt-title-comment-spaces", "Lesson <!-- a comment --> Two");
+title2("rt-title-comment-only-spaces", "  <!-- c -->  ");
+title2("rt-title-pi", "Lesson<?pi data?>Two");
+title2("rt-title-cdata-adjacent", "<![CDATA[Lesson]]><![CDATA[ Two]]>");
+title2("rt-title-text-then-cdata", "Lesson <![CDATA[Two]]>");
+title2("rt-title-cdata-spaces", "<![CDATA[  Lesson\n Two  ]]>");
+title2("rt-title-cdata-gt", "<![CDATA[a]]]]><![CDATA[>b]]>");
+title2("rt-title-nbsp-ends", "&#160;Lesson Two&#160;");
+title2("rt-title-predefined", "Lesson &amp; &lt;Two&gt; &quot;&apos;");
+title2("rt-title-foreign-inside", '<ext:x xmlns:ext="urn:example:ext">junk</ext:x>Lesson <ext:y xmlns:ext="urn:example:ext"/>Two');
+title2("rt-title-non-ascii", "Leçon ÷ Two €");
+mut("rt-entity-title", [
+  ['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [\n<!ENTITY t " Lesson\n   Two ">\n]>\n'],
+  [TITLE2, "<title>&t;</title>"],
+]);
+mut("rt-entity-title-mixed", [
+  ['<?xml version = "1.0"?>\n', '<?xml version = "1.0"?>\n<!DOCTYPE manifest [\n<!ENTITY t "Two">\n]>\n'],
+  [TITLE2, "<title>Lesson &t;</title>"],
+]);
+mut("rt-parameters-charref-lf", [['identifier="ITEM2" identifierref="RES2"', 'identifier="ITEM2" identifierref="RES2" parameters="?a=1&#10;b=2"']]);
+mut("rt-parameters-literal-newline", [['identifier="ITEM2" identifierref="RES2"', 'identifier="ITEM2" identifierref="RES2" parameters="?a=1\n   b=2"']]);
+mut("rt-parameters-charref-tab-cr", [['identifier="ITEM2" identifierref="RES2"', 'identifier="ITEM2" identifierref="RES2" parameters="&#9;a&#13;b&#9;"']]);
+mut("rt-preserve-on-organization", [['<organization identifier="ORG1">', '<organization identifier="ORG1" xml:space="preserve">'], [TITLE2, "<title>Lesson\n   Two</title>"]]);
+mut("rt-preserve-on-manifest", [['<manifest identifier="MANIFEST1"', '<manifest xml:space="preserve" identifier="MANIFEST1"'], [TITLE2, "<title>Lesson&#13;&#10;\tTwo</title>"]]);
+mut("rt-preserve-default-inside", [
+  ['<manifest identifier="MANIFEST1"', '<manifest xml:space="preserve" identifier="MANIFEST1"'],
+  ['<organization identifier="ORG1">', '<organization identifier="ORG1" xml:space="default">'],
+  [TITLE2, "<title>Lesson\n   Two</title>"],
+]);
 
 // ---------------------------------------------------------------- seeds (ADL's sample courses)
 async function seeds(): Promise<void> {

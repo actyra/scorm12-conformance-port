@@ -1,0 +1,16 @@
+{
+  "about": "What test/cp-port.test.ts holds the Content Package port to, case by case, against oracle/cp-golden.json. Every case not named here follows the default rule for its class. A case named here must still behave as listed: when a later stage fixes it, the test fails until it is taken off the list.",
+  "stage": 1,
+  "defaults": {
+    "wellFormed": "exact: on-screen log, CP_Log.htm lines and whether the log was finished, with the original's schema verdict and schema messages injected in place of the validator (stage 3)",
+    "notWellFormed": "refused with CpNotPorted, kind 'well-formedness messages' (Xerces' wording is stage 2)",
+    "aborted": "exact: an exception from the ADL layer (a bad % escape in <adlcp:location>, a seconds field of only dots in <adlcp:maxtimeallowed>) that the original's run() swallows; the screen stops after three lines and CP_Log.htm is left empty"
+  },
+  "refusedAsNotModeled": {
+    "wf-doctype-external-missing": "The DOCTYPE names an external DTD; the original fails to fetch it. The port does not read external DTDs and refuses the construct instead of judging it."
+  },
+  "originalNeverFinishes": {
+    "wf-whitespace-only": "The original does not return on a whitespace-only manifest (the oracle stops it, thr TIMEOUT). The port refuses it as not well-formed; what to show in its place is a stage 2 decision."
+  },
+  "knownDifferences": {}
+}
