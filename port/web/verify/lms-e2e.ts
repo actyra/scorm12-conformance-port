@@ -36,11 +36,10 @@
  *   says, and the run must still end conformant.
  */
 import { createServer } from "node:http";
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
-import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { findChrome, startChrome } from "../../mcp/verify/cdp.ts";
 import { buildSync } from "esbuild";
 import { readZip } from "../zip.ts";
 import { FAULTS, OPTIONAL_ELEMENT, type Fault } from "./lms/runtime.ts";
@@ -178,32 +177,11 @@ const lmsOrigin = `http://lms.test:${serverPort}`;
 
 // ------------------------------------------------------------------ Chrome, one socket, a session per page
 
-const chromePaths = [
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-];
-const chromePath = process.env.CHROME ?? chromePaths.find((p) => existsSync(p));
-if (!chromePath) { console.error("no Chrome or Edge found (set CHROME)"); process.exit(2); }
-const profile = mkdtempSync(join(tmpdir(), "scorm12-lms-e2e-"));
+if (!findChrome()) { console.error("no Chrome or Edge found (set CHROME)"); process.exit(2); }
 const hostRules = crossSite ? ["--host-resolver-rules=MAP lms.test 127.0.0.1, MAP cdn.test 127.0.0.1"] : [];
-const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", ...hostRules, "about:blank"], { stdio: "ignore" });
-
-let chromeExit: string | null = null;
-// on Windows the process started can hand the browser on and exit with 0; only a failure exit means a crash
-chrome.on("exit", (code, signal) => { if (code !== 0) chromeExit = `code ${code}, signal ${signal}`; });
-
-/** A cold start on a CI runner has taken over 10 s, so wait 30; stop at once if Chrome fails instead. */
-async function devtoolsPort(): Promise<number> {
-  const f = join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 300; i++) {
-    if (existsSync(f)) { const n = Number(readFileSync(f, "utf8").split("\n")[0]); if (n) return n; }
-    if (chromeExit) throw new Error(`Chrome exited before it was ready (${chromeExit})`);
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("Chrome did not start within 30 s");
-}
-const dtPort = await devtoolsPort();
+const chrome = await startChrome("scorm12-lms-e2e-", hostRules);
+const profile = chrome.profile;
+const dtPort = chrome.port;
 const version = (await (await fetch(`http://127.0.0.1:${dtPort}/json/version`)).json()) as { webSocketDebuggerUrl: string };
 const ws = new WebSocket(version.webSocketDebuggerUrl);
 await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
@@ -628,10 +606,8 @@ try {
   console.log(`  FAIL ${failures[failures.length - 1]}`);
 } finally {
   ws.close();
-  chrome.kill();
   server.close();
-  await sleep(500);
-  try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold files */ }
+  await chrome.stop();
 }
 console.log(failures.length ? `\nFAILED: ${failures.length} check(s)` : "\nALL CHECKS PASSED");
 process.exit(failures.length ? 1 : 0);
