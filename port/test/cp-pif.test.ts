@@ -18,6 +18,8 @@ import { inflateRawSync } from "node:zlib";
 import { buildPifCorpus } from "../oracle/cp-pif-corpus.ts";
 import { caseHash, pinnedDirs, type CpCase, type CpGolden, type TreeRow } from "../oracle/cp-oracle-run.ts";
 import { CpNotPorted, runPifTest, type PifTestResult } from "../src/cp/manifest-test.ts";
+import { REFUSED, TWIN_DECLINED, judge } from "../oracle/cp-pif-compare.ts";
+import { redeflate } from "../oracle/zip-redeflate.ts";
 import { setJavaProfile } from "../src/java/runtime.ts";
 
 setJavaProfile("8");
@@ -27,76 +29,26 @@ const golden: CpGolden[] = JSON.parse(readFileSync(join(here, "..", "oracle", "c
 const byId = new Map(golden.map((g) => [g.id, g]));
 const corpus: CpCase[] = await buildPifCorpus();
 
-/** id -> the start of the refusal it must get */
-const REFUSED: Record<string, string> = {
-  // the original writes these outside PackageImport\ (the probes saw where); a checker must not
-  "px-dotdot-out-one": "a zip entry the original writes outside PackageImport\\",
-  "px-dotdot-out-two": "a zip entry the original writes outside PackageImport\\",
-  // an NTFS alternate data stream: the original makes the file "a" and writes to its stream "b.htm"
-  "px-colon-name": "a zip entry name with a colon",
-  // the original writes what inflates before the damage (10 bytes, and 0), then stops
-  "px-deflate-truncated": "a damaged or cut-off deflate stream",
-  "px-deflate-garbage": "a damaged or cut-off deflate stream",
-  // two names that differ only in the case of a letter beyond ASCII and Latin-1. Windows kept every one
-  // of these pairs apart; JavaScript's case mappings join each of them, and no rule short of NTFS's own
-  // upcase table tells which pairs a given volume joins, so a lookup that turns on one is refused
-  ...Object.fromEntries(
-    // (href-long-s: the manifest's own lookup of sco1.htm, where the zip has "ſco1.htm"; the original
-    // does not find it and the package fails, so a port that matched the two would pass it)
-    ["final-sigma", "kelvin", "ohm", "dotless-i", "sharp-s", "long-s", "georgian", "cherokee", "deseret", "href-long-s"].map((p) => [
-      `px-fold-${p}`,
-      "a file name lookup Windows may answer either way",
-    ]),
-  ),
-};
-
 const inflate = (raw: Uint8Array): Uint8Array => new Uint8Array(inflateRawSync(raw));
 
-function run(k: CpCase): PifTestResult {
-  const zip = new Uint8Array(Buffer.from(k.filesB64![k.manifest]!, "base64"));
+const zipOfCase = (k: CpCase): Uint8Array => new Uint8Array(Buffer.from(k.filesB64![k.manifest]!, "base64"));
+
+function run(k: CpCase, zip = zipOfCase(k)): PifTestResult {
   return runPifTest({ zip, zipName: k.manifest, inflate, pifType: k.pifType, scoVerdict: k.scoVerdict ?? null, ...pinnedDirs(k.id) });
 }
 
 const sha = (b: Uint8Array): string => createHash("sha256").update(b).digest("hex");
 const rows = (r: PifTestResult): TreeRow[] => r.extracted.map(([p, b]) => (b === null ? [p, -1, ""] : [p, b.length, sha(b)]));
 
-/** The first place where the port and the original part ways, or null. */
-function firstDifference(r: PifTestResult, g: CpGolden): string | null {
-  const lines = (name: string, got: readonly unknown[], want: readonly unknown[]): string | null => {
-    for (let i = 0; i < Math.max(got.length, want.length); i++) {
-      if (JSON.stringify(got[i]) !== JSON.stringify(want[i])) return `${name}[${i}]: original ${JSON.stringify(want[i])}, port ${JSON.stringify(got[i])}`;
-    }
-    return null;
-  };
-  const same = (name: string, got: unknown, want: unknown): string | null =>
-    JSON.stringify(got) === JSON.stringify(want) ? null : `${name}: original ${JSON.stringify(want)}, port ${JSON.stringify(got)}`;
-  const md = (): string | null => {
-    const want = g.mdLogs ?? [];
-    const got = [...r.mdLogs].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    const d = same("MD log files", got.map((f) => f.name), want.map((f) => f.name));
-    if (d !== null) return d;
-    for (let i = 0; i < want.length; i++) {
-      const [a, b] = [got[i]!, want[i]!];
-      const e = lines(b.name, a.log ?? [], b.log ?? []) ?? same(`${b.name} finished`, a.logFinished, b.logFinished) ?? same(`${b.name} raw`, a.logRaw, b.logRaw);
-      if (e !== null) return e;
-    }
-    return null;
-  };
-  return (
-    lines("extracted", rows(r), g.extracted ?? []) ??
-    same("written outside PackageImport", [], g.outside ?? []) ??
-    lines("applet", r.applet, g.applet) ??
-    same("log present", r.log !== null, g.log !== null) ??
-    lines("log", r.log ?? [], g.log ?? []) ??
-    same("log finished", r.logFinished, g.logFinished) ??
-    same("raw log", r.logRaw, g.logRaw) ??
-    same("return value", String(r.ret), g.ret) ??
-    same("returned at", r.returnedAt, g.returnedAt) ??
-    same("SCO count", r.scoCount, g.scoCount) ??
-    lines("jsroot calls", r.jsCalls, g.jsCalls ?? []) ??
-    same("SCO verdict", r.sco, g.sco) ??
-    md()
-  );
+/** run and judge one case (or its twin), as web/verify/cp-corpus-e2e.ts does in a browser */
+function judged(k: CpCase, zip?: Uint8Array): { outcome: ReturnType<typeof judge>; r: PifTestResult | null } {
+  try {
+    const r = run(k, zip);
+    return { outcome: judge(k.id, byId.get(k.id)!, { r, rows: rows(r) }), r };
+  } catch (e) {
+    if (!(e instanceof CpNotPorted)) throw e;
+    return { outcome: judge(k.id, byId.get(k.id)!, { refusal: e.message }), r: null };
+  }
 }
 
 test("golden data: one record per case, made from the case as it is now", () => {
@@ -108,34 +60,13 @@ test("corpus: every case is exact, except the listed refusals and the runs the o
   const outcome = { exact: 0, exactAborted: 0, exactStopped: 0, exactNotOpened: 0, exactWithMetadata: 0, refused: 0, refusedNeverFinishes: 0 };
   const wrong: string[] = [];
   for (const k of corpus) {
-    const g = byId.get(k.id)!;
-    let r: PifTestResult | null = null;
-    let refusal: CpNotPorted | null = null;
-    try {
-      r = run(k);
-    } catch (e) {
-      if (!(e instanceof CpNotPorted)) throw e;
-      refusal = e;
-    }
-    if (g.thr === "TIMEOUT") {
-      if (refusal === null) wrong.push(`${k.id}: the original never finishes it, the port reported on it`);
-      else if (!refusal.message.startsWith("a manifest the original never finishes parsing")) wrong.push(`${k.id}: refused for the wrong reason: ${refusal.message}`);
-      else outcome.refusedNeverFinishes++;
+    const { outcome: o, r } = judged(k);
+    if (o.kind === "wrong") {
+      wrong.push(o.why);
       continue;
     }
-    if (k.id in REFUSED) {
-      if (refusal === null) wrong.push(`${k.id}: listed as refused, but the port reports on it; take it off the list`);
-      else if (!refusal.message.startsWith(REFUSED[k.id]!)) wrong.push(`${k.id}: refused for the wrong reason: ${refusal.message}`);
-      else outcome.refused++;
-      continue;
-    }
-    if (refusal !== null) {
-      wrong.push(`${k.id}: the port refused it: ${refusal.message}`);
-      continue;
-    }
-    const d = firstDifference(r!, g);
-    if (d !== null) {
-      wrong.push(`${k.id}: ${d}`);
+    if (o.kind !== "exact") {
+      outcome[o.kind]++;
       continue;
     }
     outcome.exact++;
@@ -150,6 +81,34 @@ test("corpus: every case is exact, except the listed refusals and the runs the o
   // nothing extracted, less px-no-entries and px-end-stray-record, which open and are empty); 7
   // extractions stop at an entry Windows cannot write; 62 cases with meta-data
   assert.deepEqual(outcome, { exact: 553, exactAborted: 9, exactStopped: 7, exactNotOpened: 7, exactWithMetadata: 62, refused: 15, refusedNeverFinishes: 3 });
+});
+
+test("deflated twins: every plain case, recompressed, gives exactly the original's record for it", () => {
+  // Nearly every case is STORED; Java inflates a deflated entry to the same bytes, so a twin must match
+  // the same record. This is what makes the browser replay (DecompressionStream) mean something.
+  let twinned = 0;
+  let deflatedEntries = 0;
+  const notPlain: string[] = [];
+  const wrong: string[] = [];
+  const outcome = { exact: 0, refused: 0, refusedNeverFinishes: 0 };
+  for (const k of corpus) {
+    const twin = redeflate(zipOfCase(k));
+    if (twin === null) {
+      notPlain.push(k.id);
+      continue;
+    }
+    twinned++;
+    deflatedEntries += twin.entries;
+    const { outcome: o } = judged(k, twin.zip);
+    if (o.kind === "wrong") wrong.push(o.why);
+    else outcome[o.kind]++;
+  }
+  assert.deepEqual(wrong, []);
+  // every case is twinned but the probes of odd layouts, forged headers and data that is not STORED
+  assert.deepEqual(notPlain, TWIN_DECLINED);
+  // 532 of the 553 exact cases (the other 21 are among the declined), 13 of the 15 refusals (not the two
+  // damaged deflate streams), the 3 the original never finishes
+  assert.deepEqual({ twinned, deflatedEntries, ...outcome }, { twinned: 548, deflatedEntries: 2471, exact: 532, refused: 13, refusedNeverFinishes: 3 });
 });
 
 test("the refusals are where the original wrote outside PackageImport\\, and only there", () => {

@@ -234,11 +234,40 @@ function readCentral(zip: Uint8Array): CenEntry[] | null {
 
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
+/** Where an entry's stored bytes start (after its local header), or null when the local header is damaged. */
+function dataStart(zip: Uint8Array, e: CenEntry): number | null {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  if (e.loc + 30 > zip.length || v.getUint32(e.loc, true) !== 0x04034b50) return null;
+  return e.loc + 30 + v.getUint16(e.loc + 26, true) + v.getUint16(e.loc + 28, true);
+}
+
+/**
+ * The stored bytes of every deflated entry, sliced exactly as entryBytes hands them to `inflate`. For a
+ * caller that has to inflate beforehand: a browser's DecompressionStream is asynchronous, and Inflate is
+ * not. Empty when ZipFile cannot open the archive or its central directory is refused (extraction then
+ * stops before any inflate); an entry entryBytes refuses before inflating is left out.
+ */
+export function deflatedSlices(zip: Uint8Array): Uint8Array[] {
+  let entries: CenEntry[] | null;
+  try {
+    entries = readCentral(zip);
+  } catch (e) {
+    if (e instanceof CpNotPorted) return [];
+    throw e;
+  }
+  const out: Uint8Array[] = [];
+  for (const e of entries ?? []) {
+    if (e.method === 0) continue;
+    const start = dataStart(zip, e);
+    if (start !== null && start + e.csize <= zip.length) out.push(zip.subarray(start, start + e.csize));
+  }
+  return out;
+}
+
 /** One entry's bytes as ZipFile.getInputStream gives them. */
 function entryBytes(zip: Uint8Array, e: CenEntry, inflate: Inflate, name: string): Uint8Array {
-  const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
-  if (e.loc + 30 > zip.length || v.getUint32(e.loc, true) !== 0x04034b50) throw new CpNotPorted(`a damaged zip local header (${name})`);
-  const start = e.loc + 30 + v.getUint16(e.loc + 26, true) + v.getUint16(e.loc + 28, true);
+  const start = dataStart(zip, e);
+  if (start === null) throw new CpNotPorted(`a damaged zip local header (${name})`);
   if (e.method === 0) {
     if (start + e.usize > zip.length) throw new CpNotPorted(`a STORED zip entry that runs past the end of the file (${name})`);
     return zip.slice(start, start + e.usize);
@@ -247,7 +276,9 @@ function entryBytes(zip: Uint8Array, e: CenEntry, inflate: Inflate, name: string
   let out: Uint8Array;
   try {
     out = inflate(zip.subarray(start, start + e.csize));
-  } catch {
+  } catch (err) {
+    // an inflate that knows it cannot answer as Java would (a browser's) says why itself
+    if (err instanceof CpNotPorted) throw new CpNotPorted(`${err.message} (${name})`);
     throw new CpNotPorted(`a damaged or cut-off deflate stream (${name}): the original writes part of the file and stops`);
   }
   if (out.length !== e.usize) throw new CpNotPorted(`a deflated zip entry whose size differs from its header (${name})`);
