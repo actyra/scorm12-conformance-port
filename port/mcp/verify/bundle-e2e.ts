@@ -8,6 +8,8 @@
  *
  * Checks:
  *   - tools/list from the compiled server names exactly the tools the manifest lists
+ *   - check_content_package (a zip and one of ADL's sample courses as a folder) and check_metadata, compiled,
+ *     return what the source tree's tools return
  *   - the harness page loads its compiled .js modules (no .ts request, no 404, nothing from other sites)
  *   - good, unload, unload-noend and the 4,340-call replay: per-call results and verdict equal to the
  *     engine (unload-noend: NON-CONFORMANT with the End SCO note), replay also equal to the original's
@@ -17,14 +19,18 @@
  */
 import { spawn, execFileSync } from "node:child_process";
 import { createInterface } from "node:readline";
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, readdirSync, mkdtempSync, rmSync, mkdirSync, writeFileSync, statSync } from "node:fs";
+import { join, dirname, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { runApiScript, validateScript, type ScriptCall } from "../engine.ts";
 import { buildGood, buildUnload, GOOD_CALLS, UNLOAD_CALLS, UNLOAD_LOAD_CALLS } from "./fixtures.ts";
 import { writeReplayPackage, compare, type LiveRecord } from "./live-replay.ts";
 import { launchChrome } from "./cdp.ts";
+import { checkContentPackage, checkMetadata } from "../conformance.ts";
+import { buildCorpus } from "../../oracle/cp-corpus.ts";
+import { buildPifCorpus } from "../../oracle/cp-pif-corpus.ts";
+import { buildMdCorpus } from "../../oracle/md-corpus.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const port = join(here, "..", "..");
@@ -115,6 +121,45 @@ try {
   const declared = (manifest.tools as { name: string }[]).map((t) => t.name).sort();
   check(JSON.stringify(listed) === JSON.stringify(declared), `tools/list (${listed.join(", ")}) equals the manifest's tools`);
 
+  // The Content Package and Meta-data tools, compiled: the same result as the source tree's on a zip, on a folder
+  // (one of ADL's sample courses) and on a meta-data file. Log names carry the time of the run, so 14-digit
+  // stamps are masked before comparing.
+  console.log("conformance tools");
+  const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+  const stampless = (v: unknown): string => JSON.stringify(v).replace(/\d{14}/g, "<time>");
+  const cpWork = join(work, "conformance");
+  const put = (dir: string, k: { files: Record<string, string>; filesB64?: Record<string, string> }): void => {
+    for (const [p, t] of [...Object.entries(k.files).map(([p, t]) => [p, Buffer.from(t, "utf8")] as const), ...Object.entries(k.filesB64 ?? {}).map(([p, b]) => [p, Buffer.from(b, "base64")] as const)]) {
+      mkdirSync(dirname(join(dir, p)), { recursive: true });
+      writeFileSync(join(dir, p), t);
+    }
+  };
+  const zipCase = (await buildPifCorpus()).find((k) => k.id === "px-base")!;
+  const seed = (await buildCorpus()).find((k) => k.id === "seed-LMSTestCourse01@agg")!;
+  const mdCase = (await buildMdCorpus()).find((k) => k.id === "base@asset")!;
+  put(join(cpWork, "zip"), zipCase);
+  put(join(cpWork, "folder"), seed);
+  put(join(cpWork, "md"), mdCase);
+  const zipPath = join(cpWork, "zip", "course.zip");
+  for (const [name, toolName, a, local] of [
+    ["zip, SCO tests pending", "check_content_package", { package_path: zipPath }, () => checkContentPackage({ path: zipPath })],
+    ["zip, SCO tests passed", "check_content_package", { package_path: zipPath, sco_verdict: true }, () => checkContentPackage({ path: zipPath, scoVerdict: true })],
+    ["sample course folder, SCO tests failed", "check_content_package", { package_path: join(cpWork, "folder"), sco_verdict: false }, () => checkContentPackage({ path: join(cpWork, "folder"), scoVerdict: false })],
+    ["meta-data file", "check_metadata", { path: join(cpWork, "md", mdCase.file), test_type: mdCase.testType }, () => checkMetadata({ path: join(cpWork, "md", mdCase.file), testType: mdCase.testType })],
+  ] as const) {
+    const bundled = await tool(toolName, a);
+    const source = local().data;
+    // a zip's sco_package_path is a new folder on every call; it must hold the same files
+    const folders = [bundled.sco_package_path, source.sco_package_path] as (string | null | undefined)[];
+    if (folders.every((f) => typeof f === "string") && /\.zip$/i.test(String(a.package_path ?? ""))) {
+      const listing = (f: string): string => JSON.stringify(walk(f).map((p) => [relative(f, p).replace(/\\/g, "/"), readFileSync(p).toString("base64")]).sort());
+      check(listing(folders[0]!) === listing(folders[1]!), `${name}: the compiled tool's sco_package_path holds the same files as the source tree's`);
+      bundled.sco_package_path = source.sco_package_path = "<folder>";
+    }
+    check(stampless(bundled) === stampless(source), `${name}: the compiled tool's result equals the source tree's (${String(bundled.original_verdict ?? bundled.return_value ?? bundled.verdict_withheld)})`);
+  }
+  check((await tool("check_content_package", { package_path: zipPath, sco_verdict: true })).original_verdict === "Package is SCORM Version 1.2 ADLCP-PIF1 Conformant", "zip, SCO tests passed: the original's Conformant line");
+
   const out = join(work, "courses");
   buildGood(join(out, "good"));
   let r = await run("good", join(out, "good"), async () => {
@@ -122,6 +167,7 @@ try {
     await js(inFrame(`w.document.getElementById("done").click()`));
   }, true);
   sameAsEngine("good", r.recorded, r.fin, GOOD_CALLS);
+  check(r.fin.content_package_sco_result?.passed === true, `good: content_package_sco_result.passed is true (${JSON.stringify(r.fin.content_package_sco_result)})`);
   const origin = new URL(r.harnessUrl).origin;
   const moduleRequests = browser.requests.filter((u) => u.startsWith(origin + "/m/"));
   check(moduleRequests.length > 0 && moduleRequests.every((u) => u.endsWith(".js")), `harness loaded ${moduleRequests.length} compiled .js modules and no .ts`);
@@ -138,6 +184,7 @@ try {
     }
   }, false);
   check(r.fin.verdict === "NON-CONFORMANT" && r.fin.notes.some((n: string) => /End SCO/.test(n)), `unload-noend: NON-CONFORMANT with the End SCO note (${r.fin.verdict})`);
+  check(r.fin.content_package_sco_result?.passed === null, `unload-noend: content_package_sco_result.passed is null (${JSON.stringify(r.fin.content_package_sco_result)})`);
 
   const liveDir = join(port, "oracle", "live", "out");
   const liveCalls: unknown[][] = JSON.parse(readFileSync(join(liveDir, "live-calls.json"), "utf8"));
@@ -147,6 +194,7 @@ try {
     await until(inFrame(`w.document.title === "REPLAY-DONE"`), "replay to finish", 10 * 60 * 1000);
   }, true);
   sameAsEngine("replay", r.recorded, r.fin, validateScript(liveCalls));
+  check(r.fin.content_package_sco_result?.passed === false, `replay: content_package_sco_result.passed is false (${JSON.stringify(r.fin.content_package_sco_result)})`);
   // The MCP output omits "threw" and "log" when there is none; compare() expects null and [].
   const asRecorded = r.recorded.map((c) => ({ method: c.call[0], returned: c.returned, threw: c.threw ?? null, log: c.log ?? [] }));
   const real = compare(asRecorded, live.results, liveCalls);
