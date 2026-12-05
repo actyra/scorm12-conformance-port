@@ -29,7 +29,7 @@ const version: string = JSON.parse(readFileSync(join(port, "package.json"), "utf
 
 export type FileFate = { file: string; fate: "unchanged" | "patched" | "added" | "removed"; patches?: string[] };
 
-function bundle(entry: string): Uint8Array {
+export function bundle(entry: string): Uint8Array {
   const r = buildSync({
     entryPoints: [join(port, entry)],
     bundle: true,
