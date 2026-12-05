@@ -20,8 +20,11 @@
  *
  * Which launch this is comes from the course's own record in this browser's storage, never from the values
  * under test. Where the record and the LMS cannot both be right (no record, but the LMS says this is not a
- * first launch; another learner's record; a write the LMS refused last time) the SCO judges nothing and
- * writes nothing to the LMS.
+ * first launch; another learner's record; a write, commit or finish the LMS refused last time; a third launch
+ * the LMS made a new attempt) the SCO judges nothing and writes nothing to the LMS.
+ *
+ * The page shows each launch's results before it calls LMSFinish (web/lms/extra-page.ts): many LMSs close the
+ * SCO when they get LMSFinish, as ADL's sco04 allows for by showing its message first.
  */
 
 export const EXTRA_KEY = "scorm12-lms-rte/extra-checks";
@@ -141,8 +144,8 @@ export function planLaunch(record: ExtraRecord | null, r: Readings): Plan {
       return {
         kind: "refuse",
         reason:
-          'The LMS launched this course in browse mode (cmi.core.lesson_mode "browse"). After a first launch in browse mode the LMS may set cmi.core.lesson_status to "browsed", so the status check would not be fair. ' +
-          "Launch the course in normal mode. Nothing was written.",
+          'The LMS launched this course in browse mode (cmi.core.lesson_mode "browse"). After a first launch in browse mode the LMS may set cmi.core.lesson_status to "browsed", so the status check would not be fair. Nothing was written. ' +
+          "The LMS now counts this as the learner's first launch, so start with a learner who has never taken this course, enrolled in normal mode.",
       };
     }
     return { kind: "launch", launch: 1, checks: [], writes: FIRST_WRITES };
@@ -160,10 +163,12 @@ export function planLaunch(record: ExtraRecord | null, r: Readings): Plan {
   if (n >= LAUNCHES) return { kind: "done" };
   const last = record.launches[n - 1]!;
   const refused = last.writes.filter((w) => w.returned !== "true");
+  // finish is null when the page was left before LMSFinish could be recorded: 3.4.4 has the LMS act on "the
+  // user navigates away" as on LMSFinish, so that is not held against the LMS
   const problems = [
     ...refused.map((w) => `LMSSetValue("${w.element}", "${w.value}") returned "${w.returned}" (error ${w.error})`),
     ...(last.commit === "true" ? [] : [`LMSCommit("") returned "${last.commit}"`]),
-    ...(last.finish === "true" ? [] : [last.finish === null ? 'launch ' + last.launch + ' never called LMSFinish("")' : `LMSFinish("") returned "${last.finish}"`]),
+    ...(last.finish === null || last.finish === "true" ? [] : [`LMSFinish("") returned "${last.finish}"`]),
   ];
   if (problems.length > 0) {
     return {
@@ -179,6 +184,17 @@ export function planLaunch(record: ExtraRecord | null, r: Readings): Plan {
       launch: 2,
       checks: [check("resume", 2, "cmi.core.entry", "resume", r), check("status-incomplete-kept", 2, "cmi.core.lesson_status", "incomplete", r)],
       writes: SECOND_WRITES,
+    };
+  }
+  // launch 2 left normally with the status "completed". An LMS may start a new attempt when a completed SCO is
+  // launched again; its entry is then "ab-initio" and the new attempt's status says nothing about the old one.
+  // (On launch 2 a new attempt is not excused: after a suspend, it is the resume failure itself.)
+  if (entry.value === "ab-initio") {
+    return {
+      kind: "refuse",
+      reason:
+        'On this third launch the LMS gave cmi.core.entry "ab-initio": it started a new attempt of the course instead of returning to the one launches 1 and 2 made, so the status those launches stored cannot be read here. ' +
+        "The third check judges nothing and nothing was written. If the LMS can let a learner return to a completed course without a new attempt, set it that way. " + START_AGAIN,
     };
   }
   return { kind: "launch", launch: 3, checks: [check("status-completed-kept", 3, "cmi.core.lesson_status", "completed", r)], writes: [] };

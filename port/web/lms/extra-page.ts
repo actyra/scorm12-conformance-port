@@ -3,8 +3,9 @@
  * scripts/build-lms-extra.ts). What each launch checks and why: src/lms/extra-checks.ts.
  *
  * On load: find the LMS's API, LMSInitialize, read the five elements, decide the launch from the course's
- * record in this browser, make the launch's writes, LMSCommit, store the record, LMSFinish, and show the
- * results and what to do next. It shows no pop-up dialog; everything is on the page.
+ * record in this browser, make the launch's writes, LMSCommit, store the record, and show the results and what
+ * to do next. Only then LMSFinish, from the "Finish this launch" button or when the page is left (finishLater):
+ * many LMSs close the SCO on LMSFinish. It shows no pop-up dialog; everything is on the page.
  *
  * document.body.dataset.state tells a driver where the page stopped: "launched-1", "launched-2",
  * "launched-3", "done", "refused", "no-api" or "failed".
@@ -48,6 +49,7 @@ const nextEl = document.getElementById("next")!;
 const checksEl = document.getElementById("checks")!;
 const callsEl = document.getElementById("calls")!;
 const resetButton = document.getElementById("reset") as HTMLButtonElement;
+const finishButton = document.getElementById("finish") as HTMLButtonElement;
 
 function setState(state: string, status: string, next: string): void {
   document.body.dataset.state = state;
@@ -124,24 +126,25 @@ function run(): void {
     const value = call(`LMSGetValue("${e}")`, () => api.LMSGetValue(e));
     readings[e] = { value, error: lastError() };
   }
+  // From here on the page always shows what it found before it calls LMSFinish (finishLater).
   const stored = parseRecord(storage.getItem(EXTRA_KEY));
   if (stored === "damaged") {
-    call('LMSFinish("")', () => api.LMSFinish(""));
-    setState("refused", "This browser's record of the extra checks is damaged, so the launches cannot be counted. Nothing was written to the LMS.", 'Use "Start again in this browser" below.');
+    setState("refused", "This browser's record of the extra checks is damaged, so the launches cannot be counted. Nothing was written to the LMS.", `Use "Start again in this browser" below. ${FINISH_THEN_LEAVE}`);
+    finishLater(api, call);
     return;
   }
   const plan = planLaunch(stored, readings);
   if (plan.kind === "refuse") {
-    call('LMSFinish("")', () => api.LMSFinish(""));
     showChecks(stored);
-    setState("refused", plan.reason, "");
+    setState("refused", plan.reason, FINISH_THEN_LEAVE);
+    finishLater(api, call);
     return;
   }
   if (plan.kind === "done") {
-    call('LMSFinish("")', () => api.LMSFinish(""));
     showChecks(stored);
     const s = summarize(stored);
-    setState("done", `All ${LAUNCHES} launches were made earlier. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`, "Nothing more to do. Nothing was written to the LMS in this launch.");
+    setState("done", `All ${LAUNCHES} launches were made earlier. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`, `Nothing more to do. Nothing was written to the LMS in this launch. ${FINISH_THEN_LEAVE}`);
+    finishLater(api, call);
     return;
   }
   const writes: WriteResult[] = plan.writes.map((w) => {
@@ -149,26 +152,54 @@ function run(): void {
     return { ...w, returned, error: lastError() };
   });
   const commit = call('LMSCommit("")', () => api.LMSCommit(""));
-  let record = recordLaunch(stored, readings, plan, writes, commit);
-  storage.setItem(EXTRA_KEY, JSON.stringify(record));
-  const finish = call('LMSFinish("")', () => api.LMSFinish(""));
-  record = finished(record, finish);
+  const record = recordLaunch(stored, readings, plan, writes, commit);
   storage.setItem(EXTRA_KEY, JSON.stringify(record));
   showChecks(record);
   if (plan.launch < LAUNCHES) {
     setState(
       `launched-${plan.launch}`,
       `Launch ${plan.launch} of ${LAUNCHES} is done.`,
-      "Leave this course, log out of the LMS, log in again as the same learner, and launch this course again. Use this same browser.",
+      `${FINISH_THEN_LEAVE} Then log out of the LMS, log in again as the same learner, and launch this course again, in this same browser.`,
     );
-    return;
+  } else {
+    const s = summarize(record);
+    setState(
+      "launched-3",
+      `Launch ${LAUNCHES} of ${LAUNCHES} is done. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`,
+      `Nothing more to do. ${FINISH_THEN_LEAVE}`,
+    );
   }
-  const s = summarize(record);
-  setState(
-    "launched-3",
-    `Launch ${LAUNCHES} of ${LAUNCHES} is done. ${s.passed ? "Both extra checks passed." : "At least one extra check failed."} These checks are not part of ADL's verdict.`,
-    "Nothing more to do.",
-  );
+  finishLater(api, call, (returned) => {
+    const now = parseRecord(storage!.getItem(EXTRA_KEY));
+    if (now !== null && now !== "damaged" && now.launches.length === record.launches.length) storage!.setItem(EXTRA_KEY, JSON.stringify(finished(now, returned)));
+  });
+}
+
+const FINISH_THEN_LEAVE = 'Press "Finish this launch", then leave the course.';
+
+/**
+ * Calls LMSFinish only after the page shows what it found: from the "Finish this launch" button, or when the
+ * page is left without it (pagehide). Many LMSs close the SCO as soon as they get LMSFinish, so a page that
+ * finished first would never show its results there. `after` gets what LMSFinish returned.
+ */
+function finishLater(api: Api, call: (name: string, f: () => unknown) => string, after?: (returned: string) => void): void {
+  let done = false;
+  const finish = (): void => {
+    if (done) return;
+    done = true;
+    finishButton.disabled = true;
+    finishButton.textContent = "This launch is finished";
+    let returned: string;
+    try {
+      returned = call('LMSFinish("")', () => api.LMSFinish(""));
+    } catch (e) {
+      returned = `threw ${e instanceof Error ? e.message : String(e)}`;
+    }
+    after?.(returned);
+  };
+  finishButton.hidden = false;
+  finishButton.addEventListener("click", finish);
+  window.addEventListener("pagehide", finish);
 }
 
 // the titles of the checks, before any has run

@@ -2,7 +2,7 @@
  * Plants faults one at a time and checks that the tests catch each one: the evidence behind the planted-fault
  * counts in oracle/lms/README.md and the LMS pull requests. Not run in CI (the driver set starts Chrome).
  *
- *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|driver|origins|extra|all]
+ *   npm run mutate:lms -- [session|log-reader|standin|console|runtime|extra-plan|driver|origins|extra|all]
  *
  * session:    the applet's port (src/lms/session.ts), against test/lms-session.test.ts.
  * log-reader: the log page and its reader (src/lms/log-reader.ts), against test/lms-log-reader.test.ts.
@@ -10,7 +10,8 @@
  * console:    the test console's log model, the session store and the course build, against
  *             test/lms-console.test.ts.
  * runtime:    the stand-in LMS (web/verify/lms/runtime.ts), against test/lms-harness-runtime.test.ts.
- * driver:     the end-to-end driver's own checks (web/verify/lms-e2e.ts). Each mutation runs on a copy of the
+ * extra-plan: the extra checks' plan and record (src/lms/extra-checks.ts), against test/lms-extra-checks.test.ts.
+ * driver:    the end-to-end driver's own checks (web/verify/lms-e2e.ts). Each mutation runs on a copy of the
  *             driver, next to it, against one fault switch; it is caught when the run fails and names the
  *             cause. Needs the built site (npm run build:web).
  * origins:    the shipped LMS pages (the SCO bar, the console, the session file), for the cross-site and
@@ -195,6 +196,17 @@ const EXTRA: ExtraMutation[] = [
     find: "if (resetButton.dataset.armed !== \"yes\") {", replace: "if (false) {" },
   { id: "x9 a damaged record is judged", file: XP, cause: "damaged record: the page",
     find: "if (stored === \"damaged\") {", replace: "if (stored === null && stored !== null) {" },
+  { id: "x10 LMSFinish before the results are shown", file: XP, cause: "launch 1: status at LMSFinish was",
+    find: "  showChecks(record);\n  if (plan.launch < LAUNCHES) {", replace: "  call('LMSFinish(\"\")', () => api.LMSFinish(\"\"));\n  showChecks(record);\n  if (plan.launch < LAUNCHES) {" },
+];
+
+/** the extra checks' plan and record (src/lms/extra-checks.ts), against test/lms-extra-checks.test.ts */
+const EXTRA_PLAN: Mutation[] = [
+  { id: "p1 a new attempt on launch 3 is judged", file: XC, find: "if (entry.value === \"ab-initio\") {", replace: "if (false) {" },
+  { id: "p2 another learner's record is judged", file: XC, find: "if (id !== record.studentId) {", replace: "if (false) {" },
+  { id: "p3 a refused write goes unnoticed", file: XC, find: "const refused = last.writes.filter((w) => w.returned !== \"true\");", replace: "const refused = last.writes.filter(() => false);" },
+  { id: "p4 a launch left before LMSFinish is refused", file: XC, find: "...(last.finish === null || last.finish === \"true\" ? [] :", replace: "...(last.finish === \"true\" ? [] :" },
+  { id: "p5 a record of another format is read", file: XC, find: "rec.format !== EXTRA_FORMAT || ", replace: "" },
 ];
 
 const restore = new Map<string, string>();
@@ -353,6 +365,7 @@ const UNIT_SETS: Record<string, [Mutation[], string]> = {
   standin: [STANDIN, "test/lms-standin.test.ts"],
   console: [CONSOLE, "test/lms-console.test.ts"],
   runtime: [RUNTIME, "test/lms-harness-runtime.test.ts"],
+  "extra-plan": [EXTRA_PLAN, "test/lms-extra-checks.test.ts"],
 };
 const which = process.argv[2] ?? "all";
 if (!(which in UNIT_SETS) && which !== "driver" && which !== "origins" && which !== "extra" && which !== "all") {

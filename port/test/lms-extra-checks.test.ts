@@ -3,7 +3,8 @@
  *
  * The plan: three launches of one SCO, each judged from the course's own record and what the LMS returned;
  * every way a launch can be refused (no record but not a first launch, browse mode, another learner, a write,
- * commit or finish the LMS did not take, a damaged record); a value right but with an error code is a failure.
+ * commit or finish the LMS did not take, a new attempt on launch 3, a damaged record); a launch left before
+ * LMSFinish is not held against the LMS; a value right but with an error code is a failure.
  * The course: three files, all the port's, the same bytes from the same sources, no mastery score, and the
  * port's Content Package test reports no warning, failure or termination for it.
  */
@@ -106,7 +107,7 @@ test("no record in this browser: only a first launch is taken as launch 1", () =
 test("browse mode on the first launch is refused; a lesson_mode the LMS does not support is not", () => {
   const p = planLaunch(null, readings({ "cmi.core.lesson_mode": "browse" }));
   assert.equal(p.kind, "refuse");
-  assert.match((p as { reason: string }).reason, /browse mode.*"browsed"/);
+  assert.match((p as { reason: string }).reason, /browse mode.*"browsed".*a learner who has never taken this course, enrolled in normal mode/);
   assert.equal(ok(planLaunch(null, readings({ "cmi.core.lesson_mode": ["", "401"] }))).launch, 1);
 });
 
@@ -129,8 +130,22 @@ test("a write, commit or finish the LMS did not take stops the checks", () => {
     assert.equal(p.kind, "refuse", JSON.stringify(answers));
     assert.match((p as { reason: string }).reason, why);
   }
+  // a launch left before LMSFinish was recorded counts as the learner navigating away, which 3.4.4 treats as a finish
   const unfinished = recordLaunch(null, readings(), ok(planLaunch(null, readings())), FIRST_WRITES.map((w) => ({ ...w, returned: "true", error: "0" })), "true");
-  assert.match((planLaunch(unfinished, next) as { reason: string }).reason, /launch 1 never called LMSFinish/);
+  assert.equal(unfinished.launches[0]!.finish, null);
+  assert.equal(ok(planLaunch(unfinished, next)).launch, 2);
+});
+
+test("a new attempt on launch 3 is not judged; on launch 2 it is the resume failure", () => {
+  const r1 = launch(null, readings());
+  const fresh = readings({ "cmi.core.entry": "ab-initio", "cmi.core.lesson_status": "not attempted" });
+  assert.deepEqual(ok(planLaunch(r1, fresh)).checks.map((c) => [c.id, c.passed]), [["resume", false], ["status-incomplete-kept", false]]);
+  const r2 = launch(r1, readings({ "cmi.core.entry": "resume", "cmi.core.lesson_status": "incomplete" }));
+  const p = planLaunch(r2, fresh);
+  assert.equal(p.kind, "refuse");
+  assert.match((p as { reason: string }).reason, /third launch the LMS gave cmi\.core\.entry "ab-initio": it started a new attempt/);
+  // an LMS that lost the status but kept the attempt (entry "") is still judged, and fails
+  assert.deepEqual(ok(planLaunch(r2, readings({ "cmi.core.entry": "", "cmi.core.lesson_status": "not attempted" }))).checks.map((c) => c.passed), [false]);
 });
 
 test("the stored record: none, damaged, or read back as written", () => {

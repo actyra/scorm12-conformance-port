@@ -297,9 +297,10 @@ per fault switch, once with the content on another site and once each with the s
 `test/lms-harness-runtime.test.ts` checks these rules. 24 faults planted one at a time in the runtime were all
 caught (`npm run mutate:lms -- runtime`).
 
-`scripts/mutate-lms.ts` holds every planted fault this file counts, 84 in all: the session (7), the log reader
+`scripts/mutate-lms.ts` holds every planted fault this file counts, 90 in all: the session (7), the log reader
 (10), the applet stand-in (8), the test console and course build (17), this runtime (24), the driver (3), the
-shipped pages in the cross-site and lost-session runs (6) and the port's extra-checks course (9).
+shipped pages in the cross-site and lost-session runs (6) and the port's extra-checks course (15: 10 in the
+page, 5 in the plan).
 Each source file is put back after its fault. `npm run mutate:lms` runs them all; it is not part of CI.
 
 ### How the run goes
@@ -527,13 +528,34 @@ makes no `LMSSetValue` call:
 - no record, but `cmi.core.entry` is not "ab-initio" (the record was removed, or another browser was used);
 - the record is another learner's;
 - the LMS did not take an earlier launch's write, commit or finish;
+- on launch 3, `cmi.core.entry` "ab-initio": the LMS started a new attempt when the completed SCO was launched
+  again, so the old attempt's status cannot be read. On launch 2 the same answer is not excused: after a
+  suspend, a new attempt is the resume failure itself;
 - a damaged record.
 "Start again in this browser", pressed twice, removes the record. The page shows no pop-up dialogs.
 
+Each launch shows its results, or why it judged nothing, before it calls `LMSFinish`. Many LMSs close the SCO
+as soon as they get `LMSFinish`, which is why ADL's sco04 shows its message first. `LMSFinish` comes from the
+page's "Finish this launch" button, or when the page is left without it (`pagehide`). A launch left before its
+finish could be recorded is not held against the LMS: 3.4.4 has the LMS act on "the user navigates away" as on
+`LMSFinish`.
+
 `web/verify/lms-extra-e2e.ts` (`npm run verify:lms-extra`, in CI) runs the course in headless Chrome against
-the stand-in LMS. It runs once clean and once with each fault switch, four launches each; the fourth launch
-must write nothing. The outcome of each check was predicted before the first run (its `EXPECT`), and every run
-matched. It then drives each refusal above and the start-again button. Against ADL's verdict:
+the stand-in LMS. It runs once clean and once with each fault switch, four launches each, pressing Finish after
+each launch as a tester would.
+- The fourth launch must write nothing.
+- Every launch must call `LMSFinish` once.
+- At that moment the page must already show that launch's result. The driver wraps the stand-in's `LMSFinish`
+  to record what the page showed.
+- The outcome of each check was predicted before the first run (its `EXPECT`), and every run matched.
+
+It then drives:
+- an LMS that closes the SCO on `LMSFinish`;
+- a tester who leaves each launch without pressing Finish;
+- each refusal it can reach in the stand-in LMS;
+- the start-again button.
+
+That makes 19 runs. Against ADL's verdict:
 
 | Stand-in LMS fault | ADL's verdict (`verify:lms-faults`) | Extra checks |
 |---|---|---|
@@ -542,7 +564,8 @@ matched. It then drives each refusal above and the start-again button. Against A
 | `status-not-kept` | RTE3, no warning | both status checks FAILED |
 | each of the other ten | as in "What ADL's test makes of each fault" | all three passed |
 
-Nine planted faults in the course's code (`npm run mutate:lms -- extra`) were each caught and named:
+Ten planted faults in the course's code (`npm run mutate:lms -- extra`) were each caught by the browser run,
+which named each one:
 - an empty entry taken as "resume";
 - "not attempted" taken as a kept status;
 - launch 1 exiting with "logout";
@@ -551,7 +574,18 @@ Nine planted faults in the course's code (`npm run mutate:lms -- extra`) were ea
 - browse mode not refused;
 - every check shown as passed;
 - one press removing the record;
-- a damaged record judged.
+- a damaged record judged;
+- `LMSFinish` before the results are shown.
+
+The last of these was first caught for the wrong reason. The driver had looked only at the last `LMSFinish` of
+a launch, so an early one went unseen. It now requires exactly one, after the result is on screen.
+
+Five more, in the plan, were caught by `test/lms-extra-checks.test.ts` (`npm run mutate:lms -- extra-plan`):
+- a new attempt on launch 3 judged;
+- another learner's record judged;
+- a refused write unnoticed;
+- a launch left before `LMSFinish` refused;
+- a record of another format read.
 
 The course passes the port's own Content Package test with no warning, failure or termination
 (`test/lms-extra-checks.test.ts`).
