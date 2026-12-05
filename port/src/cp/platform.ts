@@ -9,6 +9,7 @@
  */
 import { decodeCp1252 } from "./cp1252.ts";
 import { javaDigit, throwJava } from "../java/runtime.ts";
+import { looseNameKey, NameFoldNotModeled, winNameKey } from "./win-names.ts";
 
 /** Character.digit(ch, 16) for one UTF-16 unit. */
 function hexDigit(ch: string): number {
@@ -179,23 +180,38 @@ export function checkJavaUrl(spec: string): { ok: true; protocol: string } | { o
 const INVALID_NAME_CHARS = /[<>:"|?*\u0000-\u001f]/;
 
 /**
- * A package's files as java.io.File sees them on Windows: names compare case-insensitively, "." and
- * ".." segments resolve, trailing dots and spaces on the last segment are ignored, a directory is not a
- * file, and a name with a character Windows forbids is never found.
+ * A package's files as java.io.File sees them on Windows: names compare the way NTFS compares them
+ * (src/cp/win-names.ts: ASCII and Latin-1 letters without case, and a lookup that would turn on any other
+ * letter's case refused), "." and ".." segments resolve, trailing dots and spaces on the last segment are
+ * ignored, a directory is not a file, and a name with a character Windows forbids is never found.
  *
  * The package root is the folder `root` (a drive path such as "C:\\pkg"); paths are given relative to it
  * with "/" separators, as in a zip.
  */
 export class PackageFiles {
   private readonly files = new Set<string>();
+  /** looseNameKey of each file's path -> the keys of the files with it */
+  private readonly loose = new Map<string, Set<string>>();
   private readonly root: string[];
 
   readonly rootDir: string;
 
+  /** a path inside the package ("/" separators) as the key resolve() returns for it */
+  static keyOf(path: string): string {
+    return winNameKey(path);
+  }
+
   constructor(paths: Iterable<string>, rootDir = "C:\\pkg") {
     this.rootDir = rootDir;
-    this.root = rootDir.split("\\").map((s) => s.toLowerCase());
-    for (const p of paths) this.files.add(p.split("/").map((s) => s.toLowerCase()).join("/"));
+    this.root = rootDir.split("\\").map(winNameKey);
+    for (const p of paths) {
+      const key = PackageFiles.keyOf(p);
+      this.files.add(key);
+      const lk = looseNameKey(p);
+      let s = this.loose.get(lk);
+      if (s === undefined) this.loose.set(lk, (s = new Set()));
+      s.add(key);
+    }
   }
 
   /** new File(path).isFile() for an absolute Windows path (either slash). */
@@ -204,8 +220,9 @@ export class PackageFiles {
   }
 
   /**
-   * The package file an absolute Windows path names, as its path inside the package (lower case, "/"
-   * separators), or null when new File(path).isFile() is false.
+   * The package file an absolute Windows path names, as its path inside the package (PackageFiles.keyOf,
+   * "/" separators), or null when new File(path).isFile() is false. Throws NameFoldNotModeled when the
+   * path misses every file under the probed comparison but meets one under the loose one.
    */
   resolve(path: string): string | null {
     if (path.includes("\u0000")) return null;
@@ -215,7 +232,7 @@ export class PackageFiles {
     const m = /^([A-Za-z]):\\(.*)$/.exec(p);
     if (!m) return null;
     // Win32 full-path resolution
-    const segs: string[] = [m[1]!.toLowerCase() + ":"];
+    const segs: string[] = [winNameKey(m[1]!) + ":"];
     const parts = m[2] === "" ? [] : m[2]!.split("\\");
     for (let i = 0; i < parts.length; i++) {
       let seg = parts[i]!;
@@ -228,11 +245,16 @@ export class PackageFiles {
       seg = i === parts.length - 1 ? seg.replace(/[. ]+$/, "") : seg.replace(/\.+$/, "");
       if (seg === "") continue;
       if (INVALID_NAME_CHARS.test(seg)) return null;
-      segs.push(seg.toLowerCase());
+      segs.push(seg);
     }
     if (segs.length <= this.root.length) return null;
-    for (let i = 0; i < this.root.length; i++) if (segs[i] !== this.root[i]) return null;
-    const key = segs.slice(this.root.length).join("/");
-    return this.files.has(key) ? key : null;
+    for (let i = 0; i < this.root.length; i++) if (winNameKey(segs[i]!) !== this.root[i]) return null;
+    const rel = segs.slice(this.root.length).join("/");
+    const key = PackageFiles.keyOf(rel);
+    if (this.files.has(key)) return key;
+    if ((this.loose.get(looseNameKey(rel))?.size ?? 0) > 0) {
+      throw new NameFoldNotModeled(`"${rel}" differs from a package file only in case beyond ASCII and Latin-1`);
+    }
+    return null;
   }
 }
