@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test an LMS: SCORM 1.2 Run-Time Environment</title>
+<meta name="description" content="Test whether a learning management system runs SCORM 1.2 courses correctly, with ADL's two LMS test courses rebuilt for today's browsers.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* System fonts only: this page makes no request to any other site. */
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f8fa; --panel: #ffffff; --fg: #1b2230; --muted: #5b6577; --rule: #d9dee7; --accent: #2c5b86; --code-bg: #eef2f7;
+    --warn-bg: #fff4e5; --warn: #7a4b00;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12161d; --panel: #1a2029; --fg: #e3e8f0; --muted: #9aa5b8; --rule: #2e3746; --accent: #8db8e3; --code-bg: #222a35;
+      --warn-bg: #33270f; --warn: #f0c27a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-size: 16px; line-height: 1.55; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.25rem; color: var(--accent); }
+  h2 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  p { margin: 0.4rem 0; max-width: 70ch; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lead { color: var(--muted); margin-bottom: 1.2rem; }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  ol.steps { margin: 0.3rem 0 0; padding-left: 1.3rem; }
+  ol.steps > li { margin: 0.55rem 0; max-width: 72ch; }
+  ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0.6rem 0; }
+  .downloads a { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 0.6rem 0.9rem; }
+  code { background: var(--code-bg); padding: 0 0.25rem; border-radius: 3px; }
+  footer { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
+  #version { position: fixed; right: 0.6rem; bottom: 0.4rem; font-size: 0.75rem; color: var(--muted); background: var(--bg); padding: 0 0.3rem; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">SCORM 1.2 Course Checker</a> · Test an LMS</p>
+  <h1>Test an LMS: SCORM 1.2 Run-Time Environment</h1>
+  <p class="lead">Checks that a learning management system (LMS) runs SCORM 1.2 courses as the specification requires: that it
+    imports a course, offers the run-time API to it, and keeps and returns what the course stores. It uses the two test courses of
+    ADL's SCORM 1.2 Conformance Test Suite 1.2.7, with the Java applets they needed replaced by a script, so that they run in
+    today's browsers. Nothing is sent to this site: the test runs in your LMS and your browser.</p>
+
+  <section class="panel" aria-labelledby="need-title">
+    <h2 id="need-title">What you need</h2>
+    <ul>
+      <li>An account on the LMS that can import SCORM 1.2 courses and enroll learners.</li>
+      <li>Two learner accounts you can create during the test: <strong>Joe Student</strong> and <strong>Mary Learner</strong>.</li>
+      <li>A browser that allows this LMS to open pop-up windows and to keep site data.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="dl-title">
+    <h2 id="dl-title">The test courses</h2>
+    <div class="downloads">
+      <a href="lms/LMSTestCourse01.zip" download>ADL SCORM Test Course I (.zip)</a>
+      <a href="lms/LMSTestCourse02.zip" download>ADL SCORM Test Course II (.zip)</a>
+    </div>
+    <p>Each is ADL's original course with three changes, listed file by file in <a href="lms/lms-courses.json">lms-courses.json</a>:
+      every SCO page loads <code>lmsrte/standin.js</code> in place of the Java applet, and runs its checks only once a test has started;
+      the applet's <code>.jar</code> file is removed; and the folder <code>lmsrte/</code> is added, holding the test console and ADL's
+      step-by-step instructions page.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="steps-title">
+    <h2 id="steps-title">Running the test</h2>
+    <ol class="steps">
+      <li>In the LMS, delete any earlier copy of either ADL test course. Then <strong>import Course I</strong>
+        (<code>LMSTestCourse01.zip</code>) as a SCORM 1.2 course. If the LMS cannot import it, the test ends there, as the
+        original's ends at its first step when the import fails.</li>
+      <li>Launch Course I from your own account (not as Joe Student or Mary Learner). Its first page shows a bar at the top reading
+        <em>no test session</em>: that is expected, because no test has started yet, and the page's checks do not run.
+        Press <strong>Open test console</strong> in that bar.</li>
+      <li>The test console opens in its own window: ADL's instructions on the left, the test log on the right. Keep it open until
+        the test ends. Enter the LMS's name, version and vendor, then follow its six steps as written. Step 1 asks whether Course I
+        imported; you have already imported it.</li>
+      <li>Steps 3 and 4 have you enroll Joe Student in Course I and Mary Learner in Course II. Steps 5 and 6 have you log in to the
+        LMS as each of them and take their course. Each SCO page writes its results to the console's log as it runs; some ask you
+        questions. After the last SCO of each course, return to the console and press its <em>Complete</em> button.</li>
+      <li>At the end, the log shows whether the LMS was found conformant. Use <strong>Save log</strong> and
+        <strong>Save results file</strong> in the console to keep the log and the detailed results.</li>
+    </ol>
+    <p class="note">The console and the course pages share what they know through this browser's storage for the site the LMS serves
+      the course from. Use one browser, and one browser profile, for the whole test. If the LMS shows courses inside a page from
+      another site, some browsers keep that storage apart; the console says so when it happens, and you can carry the test over with
+      <strong>Save session file</strong> and <strong>Load session file</strong>, in the console and in the bar on each course page.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="diff-title">
+    <h2 id="diff-title">How this differs from the original</h2>
+    <ul>
+      <li>The original was installed on the tester's computer and opened its instructions from there; here they open from inside
+        Course I, so the course is imported before the console opens, not during step 1.</li>
+      <li>The original wrote its results file to the tester's disk; here the browser downloads it when you save it, under the
+        original's file name. The log and the results file are saved as UTF-8.</li>
+      <li>Where the original's log page stopped reading the test's messages (on a message that holds a blank line), the console
+        marks the spot and still shows the later messages, greyed.</li>
+      <li>ADL's trademark image is not shown: this is a port, not ADL's product. ADL's own pop-up messages in the course pages are
+        kept as they were.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>Open source (MIT) at <a href="https://github.com/actyra/scorm12-conformance-port">github.com/actyra/scorm12-conformance-port</a>, verified
+    against ADL's original test suite. The ADL Initiative has been sunset; the original suite is preserved in that repository.</p>
+  <p>Questions: hello@actyra.com · +1 (407) 222-5432 · <a href="https://actyra.com">actyra.com</a></p>
+</footer>
+<div id="version">v__VERSION__</div>
+</body>
+</html>
