@@ -297,9 +297,10 @@ per fault switch, once with the content on another site and once each with the s
 `test/lms-harness-runtime.test.ts` checks these rules. 24 faults planted one at a time in the runtime were all
 caught (`npm run mutate:lms -- runtime`).
 
-`scripts/mutate-lms.ts` holds every planted fault this file counts, 75 in all: the session (7), the log reader
-(10), the applet stand-in (8), the test console and course build (17), this runtime (24), the driver (3) and
-the shipped pages in the cross-site and lost-session runs (6).
+`scripts/mutate-lms.ts` holds every planted fault this file counts, 90 in all: the session (7), the log reader
+(10), the applet stand-in (8), the test console and course build (17), this runtime (24), the driver (3), the
+shipped pages in the cross-site and lost-session runs (6) and the port's extra-checks course (15: 10 in the
+page, 5 in the plan).
 Each source file is put back after its fault. `npm run mutate:lms` runs them all; it is not part of CI.
 
 ### How the run goes
@@ -486,4 +487,105 @@ The end-to-end runs above then drive the port, not the original.
   deprecated". It logs PASSED for 201 and a WARNING for 401. ADL's data model returns 201, so the stand-in
   does too. An LMS that follows the book gets a warning, not a failure.
 
-These are properties of ADL's test, reproduced faithfully. The port does not add checks ADL did not have.
+These are properties of ADL's test, reproduced faithfully: inside ADL's two courses the port adds no check ADL
+did not have. The first two are covered by a separate course of the port's own, outside ADL's verdict (next
+section).
+
+### Two checks ADL's test does not make
+
+`ExtraLMSChecks.zip` (`scripts/build-lms-extra.ts`, built into `site/lms/` with the other two) is a one-SCO
+course of the port's own. Nothing of ADL's is in it, and nothing it finds changes ADL's verdict. Its logic is
+`src/lms/extra-checks.ts`; its page script is `web/lms/extra-page.ts`. The same learner launches the SCO three
+times, logging out between launches:
+
+| Launch | Must find | Then sets |
+|---|---|---|
+| 1 | `cmi.core.entry` "ab-initio", and `cmi.core.lesson_mode` other than "browse" | `lesson_status` "incomplete", `exit` "suspend" |
+| 2 | `cmi.core.entry` "resume"; `cmi.core.lesson_status` "incomplete" | `lesson_status` "completed" |
+| 3 | `cmi.core.lesson_status` "completed" | nothing |
+
+The rules, from the Run-Time Environment's 3.4.4 (text taken from `SCORM_1.2_RunTimeEnv.doc` and
+`SCORM_1.2_Addendums.doc` with Word, 2026-12-04):
+
+- `cmi.core.exit`: "If the SCO set the cmi.core.exit to "suspend" the LMS should set the cmi.core.entry to
+  "resume" upon the next launching of the SCO." The `cmi.core.entry` row says the same; Addendum 6 corrects
+  the "resume" it wrote for the exit value to "suspend".
+- `cmi.core.lesson_status`: "If there is no mastery score in the manifest (adlcp:masteryscore), the LMS cannot
+  override SCO determined status." The course's manifest has no mastery score. "On re-entry into the SCO, the
+  LMS may change the status to either passed, failed, or browsed": passed or failed only against a mastery
+  score, browsed only after a first launch in browse mode. So the first launch refuses browse mode.
+- The same row says that on LMSFinish the LMS "should set the cmi.core.lesson_status for the SCO to
+  "completed"". It sits under the cases where the SCO does not set the status itself. Here the SCO sets it on
+  launches 1 and 2, so the check reads the mastery-score rule as the one that applies. **INTERPRETATION**, the
+  one this check rests on: an LMS that turns every status into "completed" on LMSFinish fails launch 2.
+
+Two values, not one: an LMS that answers "incomplete" on every return launch passes launch 2 and fails
+launch 3.
+
+Which launch this is comes from the course's own record in the browser's storage (`scorm12-lms-rte/extra-checks`),
+never from the values under test. Where the record and the LMS cannot both be right, the SCO judges nothing and
+makes no `LMSSetValue` call:
+- no record, but `cmi.core.entry` is not "ab-initio" (the record was removed, or another browser was used);
+- the record is another learner's;
+- the LMS did not take an earlier launch's write, commit or finish;
+- on launch 3, `cmi.core.entry` "ab-initio": the LMS started a new attempt when the completed SCO was launched
+  again, so the old attempt's status cannot be read. On launch 2 the same answer is not excused: after a
+  suspend, a new attempt is the resume failure itself;
+- a damaged record.
+"Start again in this browser", pressed twice, removes the record. The page shows no pop-up dialogs.
+
+Each launch shows its results, or why it judged nothing, before it calls `LMSFinish`. Many LMSs close the SCO
+as soon as they get `LMSFinish`, which is why ADL's sco04 shows its message first. `LMSFinish` comes from the
+page's "Finish this launch" button, or when the page is left without it (`pagehide`). A launch left before its
+finish could be recorded is not held against the LMS: 3.4.4 has the LMS act on "the user navigates away" as on
+`LMSFinish`.
+
+`web/verify/lms-extra-e2e.ts` (`npm run verify:lms-extra`, in CI) runs the course in headless Chrome against
+the stand-in LMS. It runs once clean and once with each fault switch, four launches each, pressing Finish after
+each launch as a tester would.
+- The fourth launch must write nothing.
+- Every launch must call `LMSFinish` once.
+- At that moment the page must already show that launch's result. The driver wraps the stand-in's `LMSFinish`
+  to record what the page showed.
+- The outcome of each check was predicted before the first run (its `EXPECT`), and every run matched.
+
+It then drives:
+- an LMS that closes the SCO on `LMSFinish`;
+- a tester who leaves each launch without pressing Finish;
+- each refusal it can reach in the stand-in LMS;
+- the start-again button.
+
+That makes 19 runs. Against ADL's verdict:
+
+| Stand-in LMS fault | ADL's verdict (`verify:lms-faults`) | Extra checks |
+|---|---|---|
+| none | RTE3 | all three passed |
+| `entry-never-resume` | RTE3, no warning | resume FAILED |
+| `status-not-kept` | RTE3, no warning | both status checks FAILED |
+| each of the other ten | as in "What ADL's test makes of each fault" | all three passed |
+
+Ten planted faults in the course's code (`npm run mutate:lms -- extra`) were each caught by the browser run,
+which named each one:
+- an empty entry taken as "resume";
+- "not attempted" taken as a kept status;
+- launch 1 exiting with "logout";
+- launch 2 not setting "completed";
+- no record taken as launch 1;
+- browse mode not refused;
+- every check shown as passed;
+- one press removing the record;
+- a damaged record judged;
+- `LMSFinish` before the results are shown.
+
+The last of these was first caught for the wrong reason. The driver had looked only at the last `LMSFinish` of
+a launch, so an early one went unseen. It now requires exactly one, after the result is on screen.
+
+Five more, in the plan, were caught by `test/lms-extra-checks.test.ts` (`npm run mutate:lms -- extra-plan`):
+- a new attempt on launch 3 judged;
+- another learner's record judged;
+- a refused write unnoticed;
+- a launch left before `LMSFinish` refused;
+- a record of another format read.
+
+The course passes the port's own Content Package test with no warning, failure or termination
+(`test/lms-extra-checks.test.ts`).

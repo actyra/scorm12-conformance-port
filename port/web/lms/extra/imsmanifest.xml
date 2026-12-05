@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<manifest identifier="ExtraLMSChecks_Manifest" version="1.0"
+       xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+       xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                           http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd
+                           http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+
+   <organizations default="EXTRA_ORG">
+      <organization identifier="EXTRA_ORG">
+         <title>SCORM 1.2 port: extra LMS checks (not part of ADL's test)</title>
+         <item identifier="I_EXTRA" identifierref="R_EXTRA">
+            <title>Extra checks: resume and lesson status</title>
+         </item>
+      </organization>
+   </organizations>
+
+   <resources>
+      <resource identifier="R_EXTRA" type="webcontent"
+                adlcp:scormtype="sco" href="extra/extra.htm">
+         <file href="extra/extra.htm"/>
+         <file href="extra/extra.js"/>
+      </resource>
+   </resources>
+</manifest>

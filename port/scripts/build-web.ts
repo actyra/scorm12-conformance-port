@@ -35,6 +35,9 @@ writeFileSync(join(site, "lms.html"), lmsHtml);
 // ADL's LMS test courses, rebuilt for today's browsers (scripts/build-lms-courses.ts)
 const { buildCourses } = await import("./build-lms-courses.ts");
 await buildCourses(join(site, "lms"));
+// the port's own course with the two checks ADL's test does not make (scripts/build-lms-extra.ts)
+const { writeExtraCourse } = await import("./build-lms-extra.ts");
+writeExtraCourse(join(site, "lms"));
 for (const icon of ["favicon.ico", "icon-192.png", "icon-512.png"]) copyFileSync(join(port, "web", "icons", icon), join(site, icon));
 writeFileSync(join(site, ".nojekyll"), "");
 
