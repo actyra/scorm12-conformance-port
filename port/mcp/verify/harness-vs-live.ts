@@ -4,15 +4,17 @@
  * 1. Builds a replay course package (imsmanifest.xml + replay-sco.html) whose SCO makes the exact
  *    4,340 calls of oracle/live/out/live-calls.json through window.parent.API, as a real course would.
  * 2. Starts the same SessionServer the MCP server uses and creates a session for that package with
- *    the learner values and timeout the live run used. Prints HARNESS_URL for a real browser.
+ *    the learner values and timeout the live run used, and opens HARNESS_URL in headless Chrome (cdp.ts).
+ *    With --manual it only prints HARNESS_URL and waits for you to open it in a browser of your choice.
  * 3. Waits until the harness has streamed every call, then compares each recorded call (return,
  *    threw-or-not, log lines mapped through toDisplayHtml) with live-result.json.
  * 4. Discrimination: runs the same comparison against a copy of the live record with one log
  *    message, one return value and one exception flag altered, and requires exactly those 3 to fail.
  *
- * Usage: node --experimental-strip-types --no-warnings mcp/verify/harness-vs-live.ts
+ * Usage: node --experimental-strip-types --no-warnings mcp/verify/harness-vs-live.ts [--manual]
  * Exit 0 = harness identical to the original and the check discriminates.
  */
+import { launchChrome, type Browser } from "./cdp.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,9 +43,16 @@ function learnerFrom(cfg: (string | null)[] | null): Learner {
 const server = new SessionServer();
 const { session, harnessUrl } = await server.createSession(pkgDir, learnerFrom(live.config), String(live.timeout));
 console.log(`HARNESS_URL ${harnessUrl}`);
-console.log(`waiting for ${calls.length} calls (open the URL in a browser)`);
+const manual = process.argv.includes("--manual");
+let browser: Browser | null = null;
+if (manual) console.log(`waiting for ${calls.length} calls (open the URL in a browser)`);
+else {
+  browser = await launchChrome();
+  await browser.cdp("Page.navigate", { url: harnessUrl });
+  console.log(`waiting for ${calls.length} calls (opened in headless Chrome)`);
+}
 
-const deadline = Date.now() + 15 * 60 * 1000;
+const deadline = Date.now() + (manual ? 15 : 5) * 60 * 1000;
 let recorded: CallEvent[] = [];
 while (Date.now() < deadline) {
   recorded = server.orderedEvents(session).filter((e): e is CallEvent => e.kind === "call");
@@ -53,6 +62,7 @@ while (Date.now() < deadline) {
 await new Promise((r) => setTimeout(r, 1000));
 const all = server.orderedEvents(session);
 recorded = all.filter((e): e is CallEvent => e.kind === "call");
+await browser?.close();
 
 const real = compare(recorded, live.results, calls);
 

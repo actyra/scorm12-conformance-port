@@ -41,6 +41,8 @@ jobs:
         run: npm run verify:lms-faults
       - name: The port's extra LMS checks course against the stand-in LMS, clean, with each fault switch, and each refusal (headless Chrome)
         run: npm run verify:lms-extra
+      - name: The MCP browser harness against the original applet's recorded 4,340 calls (headless Chrome)
+        run: npm run verify:harness
       - name: Build the Claude Desktop extension and check the packed bundle (headless Chrome)
         run: npm run build:mcpb && npm run verify:mcpb
       - uses: actions/upload-pages-artifact@v5
