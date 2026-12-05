@@ -355,7 +355,7 @@ export class DefaultEntityHandler implements ReaderOwner {
 
   private reportRecoverableXMLError(majorCode: number, minorCode: number, stringIndex1: number): void {
     const args = [this.fStringPool.toString(stringIndex1)];
-    this.fErrorReporter.reportError(XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
+    this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, minorCode, args, EH.ERRORTYPE_RECOVERABLE_ERROR);
   }
 
   externalReferenceInContent(entityHandle: number): boolean {
@@ -481,14 +481,14 @@ export class DefaultEntityHandler implements ReaderOwner {
         this.popReader();
         this.popEntity();
         this.fReader = null;
-        this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_FATAL_ERROR);
       } else if (e instanceof JavaThrowable && e.isA("FileNotFoundException")) {
         const errorSystemId = this.fSystemId;
         this.events().endEntityReference(this.fEntityName, this.fEntityType, this.fEntityContext);
         this.popReader();
         this.popEntity();
         this.fReader = null;
-        this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_RECOVERABLE_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_RECOVERABLE_ERROR);
         throw e;
       } else if (e instanceof JavaThrowable && e.isA("UnsupportedEncodingException")) {
         this.events().endEntityReference(this.fEntityName, this.fEntityType, this.fEntityContext);
@@ -497,11 +497,11 @@ export class DefaultEntityHandler implements ReaderOwner {
         this.fReader = null;
         const encoding = e.javaMessage;
         if (encoding === null) {
-          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODING_REQUIRED, XM.P81_REQUIRED, null, EH.ERRORTYPE_FATAL_ERROR);
+          this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_ENCODING_REQUIRED, XM.P81_REQUIRED, null, EH.ERRORTYPE_FATAL_ERROR);
         } else if (!validEncName(encoding)) {
-          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODINGDECL_INVALID, XM.P81_INVALID_VALUE, [encoding], EH.ERRORTYPE_FATAL_ERROR);
+          this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_ENCODINGDECL_INVALID, XM.P81_INVALID_VALUE, [encoding], EH.ERRORTYPE_FATAL_ERROR);
         } else {
-          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODING_NOT_SUPPORTED, XM.P81_NOT_SUPPORTED, [encoding], EH.ERRORTYPE_FATAL_ERROR);
+          this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_ENCODING_NOT_SUPPORTED, XM.P81_NOT_SUPPORTED, [encoding], EH.ERRORTYPE_FATAL_ERROR);
         }
       } else throw e;
     }
@@ -541,23 +541,23 @@ export class DefaultEntityHandler implements ReaderOwner {
       } else if (!this.events().getValidating()) {
         return false;
       }
-      this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENTITY_NOT_DECLARED, minorCode, [this.fStringPool.toString(entityName)], errorType);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_ENTITY_NOT_DECLARED, minorCode, [this.fStringPool.toString(entityName)], errorType);
       return false;
     }
     if (context === EH.ENTITYREF_IN_CONTENT) {
       if (this.fEntityPool.isUnparsedEntity(entityHandle)) {
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_REFERENCE_TO_UNPARSED_ENTITY, XM.WFC_PARSED_ENTITY, [this.fStringPool.toString(entityName)], EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_REFERENCE_TO_UNPARSED_ENTITY, XM.WFC_PARSED_ENTITY, [this.fStringPool.toString(entityName)], EH.ERRORTYPE_FATAL_ERROR);
         return false;
       }
     } else {
       if (this.isExternalEntity(entityHandle)) {
-        this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_REFERENCE_TO_EXTERNAL_ENTITY, XM.WFC_NO_EXTERNAL_ENTITY_REFERENCES, [this.fStringPool.toString(entityName)], EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_REFERENCE_TO_EXTERNAL_ENTITY, XM.WFC_NO_EXTERNAL_ENTITY_REFERENCES, [this.fStringPool.toString(entityName)], EH.ERRORTYPE_FATAL_ERROR);
         return false;
       }
     }
     if (!this.pushEntity(false, entityName)) {
       const args = [this.fStringPool.toString(entityName), this.entityReferencePath(false, entityName)];
-      this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_RECURSIVE_REFERENCE, XM.WFC_NO_RECURSION, args, EH.ERRORTYPE_FATAL_ERROR);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, XM.MSG_RECURSIVE_REFERENCE, XM.WFC_NO_RECURSION, args, EH.ERRORTYPE_FATAL_ERROR);
       return false;
     }
     this.pushReader();
@@ -623,7 +623,7 @@ export class DefaultEntityHandler implements ReaderOwner {
         this.popReader();
         this.popEntity();
         this.fReader = null;
-        this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_FATAL_ERROR);
+        this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_FATAL_ERROR);
       } else throw e;
     }
     if (this.fReader === null || !checkForTextDecl) {
@@ -684,7 +684,7 @@ export class DefaultEntityHandler implements ReaderOwner {
     if (!this.pushEntity(isPE, entityName)) {
       const majorCode = isPE ? XM.MSG_RECURSIVE_PEREFERENCE : XM.MSG_RECURSIVE_REFERENCE;
       const args = [this.fStringPool.toString(entityName), this.entityReferencePath(isPE, entityName)];
-      this.fErrorReporter.reportError(XML_DOMAIN, majorCode, XM.WFC_NO_RECURSION, args, EH.ERRORTYPE_FATAL_ERROR);
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(), XML_DOMAIN, majorCode, XM.WFC_NO_RECURSION, args, EH.ERRORTYPE_FATAL_ERROR);
       return false;
     }
     return true;

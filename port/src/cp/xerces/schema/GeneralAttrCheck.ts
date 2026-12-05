@@ -1225,7 +1225,7 @@ export class GeneralAttrCheck {
       // System.out.println("__TraverseSchemaError__ : " + fgMessageKeys[major]) and each argument
       throw new XercesNotModeled("GeneralAttrCheck.reportSchemaError with no error reporter (prints to System.out)");
     } else {
-      this.fErrorReporter.reportError(
+      this.fErrorReporter.reportError(this.fErrorReporter.getLocator(),
         SCHEMA_DOMAIN,
         major,
         SchemaMessageProvider.MSG_NONE,

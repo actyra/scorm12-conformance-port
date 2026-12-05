@@ -20,6 +20,7 @@ import type { QName } from "./CharDataChunk.ts";
 import { XercesNotModeled, npe, throwJava } from "./java.ts";
 import { XMLParser } from "./XMLParser.ts";
 import type { XMLAttrList } from "./XMLAttrList.ts";
+import type { Provider } from "./XMLContentSpec.ts";
 import type { DTDHandler, XMLDocumentHandler } from "./XMLDocumentHandler.ts";
 import * as EH from "./XMLEntityHandler.ts";
 
@@ -294,7 +295,24 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
       this.fStringPool.orphanString(dataIndex);
       return;
     }
-    throw new XercesNotModeled("DOMParser.ignorableWhitespace with include-ignorable-whitespace on");
+    // full node expansion (DOMParser.java 1286-1311); fDocumentImpl is the DocumentImpl, so the new node
+    // is marked ignorable. Text appended to an existing last text child does not change that child's flag.
+    let text: Text;
+    if (this.fInCDATA) {
+      text = new Text(this.fStringPool.orphanString(dataIndex) ?? npe("DOMParser.ignorableWhitespace"), CDATA_SECTION_NODE);
+    } else {
+      const cur = this.current();
+      if (this.fWithinElement && !(cur instanceof DocumentNode) && cur.nodeType === ELEMENT_NODE) {
+        const lastChild = cur.children.length === 0 ? null : cur.children[cur.children.length - 1]!;
+        if (lastChild !== null && lastChild.nodeType === TEXT_NODE) {
+          (lastChild as Text).value += this.fStringPool.orphanString(dataIndex) ?? "null";
+          return;
+        }
+      }
+      text = new Text(this.fStringPool.orphanString(dataIndex) ?? npe("DOMParser.ignorableWhitespace"));
+    }
+    text.ignorable = true;
+    this.appendToCurrent(text);
   }
 
   processingInstruction(targetIndex: number, dataIndex: number): void {
@@ -382,6 +400,11 @@ export class DOMParser extends XMLParser implements XMLDocumentHandler, DTDHandl
 
   endDTD(): void {
     this.fInDTD = false;
+  }
+
+  /** Java: if (fGrammarAccess) { ...build the grammar-access element... }; ADL leaves grammar access off */
+  elementDecl(_elementDecl: QName, _contentSpecType: number, _contentSpecIndex: number, _contentSpecProvider: Provider): void {
+    // grammar access off: nothing
   }
 
   internalPEDecl(_entityName: number, _entityValue: number): void {

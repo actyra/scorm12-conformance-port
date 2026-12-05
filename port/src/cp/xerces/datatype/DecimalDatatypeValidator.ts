@@ -4,13 +4,11 @@
  *
  * Translated: both constructors (the no-argument one is this(null, null, false): one TS constructor
  * with optional parameters), inheritAdditionalFacets, checkFacetConstraints, checkBaseFacetConstraints,
- * assignAdditionalFacets, compareValues, setMaxInclusive, setMinInclusive, getMinInclusive,
- * checkContent, stripPlusIfPresent. java.math.BigDecimal is JavaBigDecimal.
+ * assignAdditionalFacets, compareValues, setMaxInclusive, setMinInclusive, the four bound getters
+ * (getMaxInclusive is run by the Meta-data corpus), checkContent, stripPlusIfPresent. java.math.BigDecimal is JavaBigDecimal.
  *
  * Never run, throwing XercesNotModeled: compare, setMaxExclusive, setMinExclusive, setEnumeration,
- * getMaxInclusive, getMaxExclusive, getMinExclusive, enumCheck. So validating against a type with a
- * maxInclusive bound (long, int, short, byte, the unsigned types, nonPositiveInteger,
- * negativeInteger, or a schema's own) reaches getMaxInclusive in boundsCheck and is not modeled.
+ * enumCheck.
  *
  * fTotalDigits and fFractionDigits have no initializer in the Java, so the values assignAdditionalFacets
  * and inheritAdditionalFacets store while the superclass constructor runs survive. A TS field declaration
@@ -158,20 +156,20 @@ export class DecimalDatatypeValidator extends AbstractNumericValidator {
     notModeled("DecimalDatatypeValidator.setEnumeration");
   }
 
-  protected getMaxInclusive(_isBase: boolean): string | null {
-    return notModeled("DecimalDatatypeValidator.getMaxInclusive");
+  protected getMaxInclusive(isBase: boolean): string | null {
+    return isBase ? castBigDecimal(this.decimalBase().fMaxInclusive).toString() : castBigDecimal(this.fMaxInclusive).toString();
   }
 
   protected getMinInclusive(isBase: boolean): string | null {
     return isBase ? castBigDecimal(this.decimalBase().fMinInclusive).toString() : castBigDecimal(this.fMinInclusive).toString();
   }
 
-  protected getMaxExclusive(_isBase: boolean): string | null {
-    return notModeled("DecimalDatatypeValidator.getMaxExclusive");
+  protected getMaxExclusive(isBase: boolean): string | null {
+    return isBase ? castBigDecimal(this.decimalBase().fMaxExclusive).toString() : castBigDecimal(this.fMaxExclusive).toString();
   }
 
-  protected getMinExclusive(_isBase: boolean): string | null {
-    return notModeled("DecimalDatatypeValidator.getMinExclusive");
+  protected getMinExclusive(isBase: boolean): string | null {
+    return isBase ? castBigDecimal(this.decimalBase().fMinExclusive).toString() : castBigDecimal(this.fMinExclusive).toString();
   }
 
   protected checkContent(content: string | null, state: unknown, enumeration: string[] | null, asBase: boolean): void {

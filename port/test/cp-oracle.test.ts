@@ -47,7 +47,7 @@ test("anchor cases: what the original says about them", () => {
   // a package's own copy of the schema is ignored: the 5-character title limit in it has no effect
   assert.ok(says("sl-package-xsd-modified", "The manifest is valid against the controlling documents"));
   // the original never finishes these; the oracle stops them and records that
-  assert.deepEqual(golden.filter((g) => g.thr !== null).map((g) => [g.id, g.thr]), [["wf-whitespace-only", "TIMEOUT"], ["wfr-subset-unterminated-value", "TIMEOUT"]]);
+  assert.deepEqual(golden.filter((g) => g.thr !== null).map((g) => [g.id, g.thr]), [["wfr-subset-element-unterminated", "TIMEOUT"], ["wf-whitespace-only", "TIMEOUT"], ["wfr-subset-unterminated-value", "TIMEOUT"]]);
 });
 
 test("CP_Log.htm: every log file the original wrote re-renders byte for byte", () => {

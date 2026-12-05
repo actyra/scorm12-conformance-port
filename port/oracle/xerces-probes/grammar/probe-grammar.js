@@ -222,3 +222,51 @@ for (var c = 0; c < MODELS.length; c++) {
   print("equiv " + out.join(" ; "));
   function x0() { return sym["x"]; }
 })();
+
+// SimpleContentModel.validateContentSpecial with a SubstitutionGroupComparator (added 2026-12-01):
+// a is in b's substitution group; c and d are in none. One line per operation; the child lists use the
+// kids() notation, "a@urn:x" names a uri whose grammar is a DTDGrammar (isEquivalentTo reports through a
+// null error reporter), "a@urn:y" a uri with no grammar.
+(function () {
+  var GRI = Java.type("org.apache.xerces.validators.common.GrammarResolverImpl");
+  var SGC = Java.type("org.apache.xerces.validators.schema.SubstitutionGroupComparator");
+  var DTDG = Java.type("org.apache.xerces.validators.dtd.DTDGrammar");
+  var SCM = Java.type("org.apache.xerces.validators.common.SimpleContentModel");
+  var mSubAff = m(SGCls, "setElementDeclSubstitutionGroupAffFullName", IT, StrCls);
+  var a = sym["a"], b = sym["b"], c = sym["c"], d = sym["d"];
+  function q(l, u) { return new QN(-1, l, l, u); }
+  var res = new GRI();
+  var sg = new SG();
+  res.putGrammar("", sg);
+  res.putGrammar("urn:x", new DTDG(sp));
+  var ea = inv(mAddElem, sg, q(a, 0), i(-1), i(0), i(4), i(-1), i(-1), null);
+  inv(mAddElem, sg, q(b, 0), i(-1), i(0), i(4), i(-1), i(-1), null);
+  inv(mAddElem, sg, q(c, 0), i(-1), i(0), i(4), i(-1), i(-1), null);
+  inv(mAddElem, sg, q(d, 0), i(-1), i(0), i(4), i(-1), i(-1), null);
+  inv(mSubAff, sg, i(ea), ",b");
+  var cmp = new SGC(res, sp, null);
+  var OPS = [
+    ["leaf", 0, ["", "b", "a", "c", "b b", "a c", "a@urn:y", "a@urn:x"]],
+    ["opt", 1, ["", "b", "a", "c", "a a"]],
+    ["star", 2, ["", "a b a", "a c", "c", "b a@urn:y"]],
+    ["plus", 3, ["", "a", "b a c", "c"]],
+    ["choice", 4, ["", "a", "d", "c", "a d"]],
+    ["seq", 5, ["a d", "b d", "d a", "a c", "c d", "a", "a d d"]],
+    ["any", 6, ["a"]]
+  ];
+  for (var o = 0; o < OPS.length; o++) {
+    var mdl = new SCM(q(b, 0), q(d, 0), OPS[o][1], false);
+    mdl.setSubstitutionGroupComparator(cmp);
+    var r = [];
+    for (var k2 = 0; k2 < OPS[o][2].length; k2++) {
+      var arr = kids(OPS[o][2][k2]);
+      try { r.push(String(mdl.validateContentSpecial(arr, 0, arr.length))); }
+      catch (e) { r.push(exc(e)); }
+    }
+    print("special " + OPS[o][0] + " " + r.join(","));
+  }
+  var leaf = new SCM(q(b, 0), null, 0, false);
+  leaf.setSubstitutionGroupComparator(cmp);
+  var arr2 = kids("c a");
+  print("special offset " + leaf.validateContentSpecial(arr2, 1, 1) + " " + leaf.validateContentSpecial(arr2, 0, 1));
+})();
