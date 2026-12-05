@@ -9,17 +9,25 @@
  * with schema validation against the four controlling XSDs, the whole ADL application-profile layer and
  * both message streams. Input the original never finishes parsing, and XML or schema constructs the
  * translation does not model, throw CpNotPorted.
+ *
+ * The "media" option (runMediaTest) runs the same manifest test, then, on a valid manifest,
+ * CPDOMParser.checkMetadata: each meta-data record (inline <lom> or a <location> file, read through the
+ * Meta-data test's own parser and rules) with its MD_<n>_Log.htm; then the SCO list (Java 8 HashSet order),
+ * and what the page does when startValidateTest returns. The "pif" option is not ported.
  */
 import { decodeCp1252, throughCp1252 } from "./cp1252.ts";
 import type { Element } from "./dom.ts";
-import { renderCpLog, type LogLine } from "./log.ts";
+import { MD_LOG_HEAD, renderCpLog, type LogLine } from "./log.ts";
 import { MessageClassification, MessageHandler, MessageType, type Message } from "./messages.ts";
 import { ADLManifest } from "./adl/manifest.ts";
 import { PackageFiles } from "./platform.ts";
 import { pruneTree } from "./prune.ts";
 import { serializerOutput } from "./reparse.ts";
 import { AdlParser, validateLikeAdl, XercesHang, XercesNotModeled, type XercesResult } from "./xerces/index.ts";
+import { eqIgnoreCase } from "../datamodel/errors.ts";
+import { JavaOrderNotModeled, javaHashSetOrder } from "../java/hash-set.ts";
 import { JavaException } from "../java/runtime.ts";
+import { MetaDataTester, type MdHost } from "../md/parser.ts";
 
 /** A part of the original the port does not reproduce yet; the caller must not present a result. */
 export class CpNotPorted extends Error {}
@@ -69,9 +77,24 @@ export function makeReadyForPrint(s: string): string {
     .split("\\").join("\\\\");
 }
 
+const STARS_39 = "***************************************";
 const STARS_41 = "*****************************************";
+const STARS_43 = "*******************************************";
 const STARS_51 = "***************************************************";
 const CERT_STMT = "Successful outcome of this test does not constitute ADL Certification unless the test was conducted by an ADL Certified Auditor.";
+/** CPDOMParser.startValidateTest's own statement (not VersionHandler's): "Accredited", not "Certified" */
+const MD_CERT_STMT = "Successful outcome of this test does not constitute ADL Certification unless the test was conducted by an ADL Accredited Auditor.";
+
+/** One MD_<n>_Log.htm the "media" option writes. */
+export interface MdLogFile {
+  name: string;
+  /** its lines after the head, after the Cp1252 round trip; null when the record's test was aborted */
+  log: LogLine[] | null;
+  /** whether "</body>" was written; null when aborted */
+  logFinished: boolean | null;
+  /** an aborted record's file as left on disk (see checkMetadata); null otherwise */
+  logRaw: string | null;
+}
 
 /** CPDOMParser + ContentPackageTester state for one run. */
 class Tester {
@@ -82,6 +105,17 @@ class Tester {
   minimum = true;
   extensionsNotUsed = true;
   baseDir = "";
+  /** CPDOMParser.manifest: filled only when the manifest is valid (an unfilled one has no items or resources) */
+  readonly manifest: ADLManifest;
+  /** CPDOMParser.tsPath / filePath / testType / dateTime, as ContentPackageDriver sets them */
+  tsPath = "";
+  filePath = "";
+  testType = "";
+  dateTime = "";
+  /** ContentPackageTester.scosConformant / metadataConformant (both start false) */
+  scosConformant = false;
+  metadataConformant = false;
+  readonly mdLogs: MdLogFile[] = [];
   private root: Element | null = null;
 
   private readonly files: PackageFiles;
@@ -92,6 +126,7 @@ class Tester {
   constructor(files: PackageFiles, read: (path: string) => Uint8Array) {
     this.files = files;
     this.read = read;
+    this.manifest = new ADLManifest(files);
   }
 
   /** Xerces' refusals become CpNotPorted */
@@ -170,25 +205,29 @@ class Tester {
     this.root = r.root;
   }
 
-  checkManifest(path: string, pif: string): void {
+  /** CPDOMParser.checkManifest; returns its `bl && wellFormed && valid && minimum` */
+  checkManifest(path: string, pif: string): boolean {
     const WF = MessageClassification.WELLFORMED;
     const VALID = MessageClassification.VALID;
     this.add(WF, MessageType.INFO, STARS_41);
     this.add(WF, MessageType.INFO, "Testing the manifest for Well-Formedness");
     this.add(WF, MessageType.INFO, STARS_41);
-    const ok = this.parseFile(path);
-    if (ok && this.root !== null) this.extensionFound = pruneTree(this.root, true);
+    let bl = this.parseFile(path);
+    if (bl && this.root !== null) this.extensionFound = pruneTree(this.root, true);
     this.add(VALID, MessageType.INFO, STARS_41);
     this.add(VALID, MessageType.INFO, "Testing the manifest for validity against the controlling documents");
     this.add(VALID, MessageType.INFO, STARS_41);
     if (this.wellFormed) {
       this.parseDocumentNode();
+      // parseDocumentNode's document.hasChildNodes(): a document with an element (a parse that leaves
+      // none is refused inside)
+      bl = true;
     } else {
       this.add(VALID, MessageType.FAILED, "The manifest is NOT valid!");
       this.valid = false;
     }
     if (this.valid) {
-      const manifest = new ADLManifest(this.files);
+      const manifest = this.manifest;
       manifest.fillManifest(this.root!);
       const MIN = MessageClassification.MINIMUM;
       this.add(MIN, MessageType.INFO, STARS_41);
@@ -202,11 +241,12 @@ class Tester {
       this.extensionsNotUsed = !this.extensionFound;
       this.minimum = false;
     }
+    return bl && this.wellFormed && this.valid && this.minimum;
   }
 
-  /** ContentPackageTester.validate (system errors never arise here: the XSDs are built in). */
-  validate(path: string, pif: string): void {
-    this.checkManifest(path, pif);
+  /** ContentPackageTester.validate (system errors never arise here: the XSDs are built in); returns checkManifest's value */
+  validate(path: string, pif: string): boolean {
+    const bl = this.checkManifest(path, pif);
     const add = (cls: number, pass: boolean, yes: string, no: string): void => this.add(cls, pass ? MessageType.PASSED : MessageType.FAILED, pass ? yes : no);
     add(MessageClassification.WELLFORMED, this.wellFormed, "The manifest instance is well-formed", "The manifest instance is NOT well-formed");
     add(MessageClassification.VALID, this.valid, "The manifest instance is valid", "The manifest instance is NOT valid");
@@ -216,19 +256,234 @@ class Tester {
       MessageType.PASSED,
       this.isExtention() ? "The manifest instance contains extentions" : "The manifest instance does NOT contain extentions",
     );
+    return bl;
   }
 
   isExtention(): boolean {
     return !this.extensionsNotUsed;
   }
 
-  /** ContentPackageTester.determinePackageConformance("manifest"); AuditorIndicator.OFF is true in the release. */
-  determinePackageConformance(): void {
+  /**
+   * ContentPackageTester.determinePackageConformance(testType); AuditorIndicator.OFF is true in the
+   * release. isMinimum() here includes checkMetadata's verdict (it folds it into minimum).
+   */
+  determinePackageConformance(testType: string): boolean {
     const C = MessageClassification.CONFORMANCE;
+    const conformant = this.minimum && this.scosConformant && this.metadataConformant;
+    let bl = false;
     this.add(C, MessageType.OTHER, "");
-    this.add(C, MessageType.WARNING, "Manifest test option was chosen which does not test for SCO or Meta-data conformance.  Therefore, conformance could not be achieved.");
+    if (eqIgnoreCase(testType, "manifest")) {
+      this.add(C, MessageType.WARNING, "Manifest test option was chosen which does not test for SCO or Meta-data conformance.  Therefore, conformance could not be achieved.");
+    } else if (conformant) {
+      // with or without extensions, the same statement
+      this.add(C, MessageType.CONFORMANT, "Package is SCORM Version 1.2 ADLCP-PIF1 Conformant");
+      bl = true;
+    } else {
+      this.add(C, MessageType.TERMINATE, "The Package is Non-Conformant.");
+    }
     this.add(C, MessageType.OTHER, "");
     this.add(C, MessageType.INFO, CERT_STMT);
+    return bl;
+  }
+
+  /**
+   * CPDOMParser.checkMetadata, for "media" and "pif": every meta-data record of the manifest (getMetadata,
+   * nulls included in the numbering) that has a <lom> or a non-empty location is tested, each with its own
+   * MD_<n>_Log.htm. The record's lines go to the METADATA messages, to that file, or both, exactly as the
+   * original writes them.
+   */
+  checkMetadata(host: MdHost): boolean {
+    const M = MessageClassification.METADATA;
+    const { OTHER, INFO } = MessageType;
+    let bl = true;
+    this.add(M, OTHER, "");
+    this.add(M, OTHER, "=============== Meta-data Testing ==============");
+    this.add(M, OTHER, "Testing meta-data found within the package");
+    this.add(M, OTHER, "=============== Meta-data Testing ==============");
+    this.add(M, OTHER, "");
+    const records = this.manifest.getMetadata();
+    for (let i = 0; i < records.length; i++) {
+      const md = records[i];
+      if (md === null || md === undefined) continue;
+      const node = md.metadataRoot;
+      if (node === null && eqIgnoreCase(md.adlcpLocation, "")) continue;
+      const name = "MD_" + i + "_Log.htm";
+      const logPath = this.tsPath + "Log_" + this.dateTime + "\\" + name;
+      const file: LogLine[] = [];
+      const fw = (type: number, text: string): void => void file.push([type, throughCp1252(text)]);
+      const both = (type: number, text: string): void => {
+        this.add(M, type, text);
+        fw(type, text);
+      };
+      let closed = false;
+      try {
+        // prepareMDFile writes the head (MD_LOG_HEAD)
+        both(OTHER, "<br><br>" + STARS_51);
+        both(INFO, "Testing next meta-data file:");
+        both(INFO, "---for parent element: " + md.parentElementName);
+        both(INFO, "---with ID: " + md.parentElementID + "<br><br>");
+        const type = md.metadataType;
+        // `location != ""` compares references: true exactly when a <location> element was read
+        let path: string | null = null;
+        if (md.adlcpLocationRead) {
+          path = md.adlcpLocation;
+          const external = path.length > 6 && (path.substring(0, 5) === "http:" || path.substring(0, 6) === "https:");
+          if (this.testType === "pif" && !external) path = this.tsPath + "PackageImport\\" + path;
+          else if (this.testType === "media" && !external) path = this.filePath + path;
+        }
+        if (path !== null || node !== null) {
+          const ok = this.startValidateMetadata(type, path, node, host, fw, both);
+          if (!ok && bl) bl = false;
+        }
+        // "</body>\n", then close()
+        closed = true;
+      } catch (e) {
+        if (e instanceof XercesHang) throw new CpNotPorted(`meta-data the original never finishes parsing (${e.message})`);
+        if (e instanceof XercesNotModeled) throw new CpNotPorted(`XML construct not modeled in meta-data: ${e.message}`);
+        // the catch (Exception) around each record: the file is neither finished nor closed
+        if (!(e instanceof JavaException)) throw e;
+      }
+      this.add(M, OTHER, '<a href=\\"' + logPath.split("\\").join("/") + '\\" target=\\"_blank\\">Click here to view complete meta-data test log</a><br>');
+      if (closed) {
+        this.mdLogs.push({ name, log: file, logFinished: true, logRaw: null });
+      } else {
+        // FileWriter's encoder writes nothing until its 8192-byte buffer fills, and the file is never
+        // closed: below that the file stays empty; past it, the port does not guess at a partial file
+        const written = renderCpLog(file, false, MD_LOG_HEAD).length;
+        if (written >= FILE_WRITER_BUFFER) throw new CpNotPorted(`an aborted meta-data record whose log filled FileWriter's buffer (${written} bytes)`);
+        this.mdLogs.push({ name, log: null, logFinished: null, logRaw: "" });
+      }
+    }
+    this.minimum = bl && this.minimum;
+    return bl;
+  }
+
+  /**
+   * CPDOMParser.startValidateTest(type, location, node, fileWriter): one meta-data record. `path` is the
+   * location as checkMetadata built it, or null when the record had no <location> (the interned ""). With
+   * a path the record is read from that file, even when a <lom> is there too; but schema validation runs
+   * only when there is no <lom> (`node == null ? validate() : true`).
+   */
+  private startValidateMetadata(
+    type: string,
+    path: string | null,
+    node: Element | null,
+    host: MdHost,
+    fw: (type: number, text: string) => void,
+    both: (type: number, text: string) => void,
+  ): boolean {
+    const M = MessageClassification.METADATA;
+    const { OTHER, INFO, PASSED, FAILED, CONFORMANT, TERMINATE } = MessageType;
+    let bl = true;
+    let bl2 = true;
+    let bl3 = true;
+    let bl4 = false;
+    let bl5 = true;
+    const report = (msgs: readonly Message[]): void => {
+      // reportMessages(messages, true, fileWriter): with true, each goes only to the file
+      for (const m of msgs) fw(m.type, makeReadyForPrint(m.text));
+    };
+    if (path !== null) fw(INFO, "Processing Meta-data: " + makeReadyForPrint(path) + "<br>");
+    fw(OTHER, STARS_51);
+    this.add(M, INFO, "Meta-Data Test Conformance Summary");
+    fw(OTHER, STARS_39);
+    fw(INFO, "Checking Meta-data for Minimum Conformance");
+    fw(INFO, "Checking Meta-data for well-formedness...");
+    fw(OTHER, STARS_39);
+    const tester = path !== null ? new MetaDataTester(type, path, host) : new MetaDataTester(type, node!, host);
+    let msgs = tester.getMessages(false);
+    if (msgs.length > 0) {
+      both(FAILED, "Meta-data has errors with well-formedness");
+      fw(FAILED, "The following errors were encountered:");
+      report(msgs);
+    } else {
+      both(PASSED, "Meta-data is well-formed");
+    }
+    tester.clearMessages();
+    let bl6 = false;
+    if (tester.isWellFormed()) {
+      fw(OTHER, STARS_39);
+      fw(INFO, "Validating Meta-data against Schema...");
+      fw(OTHER, STARS_39);
+      bl6 = node === null ? tester.validate() : true;
+    }
+    const isPackage = eqIgnoreCase(type, "package");
+    if (bl6) {
+      both(PASSED, "Meta-data is valid against the Schema");
+      tester.clearMessages();
+      if (!isPackage) {
+        fw(OTHER, STARS_39);
+        fw(INFO, "Checking Meta-data for Mandatory Elements...");
+        fw(OTHER, STARS_39);
+        bl = tester.verifyMandatory();
+        msgs = tester.getMessages(false);
+        report(msgs);
+        if (bl) both(PASSED, "Meta-data contains all mandatory elements");
+        else both(FAILED, "Meta-data contains errors with mandatory elements");
+        tester.clearMessages();
+        fw(OTHER, STARS_39);
+        fw(INFO, "Checking Meta-data for Optional Elements...");
+        fw(OTHER, STARS_39);
+        bl2 = tester.verifyOptional();
+        bl3 = tester.isOptionalNotUsed();
+        if (bl3) {
+          both(PASSED, "Meta-data did not use optional elements");
+        } else if (bl2) {
+          report(tester.getMessages(false));
+          both(PASSED, "Meta-data used optional elements correctly");
+        } else {
+          report(tester.getMessages(false));
+          both(FAILED, "Meta-data has errors with optional elements");
+        }
+        tester.clearMessages();
+      }
+      fw(OTHER, STARS_39);
+      fw(INFO, "Checking Meta-data for Extension Elements...");
+      fw(OTHER, STARS_39);
+      bl4 = tester.isExtensionsUsed();
+      both(PASSED, bl4 ? "Extension element(s) have been used" : "Extension element(s) have not been used");
+    } else {
+      bl = false;
+      bl2 = false;
+      report(tester.getMessages(false));
+      both(FAILED, "Meta-data is not valid against the Schema");
+    }
+    fw(OTHER, STARS_43);
+    fw(OTHER, STARS_43);
+    if (!isPackage) {
+      if (!bl3 && !bl2) bl = false;
+      if (bl3) bl2 = false;
+      if (bl && bl2 && bl4) both(CONFORMANT, "Meta-data is SCORM Version 1.2 MD-XML1 + Optional + Extensions Conformant<br>");
+      else if (bl && bl2) both(CONFORMANT, "Meta-data is SCORM Version 1.2 MD-XML1 + Optional Conformant<br>");
+      else if (bl && bl4) both(CONFORMANT, "Meta-data is SCORM Version 1.2 MD-XML1 + Extensions Conformant<br>");
+      else if (bl) both(CONFORMANT, "Meta-data is SCORM Version 1.2 MD-XML1 Conformant<br>");
+      else {
+        both(TERMINATE, "The Meta-data is Non-Conformant<br>");
+        bl5 = false;
+      }
+    } else if (!bl6) {
+      both(TERMINATE, "The Meta-data is Non-Conformant<br>");
+      bl5 = false;
+    }
+    // AuditorIndicator.OFF
+    fw(OTHER, "");
+    fw(INFO, MD_CERT_STMT);
+    return bl5;
+  }
+
+  /**
+   * CPDOMParser.getLaunchLines: the manifest's launch lines in the order Java 8 iterates the HashSet
+   * ADLManifest collects them in, each with "\" replaced by "/".
+   */
+  getLaunchLines(): string[] {
+    let ordered: string[];
+    try {
+      ordered = javaHashSetOrder(this.manifest.getLaunchLines());
+    } catch (e) {
+      if (e instanceof JavaOrderNotModeled) throw new CpNotPorted(`the SCO list's order: ${e.message}`);
+      throw e;
+    }
+    return ordered.map((s) => s.split("\\").join("/"));
   }
 
   messages(cls: number): Message[] {
@@ -236,8 +491,48 @@ class Tester {
   }
 }
 
+export interface MediaTestInput extends ManifestTestInput {
+  /**
+   * What the page's SCO test concluded (ContentPackageInstructions.htm passes its overallSCOResult to
+   * setSCOConformance). Used only when SCOs were found: with none, the page passes true. Omitted or null:
+   * setSCOConformance is not called for a package with SCOs, so no conformance verdict is printed.
+   */
+  scoVerdict?: boolean | null;
+}
+
+export interface MediaTestResult extends ManifestTestResult {
+  /** how many applet messages there were when startValidateTest returned (the rest come from the page) */
+  returnedAt: number;
+  /** getSCOCount() */
+  scoCount: number;
+  /** every jsroot.call, as [name, ...args] (only addTestSCO(launchLine, "false")) */
+  jsCalls: string[][];
+  /** the value passed to setSCOConformance, or null when it was not called */
+  sco: boolean | null;
+  /** every MD_<n>_Log.htm written, in the order written (the original names them by record index) */
+  mdLogs: MdLogFile[];
+}
+
 /** Runs the "manifest" test option on a package, as startValidateTest(manifestPath, "manifest", pifType) does. */
 export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
+  const { ret, applet, log, logFinished, logRaw, exception } = runCpOption(input, "manifest", null);
+  return { ret, applet, log, logFinished, logRaw, exception };
+}
+
+/**
+ * Runs the "media" test option on a package already on disk: startValidateTest(manifestPath, "media",
+ * pifType), then what ContentPackageInstructions.htm's validate() does when it returns (getSCOCount, and
+ * setSCOConformance when it has a verdict). The SCO tests themselves run in the browser; their outcome is
+ * the input's scoVerdict.
+ *
+ * The order of the SCO list depends on the absolute launch paths (a Java HashSet), so rootDir is part of
+ * the input in earnest here, not only a name in the log.
+ */
+export function runMediaTest(input: MediaTestInput): MediaTestResult {
+  return runCpOption(input, "media", input.scoVerdict ?? null);
+}
+
+function runCpOption(input: ManifestTestInput, testType: "manifest" | "media", scoVerdict: boolean | null): MediaTestResult {
   const rootDir = input.rootDir ?? "C:\\pkg";
   const tsDir = input.tsDir ?? "C:\\ts";
   const time = input.time ?? "20000101000000";
@@ -251,14 +546,33 @@ export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
     if (b === undefined) throw new Error(`no bytes for ${path}`);
     return b;
   };
+  // MetaDataDOMParser's file access: any absolute path, resolved the way new File(path) is on Windows
+  const mdHost: MdHost = {
+    isFile: (path) => files.isFile(path),
+    readFile: (path) => {
+      const key = files.resolve(path);
+      const b = key === null ? undefined : byLower.get(key);
+      if (b === undefined) throw new Error(`no bytes for ${path}`);
+      return b;
+    },
+  };
 
   const applet: LogLine[] = [];
   const log: LogLine[] = [];
+  const jsCalls: string[][] = [];
   const toApplet = (type: number, text: string): void => void applet.push([type, text]);
   const toFile = (type: number, text: string): void => void log.push([type, throughCp1252(text)]);
   const logPath = tsDir + "\\" + "Log_" + time + "\\CP_Log.htm";
   const link = `<br><a href=\\"${logPath.split("\\").join("/")}\\" target=\\"_blank\\">Click here to view complete manifest test log</a>`;
   const tester = new Tester(files, read);
+  // PrivilegedCPTest.run: setFilePath(new File(manifest).getParent() + "\"), setTestType, setDateTime;
+  // validateManifest: setTSPath(tsPath)
+  tester.tsPath = tsDir + "\\";
+  tester.filePath = manifestPath.slice(0, manifestPath.lastIndexOf("\\")) + "\\";
+  tester.testType = testType;
+  tester.dateTime = time;
+  let numSCOsFound = 0;
+  let ret = false;
   let exception: string | null = null;
   let finished = false;
 
@@ -270,7 +584,7 @@ export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
     toApplet(MessageType.OTHER, "");
     toApplet(MessageType.OTHER, STARS_51);
     toApplet(MessageType.INFO, "Manifest Test Conformance Summary");
-    tester.validate(manifestPath, input.pifType);
+    const bl = tester.validate(manifestPath, input.pifType);
     const dump = (cls: number): void => {
       for (const m of tester.messages(cls)) toFile(m.type, makeReadyForPrint(m.text));
     };
@@ -294,31 +608,82 @@ export function runManifestTest(input: ManifestTestInput): ManifestTestResult {
       toApplet(MessageType.OTHER, link);
       toApplet(MessageType.OTHER, "<br>***************************************************<br><br>");
       toFile(MessageType.OTHER, "");
+      if (testType !== "manifest") {
+        // checkMetadata's verdict goes to setMetadataConformance; its messages reach the screen as they are
+        tester.metadataConformant = tester.checkMetadata(mdHost);
+        for (const m of tester.messages(MessageClassification.METADATA)) toApplet(m.type, m.text);
+      }
     } else {
       toApplet(MessageType.FAILED, "The manifest is NOT valid against the controlling documents");
       toApplet(MessageType.OTHER, link);
       toApplet(MessageType.OTHER, "<br>***************************************************<br><br>");
     }
     // back in PrivilegedCPTest.run
-    tester.determinePackageConformance();
-    for (const m of tester.messages(MessageClassification.CONFORMANCE)) toApplet(m.type, makeReadyForPrint(m.text));
+    if (testType === "manifest") {
+      ret = tester.determinePackageConformance(testType);
+      for (const m of tester.messages(MessageClassification.CONFORMANCE)) toApplet(m.type, makeReadyForPrint(m.text));
+    } else {
+      // validatePackage's value (a "media" package is tested where it is); the SCO list
+      ret = bl;
+      const lines = tester.getLaunchLines();
+      numSCOsFound = lines.length;
+      toApplet(MessageType.OTHER, "");
+      toApplet(MessageType.OTHER, "=============== SCO Test ==============");
+      toApplet(MessageType.OTHER, "Testing SCOs found in Content Package");
+      toApplet(MessageType.OTHER, "=============== SCO Test ==============");
+      toApplet(MessageType.OTHER, "");
+      if (lines.length > 0) {
+        toApplet(MessageType.OTHER, "=======================================");
+        toApplet(MessageType.INFO, "The following SCOs were found in the package");
+        for (const s of lines) toApplet(MessageType.INFO, makeReadyForPrint(s));
+        toApplet(MessageType.OTHER, "=======================================");
+        toApplet(MessageType.OTHER, "");
+        for (const s of lines) jsCalls.push(["addTestSCO", s, "false"]);
+      } else {
+        toApplet(MessageType.INFO, "Package contains no SCOs - No SCO testing will be conducted");
+      }
+    }
     finished = true;
   } catch (e) {
     if (!(e instanceof JavaException)) throw e;
-    // run() catches it, prints the stack trace and returns: nothing more reaches the screen, and the
+    // run() catches it, prints the stack trace and returns false: nothing more reaches the screen, and the
     // FileWriter is neither flushed nor closed
+    ret = false;
     exception = e.message;
   }
   const norm = (s: string): string => normalizePaths(s, tsDir, rootDir);
+
+  // the page (ContentPackageInstructions.htm validate()), for every option but "manifest", once
+  // startValidateTest has returned, aborted or not
+  const returnedAt = applet.length;
+  let sco: boolean | null = null;
+  if (testType !== "manifest") {
+    const verdict = numSCOsFound === 0 ? true : scoVerdict;
+    if (verdict !== null) {
+      sco = verdict;
+      // setSCOConformance: scosConformant, then determinePackageConformance(testType); getMessage returns
+      // the live CONFORMANCE Vector, so everything in it so far is printed
+      tester.scosConformant = verdict;
+      tester.determinePackageConformance(testType);
+      for (const m of tester.messages(MessageClassification.CONFORMANCE)) toApplet(m.type, makeReadyForPrint(m.text));
+    }
+  }
+  const page = {
+    returnedAt,
+    scoCount: numSCOsFound,
+    jsCalls: jsCalls.map((row) => row.map(norm)),
+    sco,
+    mdLogs: tester.mdLogs.map((f) => (f.log === null ? f : { ...f, log: f.log.map(([t, m]): LogLine => [t, norm(m)]) })),
+  };
   const screen: LogLine[] = applet.map(([t, m]) => [t, norm(m)]);
-  if (finished) return { ret: false, applet: screen, log: log.map(([t, m]) => [t, norm(m)]), logFinished: true, logRaw: null, exception: null };
+  if (finished) return { ret, applet: screen, log: log.map(([t, m]) => [t, norm(m)]), logFinished: true, logRaw: null, exception: null, ...page };
   // An aborted run leaves on disk only what filled the writer's buffer. Every exception the manifest test
   // can raise comes from inside validate(), before which the file was given its head and three lines, so
   // the buffer is never full and the file is empty (the original's log for every such corpus case is
   // empty). Should that ever not hold, say so rather than guess at a partial file.
   const written = renderCpLog(log, false).length; // Cp1252: one byte per character
   if (written >= FILE_WRITER_BUFFER) throw new CpNotPorted(`an aborted run whose log filled FileWriter's buffer (${written} bytes written)`);
-  return { ret: false, applet: screen, log: null, logFinished: null, logRaw: "", exception };
+  return { ret, applet: screen, log: null, logFinished: null, logRaw: "", exception, ...page };
 }
 
 /** cp-oracle.js normalize(): the temp folder, the package folder (plain, doubled and forward) and the timestamp. */

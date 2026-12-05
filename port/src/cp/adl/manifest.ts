@@ -132,4 +132,52 @@ export class ADLManifest extends ADLElement {
   getItemList(): ADLItem[] {
     return this.orgs.getItemList();
   }
+
+  /**
+   * ADLManifest.getMetadata: this manifest's own record (null when it has none: the Vector holds the null),
+   * then the resources', the organizations', and each sub-manifest's, recursively.
+   */
+  getMetadata(): (ADLMetadata | null)[] {
+    const out: (ADLMetadata | null)[] = [this.adlMetadata];
+    out.push(...this.rscs.getMetadata());
+    out.push(...this.orgs.getMetadata());
+    for (const m of this.manifestList) out.push(...m.getMetadata());
+    return out;
+  }
+
+  /**
+   * ADLManifest.getLaunchLines, as the strings in the order they are added to its HashSet (the caller
+   * gives them Java's iteration order). With any item: each item's resource href (a SCO's
+   * getFullLaunchLocation, via lookupResourceHref) plus its parameters, skipping items with no
+   * identifierref and references that find no SCO. With no item at all: every SCO resource's launch
+   * location. Only this manifest's organizations and resources are read, not sub-manifests'.
+   */
+  getLaunchLines(): string[] {
+    const added: string[] = [];
+    const items = this.orgs.getItemList();
+    if (items.length > 0) {
+      for (const it of items) {
+        const ref = it.identifierref;
+        if (ref === "") continue;
+        const href = this.lookupResourceHref(ref);
+        if (href === "") continue;
+        added.push(href + it.parameterString);
+      }
+    } else {
+      for (const r of this.rscs.resourceList) {
+        if (!eqIgnoreCase(r.adlcpScormtype, "sco")) continue;
+        added.push(r.fullLaunchLocation);
+      }
+    }
+    return added;
+  }
+
+  /** ADLManifest.lookupResourceHref: the first resource with this identifier (case-sensitive) that is a SCO */
+  lookupResourceHref(id: string): string {
+    for (const r of this.rscs.resourceList) {
+      if (r.identifier !== id || !eqIgnoreCase(r.adlcpScormtype, "sco")) continue;
+      return r.fullLaunchLocation;
+    }
+    return "";
+  }
 }
