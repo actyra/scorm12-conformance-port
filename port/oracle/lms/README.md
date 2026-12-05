@@ -415,6 +415,62 @@ touched):
 - a SCO bar that never explains kept-apart storage;
 - a console that never says storage is not shared.
 
+### No live recording of the original
+
+The SCO test has a live recording: ADL's original page and applet, run in Edge's IE mode with the Java 8
+plugin, compared call by call with the port (`oracle/live/README.md`, 0 divergent calls in 4,340). The plan
+was to record the original LMS test the same way, with ADL's original course pages against the stand-in
+LMS above. There is no such recording, for this reason.
+
+**ADL's LMS applet cannot keep its session under Java 8 as installed here.** Probe (`live-probe/`): a page
+with the course's applet tag, copied from `sco01.htm`, and the course's own `LMSTestCourse.jar`, taken from
+the installed suite (`H:\ADL\TestSuite1_2_7\TestSuite\LMSRTE\Courses\LMSTestCourse01.zip`). It was opened
+with `msedge --ie-mode-file-url` from `file:///H:/`, the one location on Java's exception site list.
+Seen, 2026-12-03, JRE 1.8.0_491, Edge 158:
+
+- Java stopped with "Do you want to run this application?" and: "The following resource is signed with a weak
+  signature algorithm MD5withRSA and is treated as unsigned: file:/H:/ADL/lms-live-probe/LMSTestCourse.jar".
+- This JRE's `lib/security/java.security` (line 711) has `jdk.jar.disabledAlgorithms=MD2, MD5, ...`.
+- The jar's signing chain runs through "VeriSign Class 3 Code Signing 2001 CA", valid until 2011-12-02. The
+  jar's manifest has no `Permissions`, `Codebase` or `Application-Name` attribute.
+
+An unsigned applet runs in Java's sandbox, which cannot read or write local files. The applet keeps the whole
+test session in `\lmsrte` at the root of the drive (see "The session"): every getter re-reads it and every
+setter writes it. So under this Java the wizard's session cannot reach any SCO. A read that fails gives a
+default session with no error, so the SCOs would judge against defaults and the run would not show the
+original's behaviour. The probe was cancelled at Java's prompt. Nothing ran, and `H:\lmsrte` was not
+created.
+
+**Looked for and not found:**
+- ADL's SCORM 1.2 Sample RTE, as an LMS of the same era. Both copies of `SCORM1_2_SampleRTE1_2_2.zip` in the
+  resources folder are 130 KB saved web pages, not archives.
+- The only real copy, `SRTE1_2_2Setup.exe` (2009, InstallShield), cannot be listed without being run, so it
+  was not run.
+- A different LMS would not help anyway: the plan is a comparison with the port against the same stand-in
+  rules.
+
+**What a recording would need (a decision for the project owner, not taken):**
+- either re-enable MD5 jar signatures in this JRE's `java.security`, which weakens Java's checks for every
+  applet on the machine;
+- or re-sign `LMSTestCourse.jar` with a local certificate and a `Permissions: all-permissions` manifest
+  attribute. That changes the jar's signature and manifest, not its classes.
+
+Either way, the remaining pieces would be: the original pages under `H:\`, an ES5 bridge page whose `API`
+forwards each call by synchronous request to the stand-in LMS running in Node, and the suite's log page
+listening on port 8083.
+
+**What stays unproven without it:** that ADL's own SCO pages and applet, as shipped, produce the same log
+lines as the port against the same LMS, in a browser. What is checked instead, piece by piece:
+
+- **The applet:** the original jar itself, run under `jjs` outside a browser, where the sandbox does not
+  apply. 201 call sequences, 7,171 calls; the port gives the same results, exceptions and log lines ("The
+  session and the verdict, ported").
+- **The log page's reader** ("The log page, ported").
+- **The course build,** which keeps ADL's SCO pages byte for byte except the listed patches ("The test
+  courses and the console, ported").
+
+The end-to-end runs above then drive the port, not the original.
+
 ### Findings about ADL's test
 
 - **It never checks `cmi.core.entry` "resume".** sco04 exits with "logout" on its first launch, which makes
