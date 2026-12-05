@@ -1,10 +1,10 @@
 {
   "about": "What test/cp-port.test.ts holds the Content Package port to, case by case, against oracle/cp-golden.json. Every case not named here follows the default rule for its class. A case named here must still behave as listed: when a later stage fixes it, the test fails until it is taken off the list.",
-  "stage": 2,
+  "stage": 3,
   "defaults": {
-    "wellFormed": "exact: on-screen log, CP_Log.htm lines and whether the log was finished, with the original's schema verdict and schema messages injected in place of the validator (stage 3)",
+    "wellFormed": "exact: on-screen log, CP_Log.htm lines and whether the log was finished; the schema verdict and every validity message come from the translated Xerces 1.4.4 second parse (validation, namespaces and schema validation on, the same parser as the first parse, fed the serializer's bytes), and the ADL checks read the DOM that parse built",
     "notWellFormed": "exact: the same three outputs, with every message Xerces 1.4.4 raised in the original (src/cp/xerces is a translation of it)",
-    "aborted": "exact: an exception from the ADL layer (a bad % escape in <adlcp:location>, a seconds field of only dots in <adlcp:maxtimeallowed>) that the original's run() swallows; the screen stops after three lines and CP_Log.htm is left empty"
+    "aborted": "exact: an exception from the ADL layer (a bad % escape in <adlcp:location>, a seconds field of only dots in <adlcp:maxtimeallowed>) that the original's run() swallows; the screen stops after three lines and CP_Log.htm is left empty. The ADL layer runs on the DOM of the translated second parse."
   },
   "refusedAsNotModeled": {},
   "originalNeverFinishes": {

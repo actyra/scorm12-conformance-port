@@ -5,17 +5,17 @@
  * The constructor wiring, initHandlers, parseSomeSetup, parse(InputSource), reportError and the
  * feature setters ADLDOMParser uses (namespaces, validation, continue-after-fatal-error).
  *
- * Left out: parse(String systemId), parseSome() (incremental parsing), reset()/resetOrCopy() (each
- * ADL parse uses a new parser, so fNeedReset is false on the only parse), locale changes, entity
- * resolvers, the schema and datatype message domains (only reached with schema validation), and the
+ * Left out: parse(String systemId), parseSome() (incremental parsing), reset() (ADL reuses its parser,
+ * which goes through resetOrCopy instead), locale changes, the entity
+ * resolver property tables, and the
  * SAX feature/property tables. The DTD event methods XMLParser declares through
  * XMLDocumentHandler.DTDHandler are implemented by DOMParser.
  */
 import { ChunkyCharArray } from "./CharDataChunk.ts";
-import { DefaultEntityHandler, type InputSource } from "./DefaultEntityHandler.ts";
+import { DefaultEntityHandler, type EntityResolver, type InputSource } from "./DefaultEntityHandler.ts";
 import { GrammarResolver } from "./DTDGrammar.ts";
 import { JavaThrowable, throwJava } from "./java.ts";
-import { ImplementationMessages, XERCES_IMPLEMENTATION_DOMAIN, XML_DOMAIN, XMLMessages, XMLNS_DOMAIN } from "./messages.ts";
+import { DATATYPE_DOMAIN, DatatypeMessageProvider, ImplementationMessages, SCHEMA_DOMAIN, SchemaMessageProvider, XERCES_IMPLEMENTATION_DOMAIN, XML_DOMAIN, XMLMessages, XMLNS_DOMAIN } from "./messages.ts";
 import * as IM from "./ImplementationMessagesData.ts";
 import { StringPool } from "./StringPool.ts";
 import { XMLDocumentScanner } from "./XMLDocumentScanner.ts";
@@ -33,6 +33,8 @@ export interface ErrorHandler {
 
 const fgXMLMessages = new XMLMessages();
 const fgImplementationMessages = new ImplementationMessages();
+const fgSchemaMessages = new SchemaMessageProvider();
+const fgDatatypeMessages = new DatatypeMessageProvider();
 
 export abstract class XMLParser implements XMLErrorReporter {
   protected fStringPool: StringPool;
@@ -68,10 +70,25 @@ export abstract class XMLParser implements XMLErrorReporter {
   }
 
   parseSomeSetup(source: InputSource): boolean {
-    if (this.fNeedReset) throwJava("RuntimeException", "XMLParser.resetOrCopy is not translated (a parser is used once)");
+    if (this.fNeedReset) this.resetOrCopy();
     this.fParseInProgress = true;
     this.fNeedReset = true;
     return this.fEntityHandler.startReadingFromDocument(source);
+  }
+
+  /**
+   * resetOrCopy(): a reused parser gets a new StringPool, and its entity handler, scanner and validator
+   * are reset onto it; the grammar resolver is emptied (which also resets its datatype registry).
+   */
+  protected resetOrCopy(): void {
+    this.fStringPool = new StringPool();
+    this.fEntityHandler.reset(this.fStringPool);
+    this.fScanner.reset(this.fStringPool, new ChunkyCharArray(this.fStringPool));
+    this.fValidator.resetOrCopy(this.fStringPool);
+    this.fNeedReset = false;
+    this.fGrammarResolver.clearGrammarResolver();
+    this.fScanner.setGrammarResolver(this.fGrammarResolver);
+    this.fValidator.setGrammarResolver(this.fGrammarResolver);
   }
 
   protected setNamespaces(process: boolean): void {
@@ -90,12 +107,47 @@ export abstract class XMLParser implements XMLErrorReporter {
   /** setFeature("http://xml.org/sax/features/validation", flag) */
   protected setValidation(flag: boolean): void {
     if (this.fParseInProgress) throwJava("SAXNotSupportedException", "PAR004 Cannot setFeature(http://xml.org/sax/features/validation): parse is in progress.\nhttp://xml.org/sax/features/validation");
-    this.fValidator.setValidationEnabled(flag);
+    try {
+      this.fScanner.setValidationEnabled(flag);
+      this.fValidator.setValidationEnabled(flag);
+    } catch (ex) {
+      if (ex instanceof JavaThrowable && ex.isA("Exception")) throwJava("SAXNotSupportedException", ex.javaMessage);
+      throw ex;
+    }
+  }
+
+  /** setFeature("http://apache.org/xml/features/validation/schema", flag) */
+  protected setValidationSchema(schema: boolean): void {
+    if (this.fParseInProgress) {
+      throwJava("SAXNotSupportedException", "http://apache.org/xml/features/validation/schema: parse is in progress");
+    }
+    this.fValidator.setSchemaValidationEnabled(schema);
   }
 
   /** setFeature("http://apache.org/xml/features/continue-after-fatal-error", flag) */
   protected setContinueAfterFatalError(continueAfterFatalError: boolean): void {
     this.fContinueAfterFatalError = continueAfterFatalError;
+  }
+
+  /**
+   * Not in the Java: the state a finished parse leaves (fNeedReset = true), for validateLikeAdl when it is
+   * called without the session that ran ADL's first parse.
+   */
+  markNeedReset(): void {
+    this.fNeedReset = true;
+  }
+
+  /** for subclasses' setFeature: XMLParser.fParseInProgress */
+  protected fParseInProgress_(): boolean {
+    return this.fParseInProgress;
+  }
+
+  setEntityResolver(resolver: EntityResolver | null): void {
+    this.fEntityHandler.setEntityResolver(resolver);
+  }
+
+  getEntityResolver(): EntityResolver | null {
+    return this.fEntityHandler.getEntityResolver();
   }
 
   setErrorHandler(handler: ErrorHandler | null): void {
@@ -134,8 +186,11 @@ export abstract class XMLParser implements XMLErrorReporter {
       message = fgXMLMessages.createMessage(majorCode, args);
     } else if (errorDomain === XERCES_IMPLEMENTATION_DOMAIN) {
       message = fgImplementationMessages.createMessage(majorCode, args);
+    } else if (errorDomain === SCHEMA_DOMAIN) {
+      message = fgSchemaMessages.createMessage(majorCode, args);
+    } else if (errorDomain === DATATYPE_DOMAIN) {
+      message = fgDatatypeMessages.createMessage(majorCode, args);
     } else {
-      // SchemaMessageProvider and DatatypeMessageProvider domains: only schema validation reports in them
       throwJava("RuntimeException", "FWK007 Unknown error domain \"" + errorDomain + "\"." + "\n" + errorDomain);
     }
     if (this.fErrorHandler === null) {

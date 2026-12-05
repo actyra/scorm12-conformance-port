@@ -111,7 +111,7 @@ function entityKids(sh: unknown, name: string): unknown[] | null {
 
 /**
  * Well-formed cases where Xerces 1.4.4 and parseXml build different DOMs. Each entry was checked against
- * the original jar (scratchpad probe/titledom.js, 2026-11-30); the translation must give what the jar
+ * the original jar (oracle/xerces-probes/parse/titledom.js, 2026-11-30); the translation must give what the jar
  * gave, and must otherwise equal parseXml once adjacent Text nodes are joined.
  *
  * rt-entity-title: DOMParser.characters() appends to the last Text child only while the current node

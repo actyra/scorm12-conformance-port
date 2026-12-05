@@ -1,25 +1,30 @@
 /**
  * Translated from Apache Xerces-J 1.4.4 (src/org/apache/xerces/readers/DefaultEntityHandler.java with
- * its inner NullReader and EntityPool, and the character-stream part of
- * src/org/apache/xerces/readers/DefaultReaderFactory.java), Apache Software License 1.1.
+ * its inner NullReader and EntityPool), Apache Software License 1.1.
  * Copyright (c) 1999-2001 The Apache Software Foundation.
  *
- * Reader creation: an InputSource with a character stream gets a CharReader (ADL's FileReader). Without
- * one, DefaultReaderFactory does `new URL(systemId).openStream()`; java.net.URL's protocol parse is
- * translated (JavaURL.protocolOf) so that "no protocol" and "unknown protocol" raise the same
- * MalformedURLException. A known protocol would open a file or a connection, which is not modeled
- * (XercesNotModeled); the byte-stream readers that would follow are out of scope.
+ * Reader creation goes through DefaultReaderFactory.ts: a character stream (ADL's FileReader) gets a
+ * CharReader; a byte stream (ADL's second parse, a ByteArrayInputStream) or a system id opened with
+ * JavaURL.openURLStream (the schema documents) goes through the XML declaration recognizers to a
+ * UTF8Reader or a character reader for the declared encoding.
  *
- * expandSystemId: the org.apache.xerces.utils.URI parse is translated up to its "No scheme found"
- * decision, which is all ADL's inputs reach (the document's systemId is null, so the base is "").
- * Everything past that throws XercesNotModeled.
+ * expandSystemId: translated in full over org.apache.xerces.utils.URI (URI.ts) and fixURI, with
+ * user.dir taken as JavaURL.USER_DIR. During a main parse the document's systemId is null, so
+ * fSystemId is "" and a relative schema location is returned unexpanded (new URI("") throws); the
+ * schema parser, whose base is null, then expands it against user.dir.
+ *
+ * reset(StringPool) and EntityPool.reset(StringPool): XMLParser.resetOrCopy, for ADL's second parse on
+ * the same parser.
  */
 import { nn } from "./AbstractCharReader.ts";
 import type { CharBuffer, QName } from "./CharDataChunk.ts";
-import { CharReader, JavaStringReader } from "./CharReader.ts";
+import { DefaultReaderFactory } from "./DefaultReaderFactory.ts";
 import { JavaThrowable, XercesNotModeled, throwJava } from "./java.ts";
 import { IO0, XERCES_IMPLEMENTATION_DOMAIN, XML_DOMAIN } from "./messages.ts";
 import { StringReader } from "./StringReader.ts";
+import { validEncName } from "./XMLCharacterProperties.ts";
+import { URI } from "./URI.ts";
+import { USER_DIR } from "./JavaURL.ts";
 import type { StringPool } from "./StringPool.ts";
 import * as EH from "./XMLEntityHandler.ts";
 import type { CharArrayRange, CharDataHandler, EntityReader, ReaderOwner, XMLErrorReporter } from "./XMLEntityHandler.ts";
@@ -28,8 +33,20 @@ import * as XM from "./XMLMessagesData.ts";
 /** org.xml.sax.InputSource, the fields ADL's parse uses */
 export interface InputSource {
   characterStream: string | null;
+  /** getByteStream(): the stream's bytes (read through a ByteArrayInputStream) */
+  byteStream?: Uint8Array | null;
+  /** getEncoding(): with a byte stream, the Java charset name for an InputStreamReader */
+  encoding?: string | null;
   systemId: string | null;
   publicId: string | null;
+}
+
+/**
+ * org.xml.sax.EntityResolver. resolveEntity may throw a JavaThrowable SAXException or IOException; a
+ * null result means "use the default" (DefaultEntityHandler opens the system identifier itself).
+ */
+export interface EntityResolver {
+  resolveEntity(publicId: string | null, systemId: string | null): InputSource | null;
 }
 
 export interface EventHandler {
@@ -53,55 +70,24 @@ class ReaderState {
   depth = -1;
 }
 
-/** java.lang.String.trim() */
-function javaTrim(s: string): string {
-  let b = 0;
-  let e = s.length;
-  while (b < e && s.charCodeAt(b) <= 0x20) b++;
-  while (e > b && s.charCodeAt(e - 1) <= 0x20) e--;
-  return s.substring(b, e);
-}
-
 /**
- * org.apache.xerces.utils.URI(String) and URI(URI base, String) up to the point ADL's inputs reach:
- * true when the constructor throws MalformedURIException ("Cannot initialize URI with empty
- * parameters." or "No scheme found in URI."). Any spec that gets further is not modeled.
+ * DefaultEntityHandler.fixURI: the platform separator becomes '/', and a Windows drive letter gets a
+ * leading '/'. File.separatorChar is '\\' (the original ran on Windows).
  */
-function uriIsMalformed(base: null, spec: string): boolean {
-  if (base === null && javaTrim(spec).length === 0) return true;
-  const uriSpec = javaTrim(spec);
-  const colonIdx = uriSpec.indexOf(":");
-  const slashIdx = uriSpec.indexOf("/");
-  const queryIdx = uriSpec.indexOf("?");
-  const fragmentIdx = uriSpec.indexOf("#");
-  if (colonIdx < 2 || (colonIdx > slashIdx && slashIdx !== -1) || (colonIdx > queryIdx && queryIdx !== -1) || (colonIdx > fragmentIdx && fragmentIdx !== -1)) {
-    if (base === null && fragmentIdx !== 0) return true;
-  }
-  throw new XercesNotModeled("org.apache.xerces.utils.URI parse of a system identifier with a scheme or a bare fragment: " + JSON.stringify(spec));
-}
-
-/** java.net.URL(String spec): the protocol, or a MalformedURLException as the JDK 8 constructor throws it. */
-function urlProtocolOf(original: string): string {
-  let limit = original.length;
-  while (limit > 0 && original.charCodeAt(limit - 1) <= 0x20) limit--;
-  let start = 0;
-  while (start < limit && original.charCodeAt(start) <= 0x20) start++;
-  if (original.substr(start, 4).toLowerCase() === "url:") start += 4;
-  const aRef = start < original.length && original[start] === "#";
-  let protocol: string | null = null;
-  for (let i = start; !aRef && i < limit; i++) {
-    const c = original[i]!;
-    if (c === "/") break;
-    if (c === ":") {
-      const s = original.substring(start, i).toLowerCase();
-      if (/[^\x00-\x7f]/.test(s)) throw new XercesNotModeled("java.net.URL protocol check of a non-ASCII scheme");
-      if (/^[a-z][a-z0-9.+-]*$/.test(s)) protocol = s;
-      break;
+function fixURI(str: string): string {
+  str = str.split("\\").join("/");
+  if (str.length >= 2) {
+    const ch1 = str.charCodeAt(1);
+    if (ch1 === 0x3a) {
+      // Character.toUpperCase(char): a one-char result only (String.toUpperCase can expand, e.g. U+00DF)
+      const up = str.charAt(0).toUpperCase();
+      const ch0 = up.length === 1 ? up.charCodeAt(0) : str.charCodeAt(0);
+      if (ch0 >= 0x41 && ch0 <= 0x5a) {
+        str = "/" + str;
+      }
     }
   }
-  if (protocol === null) throwJava("MalformedURLException", "no protocol: " + original);
-  if (!["http", "https", "ftp", "file", "jar", "mailto", "netdoc"].includes(protocol)) throwJava("MalformedURLException", "unknown protocol: " + protocol);
-  return protocol;
+  return str;
 }
 
 class NullReader implements EntityReader {
@@ -148,8 +134,30 @@ export class EntityPool {
   private fDeclIsExternal: boolean[] = [];
   private fNotationListHead = -1;
 
+  private readonly fCreateStandardEntities: boolean;
+
+  /**
+   * EntityPool.reset(StringPool), called by DefaultEntityHandler.reset when a parser is reused. The arrays
+   * are not cleared in the Java either: fEntityCount = 0 makes the old slots unreachable, and they are
+   * overwritten as declarations are added again. fRequiredNotations is not kept here (notations are not
+   * translated), so its removeAllElements has nothing to clear.
+   */
+  reset(stringPool: StringPool): void {
+    this.fStringPool = stringPool;
+    this.fEntityCount = 0;
+    this.fNotationListHead = -1;
+    if (this.fCreateStandardEntities) {
+      this.createInternalEntity("lt", "&#60;");
+      this.createInternalEntity("gt", ">");
+      this.createInternalEntity("amp", "&#38;");
+      this.createInternalEntity("apos", "'");
+      this.createInternalEntity("quot", '"');
+    }
+  }
+
   constructor(stringPool: StringPool, createStandardEntities: boolean) {
     this.fStringPool = stringPool;
+    this.fCreateStandardEntities = createStandardEntities;
     if (createStandardEntities) {
       this.createInternalEntity("lt", "&#60;");
       this.createInternalEntity("gt", ">");
@@ -261,6 +269,39 @@ export class DefaultEntityHandler implements ReaderOwner {
     this.fEntityPool = new EntityPool(this.fStringPool, true);
   }
 
+  /** reset(StringPool): XMLParser.resetOrCopy calls it before a reused parser's next parse */
+  reset(stringPool: StringPool): void {
+    this.fStringPool = stringPool;
+    this.fEntityPool.reset(this.fStringPool);
+    this.fParameterEntityPool = null;
+    this.fReaderStack.length = 0;
+    this.fEntityStackDepth = 0;
+    this.fReader = null;
+    this.fSource = null;
+    this.fEntityName = -1;
+    this.fEntityType = -1;
+    this.fEntityContext = -1;
+    this.fPublicId = null;
+    this.fSystemId = null;
+    this.fReaderId = -1;
+    this.fReaderDepth = -1;
+    this.fNextReaderId = 0;
+  }
+
+  private fResolver: EntityResolver | null = null;
+
+  /**
+   * setEntityResolver/getEntityResolver. The resolver is consulted only for external entities and the
+   * external DTD subset (startReadingFromEntity / startReadingFromExternalSubset in the Java), never for
+   * the document itself; those paths are translated only as far as stage 2 reached them.
+   */
+  setEntityResolver(resolver: EntityResolver | null): void {
+    this.fResolver = resolver;
+  }
+  getEntityResolver(): EntityResolver | null {
+    return this.fResolver;
+  }
+
   setEventHandler(eventHandler: EventHandler): void {
     this.fEventHandler = eventHandler;
   }
@@ -367,28 +408,54 @@ export class DefaultEntityHandler implements ReaderOwner {
   }
 
   private expandSystemIdWithBase(systemId: string | null, currentSystemId: string | null): string | null {
-    const id = systemId;
-    if (id === null || id.length === 0) return "";
-    // try { new URI(id); return systemId; } catch (MalformedURIException) {}
-    if (!uriIsMalformed(null, id)) return systemId;
-    // id = fixURI(id): only feeds the base-relative parse below
-    if (currentSystemId === null) {
-      throw new XercesNotModeled("DefaultEntityHandler.expandSystemId against user.dir (no base system identifier)");
+    let id = systemId;
+    if (id === null || id.length === 0) {
+      return "";
     }
-    // base = new URI(currentSystemId); a throw here is caught and the original systemId is returned
-    if (uriIsMalformed(null, currentSystemId)) return systemId;
-    throw new XercesNotModeled("DefaultEntityHandler.expandSystemId against a base URI");
+    try {
+      URI.create_S(id);
+      return systemId;
+    } catch (e) {
+      if (!(e instanceof JavaThrowable && e.isA("MalformedURIException"))) throw e;
+      // continue on...
+    }
+    id = fixURI(id);
+    let base: URI | null = null;
+    let uri: URI | null = null;
+    try {
+      if (currentSystemId === null) {
+        // System.getProperty("user.dir"): the folder the original ran in
+        let dir = fixURI(USER_DIR);
+        if (!dir.endsWith("/")) {
+          dir = dir + "/";
+        }
+        base = URI.create_SSSSS("file", "", dir, null, null);
+      } else {
+        base = URI.create_S(currentSystemId);
+      }
+      uri = URI.create_OS(base, id);
+    } catch (e) {
+      // catch (Exception e): let it go through
+      if (!(e instanceof JavaThrowable && e.isA("Exception"))) throw e;
+    }
+    if (uri === null) {
+      return systemId;
+    }
+    return uri.toString();
   }
 
   /** DefaultReaderFactory.createReader for ADL's sources */
   private createReader(source: InputSource, systemId: string | null): EntityReader {
-    if (source.characterStream !== null) {
-      return new CharReader(this, this.fErrorReporter, this.fSendCharDataAsCharArray, new JavaStringReader(source.characterStream), this.fStringPool);
-    }
-    // InputStream is = source.getByteStream() (null): URL url = new URL(systemId); is = url.openStream();
-    if (systemId === null) throwJava("MalformedURLException", null);
-    const protocol = urlProtocolOf(systemId);
-    throw new XercesNotModeled("opening a " + protocol + ": URL for an entity (" + systemId + ")");
+    // fReaderFactory.createReader(this, fErrorReporter, source, fSystemId, xmlDecl, fStringPool). The Java
+    // passes xmlDecl = true from startReadingFromDocument and false (textDecl) from
+    // startReadingFromExternalEntity; those are exactly the callers where fEntityType is DOCUMENT and where
+    // it is not. A new factory per call is the same as the Java's one fReaderFactory: its only state is
+    // the sendCharDataAsCharArray flag (set here) and the default recognizers, which keep no state between
+    // calls. A character stream still gets the same CharReader as before (createCharReader).
+    const xmlDecl = this.fEntityType === EH.ENTITYTYPE_DOCUMENT;
+    const readerFactory = new DefaultReaderFactory();
+    readerFactory.setSendCharDataAsCharArray(this.fSendCharDataAsCharArray);
+    return readerFactory.createReader(this, this.fErrorReporter, source, systemId, xmlDecl, this.fStringPool);
   }
 
   startReadingFromDocument(source: InputSource): boolean {
@@ -408,13 +475,34 @@ export class DefaultEntityHandler implements ReaderOwner {
     try {
       this.fReader = this.createReader(source, this.fSystemId);
     } catch (e) {
-      if (e instanceof JavaThrowable && e.javaClass === "MalformedURLException") {
+      if (e instanceof JavaThrowable && e.isA("MalformedURLException")) {
         const errorSystemId = this.fSystemId;
         this.events().endEntityReference(this.fEntityName, this.fEntityType, this.fEntityContext);
         this.popReader();
         this.popEntity();
         this.fReader = null;
         this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_FATAL_ERROR);
+      } else if (e instanceof JavaThrowable && e.isA("FileNotFoundException")) {
+        const errorSystemId = this.fSystemId;
+        this.events().endEntityReference(this.fEntityName, this.fEntityType, this.fEntityContext);
+        this.popReader();
+        this.popEntity();
+        this.fReader = null;
+        this.fErrorReporter.reportError(XERCES_IMPLEMENTATION_DOMAIN, IO0, 0, [errorSystemId], EH.ERRORTYPE_RECOVERABLE_ERROR);
+        throw e;
+      } else if (e instanceof JavaThrowable && e.isA("UnsupportedEncodingException")) {
+        this.events().endEntityReference(this.fEntityName, this.fEntityType, this.fEntityContext);
+        this.popReader();
+        this.popEntity();
+        this.fReader = null;
+        const encoding = e.javaMessage;
+        if (encoding === null) {
+          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODING_REQUIRED, XM.P81_REQUIRED, null, EH.ERRORTYPE_FATAL_ERROR);
+        } else if (!validEncName(encoding)) {
+          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODINGDECL_INVALID, XM.P81_INVALID_VALUE, [encoding], EH.ERRORTYPE_FATAL_ERROR);
+        } else {
+          this.fErrorReporter.reportError(XML_DOMAIN, XM.MSG_ENCODING_NOT_SUPPORTED, XM.P81_NOT_SUPPORTED, [encoding], EH.ERRORTYPE_FATAL_ERROR);
+        }
       } else throw e;
     }
     this.events().sendReaderChangeNotifications(this.fReader, this.fReaderId);
@@ -521,7 +609,9 @@ export class DefaultEntityHandler implements ReaderOwner {
       baseSystemId = rs.systemId;
     }
     this.fSystemId = this.expandSystemIdWithBase(this.fSystemId, baseSystemId);
-    // fResolver is null (ADL sets no EntityResolver)
+    // fSource = fResolver == null ? null : fResolver.resolveEntity(fPublicId, fSystemId): ADL's parser sets no
+    // resolver; the schema parsers do (XMLValidator.Resolver), but no XSD reaches an external entity
+    if (this.fResolver !== null) throw new XercesNotModeled("DefaultEntityHandler: an EntityResolver consulted for an external entity");
     this.fSource = { characterStream: null, systemId: this.fSystemId, publicId: null };
     if (this.fPublicId !== null) this.fSource.publicId = this.fPublicId;
     try {

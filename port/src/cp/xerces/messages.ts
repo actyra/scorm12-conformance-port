@@ -9,11 +9,17 @@
  */
 import * as XM from "./XMLMessagesData.ts";
 import * as IM from "./ImplementationMessagesData.ts";
+import * as SM from "./SchemaMessagesData.ts";
+import * as DM from "./DatatypeMessagesData.ts";
 import { messageFormat, throwJava, JavaThrowable } from "./java.ts";
 
 export const XML_DOMAIN = "http://www.w3.org/TR/1998/REC-xml-19980210";
 export const XMLNS_DOMAIN = "http://www.w3.org/TR/1999/REC-xml-names-19990114";
 export const XERCES_IMPLEMENTATION_DOMAIN = "http://www.apache.org/xml/xerces.html";
+/** SchemaMessageProvider.SCHEMA_DOMAIN */
+export const SCHEMA_DOMAIN = "http://www.w3.org/TR/xml-schema-1";
+/** DatatypeMessageProvider.DATATYPE_DOMAIN */
+export const DATATYPE_DOMAIN = "http://www.w3.org/TR/xml-schema-2";
 
 export const INT_PCN = IM.INT_PCN;
 export const INT_DCN = IM.INT_DCN;
@@ -27,6 +33,8 @@ function bundle(contents: readonly (readonly [string, string])[]): Map<string, s
 
 const XML_BUNDLE = bundle(XM.CONTENTS);
 const IMPL_BUNDLE = bundle(IM.CONTENTS);
+const SCHEMA_BUNDLE = bundle(SM.CONTENTS);
+const DATATYPE_BUNDLE = bundle(DM.CONTENTS);
 
 function getString(b: Map<string, string>, key: string): string {
   const v = b.get(key);
@@ -34,9 +42,14 @@ function getString(b: Map<string, string>, key: string): string {
   return v;
 }
 
-function create(b: Map<string, string>, keys: readonly string[], badMajor: number, formatFailed: number, majorCode: number, args: readonly (string | null)[] | null): string {
+/**
+ * createMessage. `keysBound` is the bound the provider checks majorCode against: XMLMessages and
+ * ImplementationMessages use fgMessageKeys.length - 1, SchemaMessageProvider and
+ * DatatypeMessageProvider fgMessageKeys.length.
+ */
+function create(b: Map<string, string>, keys: readonly string[], badMajor: number, formatFailed: number, majorCode: number, args: readonly (string | null)[] | null, keysBound = keys.length - 1): string {
   let throwex = false;
-  if (majorCode < 0 || majorCode >= keys.length - 1) {
+  if (majorCode < 0 || majorCode >= keysBound) {
     majorCode = badMajor;
     throwex = true;
   }
@@ -64,5 +77,19 @@ export class XMLMessages {
 export class ImplementationMessages {
   createMessage(majorCode: number, args: readonly (string | null)[] | null): string {
     return create(IMPL_BUNDLE, IM.fgMessageKeys, IM.BAD_MAJORCODE, IM.FORMAT_FAILED, majorCode, args);
+  }
+}
+
+/** validators/schema/SchemaMessageProvider.createMessage */
+export class SchemaMessageProvider {
+  createMessage(majorCode: number, args: readonly (string | null)[] | null): string {
+    return create(SCHEMA_BUNDLE, SM.fgMessageKeys, SM.MSG_BAD_MAJORCODE, SM.MSG_FORMAT_FAILURE, majorCode, args, SM.fgMessageKeys.length);
+  }
+}
+
+/** validators/datatype/DatatypeMessageProvider.createMessage */
+export class DatatypeMessageProvider {
+  createMessage(majorCode: number, args: readonly (string | null)[] | null): string {
+    return create(DATATYPE_BUNDLE, DM.fgMessageKeys, DM.MSG_BAD_MAJORCODE, DM.MSG_FORMAT_FAILURE, majorCode, args, DM.fgMessageKeys.length);
   }
 }

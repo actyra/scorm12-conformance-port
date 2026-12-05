@@ -2,19 +2,21 @@
  * The Content Package port (src/cp) replayed against what the original ContentPackageDriver did with
  * every corpus case (oracle/cp-golden.json), under the rules of oracle/cp-expectations.json.
  *
- * Stages 1 and 2 port everything except Xerces' schema validator (stage 3). So:
+ * Stage 3: every step runs as ported, nothing is injected. The schema step is the translated Xerces
+ * second parse (src/cp/xerces, validateLikeAdl on the parser of the first parse). So:
  *   - a case the original found well-formed must come out exactly as the original's on-screen log,
- *     CP_Log.htm lines and finished flag. The schema step is stood in for by the original's own verdict
- *     and messages, read back out of its log. For a schema-valid case that proves everything but the
- *     validator: reading, parsing, pruning, the serialize-and-reparse, the ADL application-profile checks
- *     and both message streams. For a schema-invalid case the ADL layer never runs, so it proves the
- *     reading, parsing, pruning, extension flag and the shape of both logs around the injected messages.
+ *     CP_Log.htm lines and finished flag: for a schema-valid case that is reading, parsing, pruning, the
+ *     serializer, the validating second parse (its DOM is what the ADL checks read), the ADL
+ *     application-profile checks and both message streams; for a schema-invalid case, every validity
+ *     message Xerces raised, in order.
  *   - a case the original found not well-formed must come out exactly as well: every Xerces message, in
- *     order, then the rest of both logs. The validator is not called for these.
+ *     order, then the rest of both logs. The second parse does not run for these.
  *   - a case the original never finishes (oracle timeout) must be refused (CpNotPorted) promptly.
  *   - a case the original aborted (an exception its run() swallows: the screen stops after three lines
  *     and the log file is left empty) must abort the same way. Those exceptions come from the ADL layer,
- *     which runs only on a schema-valid manifest, so these cases are run with a "valid" verdict.
+ *     which runs only on a schema-valid manifest.
+ * Cases listed in cp-expectations.json knownDifferences are run and must still differ (each entry says
+ * why and where); a listed case that becomes exact fails the test until it is taken off the list.
  *
  * Java platform calls (URLDecoder, java.net.URL, File.isFile on Windows) are replayed against
  * oracle/cp-platform-golden.json, taken from a Java 8 JRE.
@@ -62,32 +64,8 @@ function packageOf(k: CpCase): Map<string, Uint8Array> {
   return files;
 }
 
-/** makeReadyForPrint undone (it escapes "&" first, so this is exact). */
-function unprint(s: string): string {
-  return [["\\\\", "\\"], ["&#39;", "'"], ["&#93;", "]"], ["&#91;", "["], ["&gt;", ">"], ["&lt;", "<"], ["&quot;", '"'], ["&amp;", "&"]].reduce(
-    (t, [from, to]) => t.split(from!).join(to!),
-    s,
-  );
-}
-
-/** The original's schema verdict and messages, read out of its CP_Log.htm. */
-function schemaStepOf(g: CpGolden): { valid: boolean; messages: string[] } {
-  const log = g.log ?? [];
-  const head = log.findIndex(([, m]) => m === "Testing the manifest for validity against the controlling documents");
-  const tail = log.findIndex(([, m]) => m === "The manifest instance is valid" || m === "The manifest instance is NOT valid");
-  assert.ok(head > 0 && tail > head, `${g.id}: validity section not found`);
-  const lines = log.slice(head + 2, tail);
-  for (const [type, m] of lines) {
-    assert.equal(type, MessageType.FAILED, `${g.id}: a validity message that is not FAILED`);
-    assert.equal(makeReadyForPrint(unprint(m)), m, `${g.id}: escaping does not round-trip`);
-  }
-  return { valid: says(g, "The manifest is valid against the controlling documents"), messages: lines.map(([, m]) => unprint(m)) };
-}
-
-function run(k: CpCase, g: CpGolden): ManifestTestResult {
-  const outcome = outcomeOf(g);
-  const step = outcome === "well-formed" ? schemaStepOf(g) : { valid: outcome === "aborted", messages: [] };
-  return runManifestTest({ files: packageOf(k), manifest: k.manifest, pifType: k.pifType, validator: () => step });
+function run(k: CpCase): ManifestTestResult {
+  return runManifestTest({ files: packageOf(k), manifest: k.manifest, pifType: k.pifType });
 }
 
 /** The first line where the port and the original part ways, or null. */
@@ -117,7 +95,7 @@ test("corpus: every case is exact, except the runs the original never finishes, 
     let r: ManifestTestResult | null = null;
     let refusal: CpNotPorted | null = null;
     try {
-      r = run(k, g);
+      r = run(k);
     } catch (e) {
       if (!(e instanceof CpNotPorted)) throw e;
       refusal = e;
@@ -163,13 +141,13 @@ test("expectations ledger: every listed case exists and is what it is listed as"
   assert.deepEqual(golden.filter((g) => g.thr !== null).map((g) => [g.id, g.thr]), Object.keys(expectations.originalNeverFinishes).map((id) => [id, "TIMEOUT"]));
   for (const id of Object.keys(expectations.originalNeverFinishes)) {
     const k = corpus.find((c) => c.id === id)!;
-    assert.throws(() => run(k, byId.get(id)!), CpNotPorted);
+    assert.throws(() => run(k), CpNotPorted);
   }
 });
 
 test("the replay sees what it claims to: a case checked against another case's record fails", () => {
   const k = corpus.find((c) => c.id === "base@agg")!;
-  const r = run(k, byId.get("base@agg")!);
+  const r = run(k);
   assert.equal(firstDifference(r, byId.get("base@agg")!), null);
   // same manifest, other package type: only the application-profile verdict and its log lines differ
   assert.match(firstDifference(r, byId.get("base@res")!) ?? "", /SCORM Application Profiles/);
@@ -179,10 +157,19 @@ test("the replay sees what it claims to: a case checked against another case's r
   assert.match(title("rt-title-text-then-cdata"), /&quot;LessonTwo&quot;/);
 });
 
-test("the validator is required: without one the port does not assume a verdict", () => {
+test("the schema verdict is the port's own: no validator is taken, and a broken manifest is caught", () => {
   const k = corpus.find((c) => c.id === "base@agg")!;
-  // @ts-expect-error validator is a required argument
-  assert.throws(() => runManifestTest({ files: packageOf(k), manifest: k.manifest, pifType: k.pifType }));
+  // @ts-expect-error runManifestTest no longer takes a validator: nothing can be injected
+  runManifestTest({ files: packageOf(k), manifest: k.manifest, pifType: k.pifType, validator: () => ({ valid: true, messages: [] }) });
+  // the same package with an element the XSD does not allow: the translated second parse must reject it
+  const files = packageOf(k);
+  const text = new TextDecoder().decode(files.get(k.manifest)!);
+  const broken = text.replace("</organizations>", "</organizations><bogus/>");
+  assert.notEqual(broken, text, "base@agg's manifest has no </organizations> to break");
+  files.set(k.manifest, new TextEncoder().encode(broken));
+  const r = runManifestTest({ files, manifest: k.manifest, pifType: k.pifType });
+  assert.ok(r.applet.some(([, m]) => m === "The manifest is NOT valid against the controlling documents"), "the broken manifest was not rejected");
+  assert.ok(r.log!.some(([t, m]) => t === MessageType.FAILED && m.includes("bogus")), "no validity message names the bogus element");
 });
 
 const platform: {
