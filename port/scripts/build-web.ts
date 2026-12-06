@@ -10,7 +10,7 @@
  * load anything from another site. Usage: node --experimental-strip-types --no-warnings scripts/build-web.ts
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, rmSync, renameSync, copyFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, rmSync, renameSync, copyFileSync, readdirSync, statSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
@@ -39,6 +39,19 @@ await buildCourses(join(site, "lms"));
 const { writeExtraCourse } = await import("./build-lms-extra.ts");
 writeExtraCourse(join(site, "lms"));
 for (const icon of ["favicon.ico", "icon-192.png", "icon-512.png"]) copyFileSync(join(port, "web", "icons", icon), join(site, icon));
+// the classic view: the pages, their stylesheet, and the original's five log icons (legacy/TestSuite/images)
+mkdirSync(join(site, "classic", "images"), { recursive: true });
+const classicPages: [string, string][] = [];
+for (const name of readdirSync(join(port, "web", "classic"))) {
+  if (name.endsWith(".html")) {
+    const page = readFileSync(join(port, "web", "classic", name), "utf8").replaceAll("__VERSION__", version);
+    writeFileSync(join(site, "classic", name), page);
+    classicPages.push(["classic/" + name, page]);
+  } else if (name.endsWith(".css")) copyFileSync(join(port, "web", "classic", name), join(site, "classic", name));
+}
+for (const g of ["smallcheck", "smallinfo", "smallstop", "smallwarning", "smallxuser"]) {
+  copyFileSync(join(port, "..", "legacy", "TestSuite", "images", g + ".gif"), join(site, "classic", "images", g + ".gif"));
+}
 writeFileSync(join(site, ".nojekyll"), "");
 
 function walk(dir: string): string[] {
@@ -58,7 +71,7 @@ for (const f of files.filter((x) => x.endsWith(".js"))) {
     if (spec.startsWith("node:")) problems.push(`${relative(site, f)} imports ${spec} (Node module in browser code)`);
   }
 }
-for (const [name, page] of [["index.html", html], ["lms.html", lmsHtml]] as const) {
+for (const [name, page] of [["index.html", html], ["lms.html", lmsHtml], ...classicPages] as const) {
   for (const m of page.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)) {
     const u = m[1];
     if (/^https?:\/\//.test(u) && !u.startsWith("https://github.com/actyra/") && !u.startsWith("https://actyra.com")) problems.push(`${name} loads ${u}`);

@@ -9,5 +9,5 @@
     "declaration": false,
     "sourceMap": false
   },
-  "include": ["web/*.ts", "mcp/engine.ts", "mcp/manifest.ts", "mcp/report.ts", "mcp/package-report.ts", "src/**/*.ts"]
+  "include": ["web/*.ts", "web/classic/*.ts", "mcp/engine.ts", "mcp/manifest.ts", "mcp/report.ts", "mcp/package-report.ts", "src/**/*.ts"]
 }
