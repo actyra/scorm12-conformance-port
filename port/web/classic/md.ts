@@ -17,7 +17,7 @@ import { setJavaProfile } from "../../src/java/runtime.ts";
 import { wizardLogDate } from "../../src/lms/log-reader.ts";
 import { MD_TEMPDIR, STAND_IN_FOLDER } from "../../mcp/package-report.ts";
 import { showDialog } from "../lms/ui.ts";
-import { LogPane } from "./log-pane.ts";
+import { LogPane, openLogFile } from "./log-pane.ts";
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const inst = $<HTMLFormElement>("inst");
@@ -76,17 +76,6 @@ $("Continue1").addEventListener("click", async () => {
   }
 });
 
-/** MD_Log.htm as the port wrote it, viewable from this site: its image paths point at the classic view's images */
-function openMdLog(text: string): void {
-  const base = new URL("images/", location.href).href;
-  const html = text
-    .split("../../../images/").join(base)
-    .split('<img src="../../../../images/adl_tm_24x16.jpg">').join("");
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-  window.open(url, "_blank", "noopener");
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 // validateMD
 $("Continue2").addEventListener("click", async () => {
   const input = $<HTMLInputElement>("xmlfile");
@@ -125,7 +114,7 @@ $("Continue2").addEventListener("click", async () => {
   }
   lastRun = { run, timestamp };
   const logHref = (MD_TEMPDIR + "\\MDLogs\\" + timestamp + "_MD_Log.htm").replace(/\\/g, "/");
-  pane.onLink(logHref, () => openMdLog(run.mdLog));
+  pane.onLink(logHref, () => openLogFile(run.mdLog));
   for (const [type, message] of run.applet) pane.appletMessage(type, message);
   if (run.hang) {
     portNote("The original never finishes parsing this file (its parser loops), so its log ends here and the test never completes.");

@@ -47,6 +47,11 @@ export interface ManifestTestInput {
   tsDir?: string;
   /** yyyyMMddhhmmss for the log folder name (default 20000101000000). */
   time?: string;
+  /**
+   * Keep the folders and the log time in the messages and logs as the original wrote them. Default false:
+   * they are shown as <pkg>, <ts> and Log_<time> (normalizePaths), as the golden records keep them.
+   */
+  rawPaths?: boolean;
 }
 
 export interface ManifestTestResult {
@@ -534,6 +539,8 @@ export interface PifTestInput {
   /** the original's tempdir (default C:\ts): the zip is extracted to <tsDir>\PackageImport\ */
   tsDir?: string;
   time?: string;
+  /** as ManifestTestInput.rawPaths */
+  rawPaths?: boolean;
   /** as MediaTestInput.scoVerdict */
   scoVerdict?: boolean | null;
 }
@@ -618,7 +625,7 @@ interface Extracted {
 }
 
 function runCpOption(
-  input: { pifType: string; rootDir?: string; tsDir?: string; time?: string },
+  input: { pifType: string; rootDir?: string; tsDir?: string; time?: string; rawPaths?: boolean },
   source: Source,
   testType: "manifest" | "media" | "pif",
   scoVerdict: boolean | null,
@@ -748,7 +755,7 @@ function runCpOption(
     ret = false;
     exception = e.message;
   }
-  const norm = (s: string): string => normalizePaths(s, tsDir, rootDir);
+  const norm = (s: string): string => (input.rawPaths === true ? s : normalizePaths(s, tsDir, rootDir));
 
   // the page (ContentPackageInstructions.htm validate()), for every option but "manifest", once
   // startValidateTest has returned, aborted or not

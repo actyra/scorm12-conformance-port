@@ -1,0 +1,1104 @@
+<html>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+      <meta http-equiv="Pragma" content="no-cache" />
+
+      <title>Instructions for the SCORM Conformance Test Suite</title>
+
+      <!--Includes the emulation code for netscape 6      <script type="text/javascript" src="../scripts/EmulationCode.js"></script> -->
+
+      
+      <script language="Javascript">
+      /*************************************************************************
+      **
+      ** Filename:  ContentPackageInstructions.htm
+      **
+      ** File Description: ContentPackageInstructions guides the user through the
+      **    Content Package conformance testing process.
+      **
+      **
+      ** Author:  ADLI Project
+      **
+      ** Company Name: Concurrent Technologies Corporation (CTC)
+      **
+      ** Module/Package Name:
+      ** Module/Package Description:
+      **
+      ** Design Issues:
+      **
+      ** Implementation Issues:
+      ** Known Problems:
+      ** Side Effects:
+      **
+      ** References:  SCORM
+      **
+      **************************************************************************
+      **
+      ** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+      ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+      ** redistribute this software in source and binary code form, provided that
+      ** i) this copyright notice and license appear on all copies of the software;
+      ** and ii) Licensee does not utilize the software in a manner which is
+      ** disparaging to ADL Co-Lab.
+      **
+      ** This software is provided "AS IS," without a warranty of any kind.  ALL
+      ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+      ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+      ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+      ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+      ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+      ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+      ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+      ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+      ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+      ** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+      ** DAMAGES.
+      **
+      **************************************************************************
+      **
+      ** Date Changed   Author of Change  Reason for Changes
+      ** ------------   ----------------  --------------------------------------
+      **
+      ** 12/27/2001     Jeff Falls        Changed the default value for
+      **                                  timelimitaction to
+      **                                  "continue,no message"
+      **
+      ** 01/16/2001     Alan Hoberney     Modified to allow for a package test
+      **                                  where the package does not contain any
+      **                                  SCOs.  Added logic to check for the
+      **                                  existence of SCOs before continuing
+      **                                  with the SCO test portion.
+      **
+      ** 03/12/2002     Bill Capone       Changed Student Name from "Joe
+      **                                  Student" to "Student, Joe" and changed
+      **                                  maxtimeallowed from "00:00:00.00" to
+      **                                  "" (blank).
+      **
+      ** 03/13/02       Lori Morealli     PT 1765 - In Step 3 - changed image to
+      **                                  checkmark for completion..was displaying
+      **                                  stop sign.  Step 6 - added visibility of
+      **                                  checkmark in endTest() and visisilbity of
+      **                                  stop sign in abortTest().
+      **
+      *************************************************************************/
+
+      <!--
+      // declare some global vars
+      var logWindow = top.frames[2];
+      var testComplete;
+      var testType;
+      var pifType;
+      var timeoutValue;
+
+      // Variables for SCO Test Suite Module
+      var studentid = "User01";
+      var studentname="Student, Joe";
+      var credit = "credit";
+      var mode = "normal";
+      var launchdata = "";
+      var commentsfromlms = "";
+      var masteryscore = "";
+      var maxtimeallowed = "";
+      var timelimitaction = "continue,no message";
+      var scoWin=null;
+      var scoToTest;
+      var currentIndex = 0;
+      var addSCOIndex = 0;
+      var scoentry;
+      var listOfSCOs = new Array();
+      var doSCOTest = true;
+      var currentSCO;
+      var currentSCOResult = false;
+      var overallSCOResult = true;
+      var inSCOTest = false;
+
+      // variable that holds the reference to the Test Suite API
+      var API = null;
+
+      //define the log message type constants
+      var _INFO = 0;     //  0 = informational (diagnostic, trace, etc.)
+      var _WARNING = 1;  //  1 = warning
+      var _PASSED = 2;      //  2 = conformance check passed
+      var _FAILED = 3;      //  3 = conformance check failure
+      var _TERMINATE = 4;   //  4 = test suite termination due to
+      //      nonconformance or error
+      var _CONFORMANT = 5;  //  5 = subject is found to be conformant
+      var _OTHER = 9;       //  other
+
+      /*************************************************************************
+      **
+      ** Method:  initializeTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Set up intitial values and view for this test.
+      **
+      *************************************************************************/
+      function initializeTest()
+      {
+
+         document.getElementById("topOfForm").scrollIntoView();
+         document.getElementById("inst").pname.value = "";
+         document.getElementById("inst").pversion.value = "";
+         document.getElementById("inst").pvname.value = "";
+         testComplete = false;
+         
+         // Set up the API
+         window.setTimeout("API = this.document.getElementById('APIImplementation')", 100);
+         
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  step1(form)
+      ** Input:   form - name of the form.
+      ** Output:  none
+      **
+      ** Description:
+      **    Handles the interaction of the user for the first step of this test.
+      **
+      *************************************************************************/
+      function step1(form)
+      {
+         var type = "";
+
+         for ( i = 0; i < document.getElementById("inst").testTypeChoice.length; i++ )
+         {
+            if ( document.getElementById("inst").testTypeChoice[i].checked )
+            {
+               type = document.getElementById("inst").testTypeChoice[i].value;
+            }
+
+         }
+
+         if ( type == "manifest" )
+         {
+             doSCOTest = false;
+         }
+
+         if ( type != "" )
+         {
+            testType = type;
+
+            document.getElementById("status_ok_1").style.visibility = "visible";
+            document.getElementById("row_step_2").style.visibility = "visible";
+            document.getElementById("step_2").style.visibility = "visible";
+            document.getElementById("row_step_2").scrollIntoView();
+            document.getElementById("inst").Continue1.disabled = true;
+         }
+         else
+         {
+            document.getElementById("status_fail_1").style.visibility = "visible";
+            alert( "The type of SCORM Content Package Profile being tested must be selected." );
+            document.getElementById("status_fail_1").style.visibility = "hidden";
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  step2(form)
+      ** Input:   form - name of the form.
+      ** Output:  none
+      **
+      ** Description:
+      **    Handles the interaction of the user for the second step of this test.
+      **
+      *************************************************************************/
+      function step2(form)
+      {
+         var type = "";
+
+         for ( i = 0; i < document.getElementById("inst").pifTypeChoice.length; i++ )
+         {
+            if ( document.getElementById("inst").pifTypeChoice[i].checked )
+            {
+               type = document.getElementById("inst").pifTypeChoice[i].value;
+            }
+
+         }
+         if ( type != "" )
+         {
+            pifType = type;
+
+            document.getElementById("status_ok_2").style.visibility = "visible";
+            document.getElementById("row_step_3").style.visibility = "visible";
+            document.getElementById("step_3").style.visibility = "visible";
+            document.getElementById("row_step_3").scrollIntoView();
+            document.getElementById("inst").Continue2.disabled = true;
+         }
+         else
+         {
+            document.getElementById("status_fail_2").style.visibility = "visible";
+            alert( "The type of SCORM Package being tested must be selected." );
+            document.getElementById("status_fail_2").style.visibility = "hidden";
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  step4(form)
+      ** Input:   form - name of the form.
+      ** Output:  none
+      **
+      ** Description:
+      **
+      *************************************************************************/
+      function step4(form)
+      {
+         timeoutValue = document.all.inittimeout.value;
+         var timeouterror = false;
+
+         if (isNaN(timeoutValue) != false)
+         {
+            errMsg += "You must enter a numeric LMSInitialize Timeout " +
+                      "value between 0 and 999.\n";
+            timeouterror = true;
+         }
+         else
+         {
+            // Now check to see if the timeoutValue is a number that is
+            //greater than 0
+            if (timeoutValue < 0)
+            {
+               errMsg += "The LMSInitialize Timeout value must be between " +
+                   "0 and 999.\n";
+               timeouterror = true;
+            }
+         }
+
+         if ( timeouterror == false )
+         {
+
+            document.getElementById("status_ok_4").style.visibility = "visible";
+            document.getElementById("row_step_5").style.visibility = "visible";
+            document.getElementById("step_5").style.visibility = "visible";
+            document.getElementById("row_step_5").scrollIntoView();
+            document.getElementById("inst").Continue4.disabled = true;
+         }
+         else
+         {
+            document.getElementById("status_fail_4").style.visibility = "visible";
+            alert( "The LMSInitialize time out value is invalid." );
+            document.getElementById("status_fail_3").style.visibility = "hidden";
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  step5(form)
+      ** Input:   form - name of the form.
+      ** Output:  none
+      **
+      ** Description:
+      **
+      *************************************************************************/
+      function step5(form)
+      {
+         if ( document.all.f_studentid.value != "" )
+         {
+            studentid = document.all.f_studentid.value;
+         }
+
+         if ( document.all.f_studentname.value != "" )
+         {
+            studentname = document.all.f_studentname.value;
+         }
+
+         if ( document.all.f_creditflag.value != "" )
+         {
+            credit = document.all.f_creditflag.value;
+         }
+
+         if ( document.all.f_lessonmodeflag.value != "" )
+         {
+            mode = document.all.f_lessonmodeflag.value;
+         }
+
+         if ( document.all.f_launchdata.value != "" )
+         {
+            launchdata = document.all.f_launchdata.value;
+         }
+
+         document.getElementById("status_ok_5").style.visibility = "visible";
+         document.getElementById("row_step_6").style.visibility = "visible";
+         document.getElementById("step_6").style.visibility = "visible";
+         document.getElementById("row_step_6").scrollIntoView();
+         document.getElementById("inst").Continue5.disabled = true;
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  startTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Set up the view for the first step of this test
+      **
+      *************************************************************************/
+      function startTest()
+      {
+         var cDate = new Date;
+
+         var logMsg = "Test Identification Information:<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date: " +
+                   cDate.toLocaleString() + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Content Package Product: "
+               + document.getElementById("inst").pname.value + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Content Package Version: "
+               + document.getElementById("inst").pversion.value + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Content Package " +
+            "Vendor/Developer: " + document.getElementById("inst").pvname.value;
+         logMsg += "<br />";
+         writeLogEntry(_INFO, logMsg );
+
+         document.getElementById("row_step_1").style.visibility = "visible";
+         document.getElementById("row_step_1").scrollIntoView();
+         document.getElementById("inst").continue0.disabled = true;
+         document.getElementById("inst").pname.readOnly = true;
+         document.getElementById("inst").pversion.readOnly = true;
+         document.getElementById("inst").pvname.readOnly = true;
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  cp_launchSCO()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      *************************************************************************/
+      function cp_launchSCO()
+      {
+         inSCOTest = true;
+         var cDate = new Date;
+         var logMsg;
+
+         // Disable the Launch SCO button
+         inst.launchsco.disabled = true;
+
+         logMsg = "SCO Test Suite being initiated<BR>";
+         logMsg = "Test Identification Information:<BR>";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date: " +
+                   cDate.toLocaleString() + "<br />";
+
+         currentIndex = currentIndex + 1;
+         var scoHref = listOfSCOs[currentIndex-1];
+
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SCO: " + scoHref;
+
+         writeLogEntry(_INFO, logMsg );
+         writeLogEntry(_OTHER, "");
+
+
+         API.startTest(scoHref,timeoutValue,false,
+                        studentid,studentname,credit,
+                        mode,launchdata,commentsfromlms,masteryscore,
+                        maxtimeallowed,timelimitaction);
+
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  launchSCO()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      *************************************************************************/
+      function launchSCO(scoLoc,errors)
+      {
+         //Launching a new SCO, set the flag for the Finish button being
+         //pushed back to false
+         lmsFinishButtonPushed = false;
+
+         scoToTest = scoLoc;
+
+         writeLogEntry(_INFO,"Attempting to Launch SCO");
+         writeLogEntry(_OTHER,scoToTest + "<BR>");
+         finishedCalled = false;
+
+         if (scoWin == null)
+         {
+            scoWin = window.open("CP_SCOWrapper.htm");
+         }
+         else
+         {
+            writeLogEntry(_INFO,"Loading the Sharable Content Object");
+            writeLogEntry(_INFO,"Attempting to Launch SCO: ");
+            writeLogEntry(_OTHER,scoToTest + "<BR>");
+
+            scoWin = window.open("CP_SCOWrapper.htm");
+         }
+
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  endTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      *************************************************************************/
+      function endTest()
+      {
+         scoWin.close();
+
+         // If there are more SCOs to launch
+         if ( currentIndex != listOfSCOs.length )
+         {
+            // Get information from the SCO RTE Driver on whether or not the
+            // SCO is conformant
+            alert("Ready to test next SCO.");
+
+            writeLogEntry(_OTHER,"");
+            writeLogEntry(_OTHER,"====================================");
+            writeLogEntry(_OTHER,"");
+
+            cp_launchSCO();
+         }
+         else
+         {
+            writeLogEntry(_OTHER,"");
+            writeLogEntry(_OTHER,"====================================");
+            writeLogEntry(_OTHER,"");
+
+            // Disable the all button
+            document.getElementById("inst").launchsco.disabled = true;
+            document.getElementById("inst").end.disabled = true;
+            document.getElementById("inst").abort.disabled = true;
+            document.getElementById("contentPackageDriver").setSCOConformance(overallSCOResult);
+            document.getElementById("status_ok_6").style.visibility = "visible";
+         }
+
+      }
+
+      //*********************************************************************
+      // Function: abortTest()
+      //
+      // Description:
+      //*********************************************************************
+      function abortTest()
+      {
+
+         writeLogEntry(_FAILED,"LMSFinish() was never called");
+         writeLogEntry(_TERMINATE,"NON-CONFORMANT Sharable Content Object");
+
+         //delimiter for the end of a single SCOs log
+         writeLogEntry(_OTHER, "");
+         writeLogEntry(_OTHER, "==========================================");
+         writeLogEntry(_OTHER, "");
+
+         terminateTest();
+         document.getElementById("status_fail_6").style.visibility = "visible";
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  terminateTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    This function is called when the test is either completed or an
+      **    unrecoverable condition has been met.  Unrecoverable conditions
+      **    may include fatal test software errors, test step failure, or test
+      **    subject errors.
+      **
+      *************************************************************************/
+      function terminateTest()
+      {
+         // disable all the controls
+         window.focus();
+
+         if ( currentIndex == listOfSCOs.length )
+         {
+             testComplete = true;
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  writeLogEntry(type, msg)
+      ** Input:   type - category of message
+      **          msg - actual message text
+      ** Output:
+      **
+      ** Description:
+      **    Interface function to write messages to the log based on the type.
+      **
+      *************************************************************************/
+      function writeLogEntry(type, msg)
+      {
+         if ( inSCOTest == true )
+         {
+             if ( ( type == _FAILED ) ||
+                  ( type == _TERMINATE ) )
+             {
+                overallSCOResult = overallSCOResult && false;
+             }
+         }
+         logWindow.writeLogEntry(type, msg);
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  confirmQuit()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Provides an option to cancel a quit.
+      **
+      *************************************************************************/
+      function confirmQuit()
+      {
+         if (testComplete == false)
+         {
+            var msg = "The test is not complete.  If you leave this page, \n" +
+                  "the test will be terminated and you will lose the test log.";
+            return msg;
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  addTestSCO()
+      ** Input:   String: This is the SCO to be tested.
+      ** Output:  none
+      **
+      ** Description:
+      **
+      *************************************************************************/
+      function addTestSCO(scoToAdd)
+      {
+          listOfSCOs[addSCOIndex] = scoToAdd;
+          addSCOIndex = addSCOIndex + 1;
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  validate()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Use the applet's public method, passing the name of the file entered
+      **    by the user.  The following is intended to simulate what the
+      **    validation function might do...
+      **
+      *************************************************************************/
+      function validate()
+      {
+         var manifestFile = document.getElementById("inst").xmlfile.value;
+         if (manifestFile == "")
+         {
+            return;
+         }
+
+         document.getElementById("inst").xmlfile.disabled = true;
+         document.getElementById("inst").Continue3.disabled = true;
+
+         var logMsg = "******************************************";
+         writeLogEntry(_INFO, logMsg );
+         logMsg = "Reading and parsing the Manifest.";
+         writeLogEntry(_INFO, logMsg );
+         logMsg = "This may take a few minutes, please be patient.";
+         writeLogEntry(_INFO, logMsg );
+         logMsg = "******************************************";
+         writeLogEntry(_INFO, logMsg );
+
+         alert("Reading and parsing the Manifest.  This may take a few minutes, please be patient.");
+
+         var isValid = document.getElementById("contentPackageDriver").startValidateTest(manifestFile,
+                                                         testType, pifType);
+
+         if ( isValid == true )
+         {
+            document.getElementById("status_ok_3").style.visibility = "visible";
+         }
+         else
+         {
+            document.getElementById("status_fail_3").style.visibility = "visible";
+         }
+
+         // if testing a package, there may not be any SCOs to test
+         // check that and test accordingly
+         var numSCOs = document.getElementById("contentPackageDriver").getSCOCount();
+         //alert(numSCOs);
+         if ( numSCOs == 0 )
+         {
+            doSCOTest = false;
+            overallSCOResult = true;
+            document.getElementById("contentPackageDriver").setSCOConformance(overallSCOResult);
+         }
+
+         if (doSCOTest == true)
+         {
+             document.getElementById("filler").style.visibility = "visible";
+             document.getElementById("row_step_4").style.visibility = "visible";
+             document.getElementById("step_4").style.visibility = "visible";
+             document.getElementById("filler").scrollIntoView();
+             document.getElementById("row_step_4").scrollIntoView();
+         }
+
+         testComplete = true;
+
+      }
+      -->
+      </script>
+
+      <link rel="stylesheet" href="../css/CPTS_Styles.css" type="text/css" />
+  </head>
+
+   <body onload="initializeTest();" onunload="return confirmQuit();">
+
+      <!-- <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" codebase=
+       "http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0"
+       height="4" id="contentPackageDriver" width="4">
+          <param name="code" value="org/adl/testsuite/contentpackage/ContentPackageDriver.class" />
+          <param name="type" value="application/x-java-applet;version=1.3" />
+          <param name="codebase" value="../" />
+          <param name="mayscript" value="true" />
+          <param name="scriptable" value="true" />
+          <param name="archive" value="testsuite.jar" />
+      </object> -->
+      
+      <applet code = "org/adl/testsuite/contentpackage/ContentPackageDriver.class"
+              codebase="../"
+				  archive = "testsuite.jar"
+              name = "contentPackageDriver"
+              id = "contentPackageDriver"
+              width = "1"
+              height = "1"
+              mayscript = "true">
+      </applet>
+
+      <!-- <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93"
+              width="1"
+              height="1"
+              id="APIImplementation"
+              codebase="http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0">
+         <param name="code" value="org/adl/testsuite/rte/sco/SCORTEDriver.class" />
+         <param name="codebase" value="../" />
+         <param name="type" value="application/x-java-applet;version=1.3" />
+         <param name="mayscript" value="true" />
+         <param name="scriptable" value="true" />
+         <param name="archive" value="testsuite.jar" />
+      </object> -->
+      
+      <applet code = "org/adl/testsuite/rte/sco/SCORTEDriver.class"
+              codebase="../"
+				  archive = "testsuite.jar"
+              name = "APIImplementation"
+              id = "APIImplementation"
+              width = "1"
+              height = "1"
+              mayscript = "true">
+      </applet>
+
+      <form id="inst" action="">
+         <div id="topOfForm" />
+
+         <h2>Instructions</h2>
+
+         <p>Before beginning this test, verify that you have access to the
+            Content Package manifest or package interchange file that is to be
+            tested.
+            <br /><br />
+            Complete the test using the step by step instructions below. As the
+            test runs, summary messages to indicate the test progress and
+            status will be displayed in the page located to the right.
+            &nbsp;You may click the link below each summary section to see the
+            detailed messages of the test.
+            <br /><br />
+            <font color="red">
+               <strong>
+                  NOTE:  Please ensure all XML control document (XSD)
+                  files are located on the Windows Desktop.</strong>
+            </font>
+            <br /><br />
+            <b>
+               Please provide the following information to identify the
+               Content Package being tested:
+            </b>
+         </p>
+         <center>
+         <table width="100%" border="0" cellspacing="0" cellpadding="2">
+            <tr>
+               <td class="cell">
+                  <label class="products">Content Package Name:</label>
+               </td>
+               <td class="cell">
+                  <input id="pname" name="pname" />
+               </td>
+            </tr>
+
+            <tr>
+               <td class="cell">
+                  <label class="products">
+                     Content Package Version/Release Number:
+                  </label>
+               </td>
+               <td class="cell">
+                  <input id="pversion" name="pversion" />
+               </td>
+            </tr>
+
+            <tr>
+               <td class="cell">
+                  <label class="products">
+                     Content Package Vendor/Developer:
+                  </label>
+               </td>
+               <td class="cell">
+                  <input id="pvname" name="pvname" />
+               </td>
+            </tr>
+         </table>
+         </center>
+
+         <p>
+            <br />
+            <input type="button" value="Continue" id="continue0"
+                   name="continue0" onclick="startTest();" />
+            <br /><br />
+         </p>
+
+         <table width="100%" border="1" cellspacing="0" cellpadding="6">
+            <thead>
+               <tr>
+                  <td class="cell"><strong>&nbsp;Step&nbsp;</strong></td>
+                  <td class="cell"><strong>Instructions</strong></td>
+               </tr>
+            </thead>
+
+            <tbody>
+               <tr id="row_step_1" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>1 of 6</p>
+
+                     <div id="status_ok_1" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_1" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <div id="step_1">
+                     <p>
+                        The options below will describe what type of test you
+                        would like to run.  The options and their
+                        characteristics are:
+                        <ul>
+                           <li>
+                              <strong>Package (non PIF - Manifest only):</strong>
+                              &nbsp;This option will test a Package that is not in Package
+                              Interchange Format.  This option will only test the manifest of the
+                              package.  The manifest will be tested for
+                              well-formedness, validity against the
+                              proper controlling documents, ADL Mandatory rules,
+                              extensions, and unidentified resources (referenced files
+                              will be tested for their existence).
+                              &nbsp;<STRONG>This option does not test for SCO or
+                              Meta-data conformance.  Therefore, package conformance cannot
+                              be achieved if this option is used.</strong>
+                           </li><br /><br />
+                           <li>
+                              <strong>Package (non PIF):</strong>
+                              &nbsp;This option will test a Package that is not in Package
+                              Interchange Format. The entire package
+                              will be tested which includes, the manifest, Meta-data
+                              files, and SCOs.  The manifest will be tested for
+                              well-formedness, validity against the proper controlling
+                              documents, ADL mandatory rules, extensions and unidentified
+                              resources (referenced files will be tested for their
+                              existence).  In addition, Meta-data and SCOs will be
+                              tested for conformance.
+                              <strong>Package Conformance can be achieved if this option is
+                              used.</strong>
+                           </li><br /><br />
+                           <li>
+                              <strong>Package (PIF):</strong>
+                              &nbsp;This option will test a Package Interchange File
+                              (only supports PKZIP 2.04g format).  The entire package
+                              will be tested which includes, the manifest, Meta-data
+                              files, and SCOs.  The manifest will be tested for
+                              well-formedness, validity against the proper controlling
+                              documents, ADL mandatory rules, extensions and unidentified
+                              resources (referenced files will be tested for their
+                              existence).  In addition, Meta-data and SCOs will be
+                              tested for conformance.
+                              <strong>Package Conformance can be achieved if this option is
+                              used.</strong>
+                           </li><br /><br />
+                        </ul>
+                        <input type="radio" name="testTypeChoice"
+                               value="manifest" /> Package (non PIF - Manifest only)
+                           <br />
+                        <input type="radio" name="testTypeChoice" value="media" />
+                        Package (non PIF)
+                        <br />
+                        <input type="radio" name="testTypeChoice" value="pif" />
+                        Package (PIF)
+                           <br /><br />
+                        <input type="button" name="Continue1" id="Continue1"
+                           value="Continue" onclick="step1();" />
+                     </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <tr id="row_step_2" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>2 of 6</p>
+
+                     <div id="status_ok_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <div id="step_2">
+                     <p>
+                        The options below will indicate to the Test Suite
+                        what type of package you would like to test.
+                        <ul>
+                           <li>
+                              <strong>Content Aggregation Package:</strong>
+                              &nbsp;A content package that uses the SCORM
+                              Content Aggregation Package Profile having a
+                              particular organization.
+                              <br /><br />
+                           </li>
+                           <li>
+                              <strong>Resource Package:</strong> &nbsp;A
+                              content package that uses the SCORM Resource
+                              Package Profile not having a particular
+                              organization.
+                           </li>
+                        </ul>
+
+                        <input type="radio" name="pifTypeChoice"
+                               value="aggregation" />
+                           Content Aggregation Package
+                           <br />
+                        <input type="radio" name="pifTypeChoice"
+                               value="resource" />
+                           Resource Package
+                           <br /><br />
+                        <input type="button" name="Continue2" id="Continue2"
+                           value="Continue" onclick="step2();" />
+                     </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <tr id="row_step_3" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>3 of 6</p>
+
+                     <div id="status_ok_3" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_3" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+
+                  </td>
+                  <td class="cell">
+                     <div id="step_3" style="VISIBILITY: hidden">
+                     <p>Enter the Content Package or Manifest to be tested:
+                        <br /><br />
+                           <input id="xmlfile" name="xmlfile" type="file" />
+                           <br /><br />
+                           <input id="Continue3" name="Continue3"
+                              onclick="validate();" type="button"
+                              value="Begin Test" />
+                        </p>
+                     </div>
+                  </td>
+               </tr>
+
+<!-- *************                                            ************** -->
+<!-- ************* SCO Test Suite Data:                       ************** -->
+<!-- ************* Information needed to continue the testing ************** -->
+<!-- *************                                            ************** -->
+               <tr id="filler" style="VISIBILITY: hidden">
+               <td colspan="2" class="scotestcell">
+                  <p class="scotestbegin">
+                     Entering the SCO Test Suite Portion of the test.</p>
+               </td>
+               </tr>
+               <tr id="row_step_4" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>4 of 6</p>
+
+                     <div id="status_ok_4" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_4" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+
+                  </td>
+                  <td class="cell">
+                     <div id="step_4" style="VISIBILITY: hidden">
+                     <p><strong>Enter the LMSInitialize Timeout Period:</strong>
+                           <input type="text" id="inittimeout" name="inittimeout"
+                               size="5" maxlength="3" value="20" />
+                           <br /><br />
+                           <input id="Continue4" name="Continue4"
+                              onclick="step4();" type="button"
+                              value="Continue" />
+                        </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <tr id="row_step_5" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>5 of 6</p>
+
+                     <div id="status_ok_5" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_5" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+
+                  </td>
+                  <td class="cell">
+                     <div id="step_5" style="VISIBILITY: hidden">
+                     <p>
+                        <strong>
+                           Please provide the following information that might
+                           be used for the individual SCO being tested:
+                        </strong>
+                     </p>
+                     <center>
+                     <table width="90%" border="0" cellspacing="0"
+                            cellpadding="2" cols="2">
+                        <tr>
+                           <td>
+                              <label class="scodata">Student ID</label>
+                              <div class="scodefault" />
+                                <strong>(default - User01)</strong>
+                              </div>
+                           </td>
+                           <td>
+                              <input type="text" id="f_studentid"
+                                     name="f_studentid" size="20"
+                                     maxlength="255" />
+                           </td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <label class="scodata">Student Name </label>
+                              <div class="scodefault">
+                                 <strong>(default - Student, Joe)</strong>
+                              </div>
+                           </td>
+                           <td>
+                              <input type="text" id="f_studentname"
+                                     name="f_studentname" size="20"
+                                     maxlength="255" />
+                           </td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <label class="scodata">
+                                 Is SCO being taken for
+                              </label>
+                              <div class="scodefault">
+                                 <strong>(default - credit)</strong>
+                              </div>
+                           </td>
+                           <td>
+                              <select id="f_creditflag" name="f_creditflag">
+                                 <option value="credit" selected>credit
+                                 <option value="no-credit">no-credit
+                              </select>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <label class="scodata">Lesson Mode</label>
+                              <div class="scodefault">
+                                 <strong>(default - normal)</strong>
+                              </div>
+                           </td>
+                           <td>
+                              <select id="f_lessonmodeflag"
+                                      name="f_lessonmodeflag">
+                                 <option value="normal" selected>normal
+                                 <option value="browse">browse
+                                 <option value="review">review
+                              </select>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <label class="scodata">Launch Data</label>
+                              <div class="scodefault">
+                                 <strong>(default - blank)</strong>
+                              </div>
+                           </td>
+                           <td>
+                              <input type="text" id="f_launchdata"
+                                     name="f_launchdata" size="30"
+                                     maxlength="4096" />
+                           </td>
+                        </tr>
+
+                     </table>
+                     <br /><br />
+                     <input id="Continue5" name="Continue5"
+                            onclick="step5();" type="button"
+                            value="Continue" />
+                     </div>
+                  </td>
+               </tr>
+
+               <tr id="row_step_6" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>6 of 6</p>
+
+                     <div id="status_ok_6" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_6" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+
+                  </td>
+                  <td class="cell">
+                     <center>
+                     <div id="step_6" style="VISIBILITY: hidden">
+                        <br /><br />
+                        <input type="button" value="Launch SCO" id="launchsco"
+                            name="launchsco" onclick="cp_launchSCO();" />
+                        <input type="button" value="Complete Test" id="end"
+                            name="end" onclick="endTest();" />
+                        <input type="button" value="Abort Test" id="abort"
+                            name="abort" onclick="abortTest();" />
+                     </div>
+                     </center>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </form>
+   </body>
+</html>

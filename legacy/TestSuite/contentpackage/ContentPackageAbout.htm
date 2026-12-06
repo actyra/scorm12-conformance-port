@@ -1,0 +1,488 @@
+<html>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+      <meta http-equiv="Pragma" content="no-cache" />
+      <title>About the Content Package Conformance Test</title>
+
+      <script type="text/javascript">
+      /************************************************************************
+      **
+      ** Filename:  ContentPackageAbout.htm
+      **
+      ** File Description: The ContentPackageAbout describes information about the
+      ** Content Package conformance test.
+      **
+      ** Author:  ADLI Project
+      **
+      ** Company Name: Concurrent Technologies Corporation (CTC)
+      **
+      ** Module/Package Name:
+      ** Module/Package Description:
+      **
+      ** Design Issues:
+      **
+      ** Implementation Issues:
+      ** Known Problems:
+      ** Side Effects:
+      **
+      ** References:  SCORM
+      **
+      **************************************************************************
+      **
+      ** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+      ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+      ** redistribute this software in source and binary code form, provided that
+      ** i) this copyright notice and license appear on all copies of the software;
+      ** and ii) Licensee does not utilize the software in a manner which is
+      ** disparaging to ADL Co-Lab.
+      **
+      ** This software is provided "AS IS," without a warranty of any kind.  ALL
+      ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+      ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+      ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+      ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+      ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+      ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+      ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+      ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+      ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+      ** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+      ** DAMAGES.
+      **
+      *************************************************************************
+      **
+      ** Date Changed   Author of Change  Reason for Changes
+      ** ------------   ----------------  -------------------------------------
+      ** 09/21/2000     ADLI Team         PT - 173. Changed all references to Test
+      **                                  Suite 1.0 to Test Suite 1.0.1
+      **
+      ** 11/08/2000     ADLI Team         PT - 263. Cosmetic changes to fix all
+      **                                  occurances of 1.0 or 1.0.1.  Changed
+      **                                  these to 1.1
+      **
+      ** 01/24/2002     L Morealli        Updated Conformance Matrix snipit to
+      **                                  to match Conformance Req doc
+      **
+      ** 01/24/02       L. Morealli      PT 1476 - Updated prior to release of 1.2
+      **                                 to read as Conformance Req doc reads
+      **
+      ** 03/05/02        L. Morealli      PT 1787 - Updated the directory that is
+      **                                 being shown where the detailed logs are
+      **                                 saved.  Now referring to Detailed Log
+      **                                 Folder instead of just Detailed Log.
+      **
+      ** 05/10/2002     Jeff Falls       Fixed title table that was changed
+      **                                 as a result of the ClearCase clean-up
+      **
+      ************************************************************************/
+
+      </script>
+
+      <script type="text/javascript" src="../css/About.js"></script>
+      <link rel="stylesheet" href="../css/About.css" type="text/css" />
+
+   </head>
+
+   <body>
+      <table border="0" cellspacing="1" cellpadding="10">
+         <tr>
+            <td class="adlLogo">
+               <img alt="ADL Logo" src="../../images/adl_tm_140x90.jpg" />
+            </td>
+            <td class="adlTitle">
+               <strong>
+                  <em>About the Content Package Conformance Test</em>
+               </strong>
+            </td>
+         </tr>
+         <tr>
+            <td class="adlVersionTitle" colspan="2">
+               <script type="text/javascript">
+               displayTestsuiteVersion();
+               </script>
+            </td>
+         </tr>
+      </table>
+
+
+      <iframe src="../Certification.htm" scrolling="no" frameborder="0"
+         width="100%">
+      </iframe>
+      <!--
+      <object data="Certification.htm">
+         Warning: Certification.htm could not be embedded.
+      </object>
+      -->
+
+      <p class="adlText">
+         <em>The following is an excerpt from the ADL SCORM Version 1.2
+            Conformance Matrix that is covered by the Content Package Conformance Test
+         </em>
+      </p>
+
+      <div>
+      <!-- ****************************************** -->
+      <!-- Content Package Conformance Requirements -->
+      <!-- ****************************************** -->
+      <table class="matrixTable" border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" colspan="4" align="center"
+                      bgcolor="yellow">
+                     <strong>Content Package (Resource Package and Content Aggregation Package)</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Category</strong></td>
+                 <td style="width=150px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Content Packaging XML Conformant<br />
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>ADLCP-PIF1</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The Content Package:
+                     <ul>
+                        <li>
+                           If the Content Package is contained in a Package
+                           Interchange File (PIF), the PIF shall be compatible
+                           with PKZIP Version 2.04g, and
+                        </li>
+                        <li>
+                            The Manifest shall be placed at the root of the Package
+                            (e.g.  ZIP archive or CD-ROM), and
+                        </li>
+                        <li>
+                            The Manifest shall be named "imsmanifest.xml", and
+                        </li>
+                        <li>
+                            All supporting control documents shall be placed at
+                            the root of the PIF or root directory, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall be well-formed XML, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall validate against the IMS
+                           Content Packaging XML Schema Definition (XSD) Version
+                           1.1.2, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall validate against the ADL
+                           Content Packaging XML Schema Definition (XSD) Version
+                           1.2, and
+                        </li>
+                        <li>
+                            The Content Package shall contain at least on Sharable
+                            Content Object or Asset as defined in the SCORM
+                            Content Aggregation Model, and
+                        </li>
+                        <li>
+                           All Sharable Content Object (SCO) learning resources
+                           identified in the "imsmanifest.xml" shall be at a minimum:
+                           SCO-RTE1, and
+                        </li>
+                        <li>
+                           All Meta-data used with the "imsmanifest.xml" shall
+                           adhere to the appropriate SCORM Meta-data Application
+                           Profile requirements.
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </div>
+
+      <p>
+         <a target="_blank" href="../ConformanceMatrix.htm">Complete Conformance
+            Matrix
+         </a>
+         <br /><br /><br />
+
+         The Content Package Conformance Test verifies that the tested Content Package is
+         conformant the Content Aggregation Model of the SCORM&reg;.
+         <br /><br />
+
+         The purpose of this test is to verify that the test subject:
+      </p>
+
+      <ul>
+         <li>Contains an imsmanifest XML document at the root of the
+             Package Interchange File (PIF) that:
+         </li>
+         <ul>
+            <li>
+                Is well-formed;
+            </li>
+            <li>
+                Validates against the ADL Content Packaging Version
+                1.2 Schema;
+            </li>
+             <li>
+                Implements all mandatory elements correctly;
+             </li>
+             <li>
+                Uses optional elements and if they are used, then
+                they are used correctly;
+             </li>
+             <li>
+                Uses extensions.
+             </li>
+         </ul>
+         <li>
+           Contains conformant Asset, SCO, Content Aggregation, and Package
+           Meta-data as determined by the Meta-data Conformance Test
+         </li>
+         <li>
+           Contains conformant SCOs as determined by the Sharable
+           Content Object Run-Time Environment Test
+         </li>
+      </ul>
+
+      <p>
+        The following will be tested for each element, where applicable:
+      </p>
+
+      <ul>
+                <li>
+                    Correct use of repeating elements (i.e. multiplicity).
+
+                    <ul>
+                        <li>
+                            An ERROR will be logged for any mandatory element
+                            that is not used
+                        </li>
+                        <li>
+                            An ERROR will be logged for any element exceeding
+                            one (1) instance for those with a multiplicity of
+                            "0 or 1" or "1 and only 1" (Note: This causes XML
+                            validation errors)
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Adherence to "restricted vocabularies"
+
+                    <ul>
+                        <li>
+                            An ERROR will be logged for any element that is not
+                            part of the restricted vocabulary list
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Adherence to the smallest permitted maximum number of
+                    characters
+
+                    <ul>
+                        <li>
+                            An WARNING will be logged for any element that
+                            exceeds the smallest permitted maximum number of
+                            characters allowed
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Correct use of Timespan data types
+
+                    <ul>
+                        <li>
+                            A ERROR will be logged for any element with a
+                            Timespan data type that does not adhere to the
+                            format (hhhh:mm:ss.ss) as specified in the SCORM
+                            Content Packaging Information Model and XML Binding
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Correct use of IDRef data types
+
+                    <ul>
+                        <li>
+                            A ERROR will be logged for any element with an
+                            IDRef data type that does not reference an existing
+                            ID
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Correct use of ID data types
+
+                    <ul>
+                        <li>
+                            A ERROR will be logged for any element with an
+                            ID data type that is not unique within the manifest
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Correct use of location/href
+
+                    <ul>
+                        <li>
+                            A ERROR will be logged for any element with an
+                            href attribute or location that does not reference
+                            an existing File or URL
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+            <p>
+               <strong>Note:</strong> Warnings do not determine conformance.
+               &nbsp;These are only suggested conventions.  However, using these
+               suggestions ensure the greatest interoperability.
+            </p>
+
+      <hr />
+
+      <h2>Test Notes</h2>
+
+      <P>The test can be run on a single Package Interchange File (PIF) or a
+             single imsmanifest.xml file.  </p>
+
+            <p>
+            <strong>Note: At this point in time it is necessary to copy all required Schemas
+            (.xsd files) to the Desktop due to the XML parser that is being utilized.</STRONG>
+            </P>
+
+            <ul>
+                <li>
+                    The first series of prompts ask for information about the product being tested.
+                    You may click continue without entering any information at this prompt if you
+                    wish. <br />
+                    <br />
+                </li>
+                <li>
+                    Select the type of test to be performed by pressing the appropriate radio button.
+                    You can test a stand-alone manifest XML document, a Package Interchange File in
+                    the form of a PKZIP 2.0.4 (or compatible), or an uncompressed Package
+                    Interchange File (on CD-ROM for example).  Note:  Conformance cannot be achieved if you
+                    choose to run a stand-alone manifest XML document.  <br />
+                    <br />
+                </li>
+                <li>
+                    Select the type of ADL Package to be tested (i.e., Content Aggregation Package
+                    or Resource Package) by pressing the appropriate radio button.<br />
+                    <br />
+                </li>
+                <li>
+                    Press the&nbsp; <em>"Browse"</em> &nbsp;button to select the manifest or PIF zip
+                    file that is to be tested.<BR />
+                    <BR />
+                </li>
+
+                <li>
+                    Once the &nbsp;<em>"Begin Test"</em> &nbsp; button is
+                    pressed the Test Suite will test the manifest and any
+                    referenced or in-line meta-data for conformance.
+                    <br /><br />
+                </li>
+                <li>
+                   Any SCOs found in the Package will be tested after the
+                   manifest test is complete.  If any SCOs were found in the
+                   Package, the test will continue with steps 4 - 6.  Otherwise,
+                   testing is complete at step 3.
+                   <br /><br />
+
+                   <ul>
+                     <li>
+                        Enter a timeout period (default is 20 seconds).  This
+                        is the number of seconds the Test Suite will wait for a
+                        LMSInitialize("").  If the call is not made within this
+                        time, the Test Suite will end and the SCO will be
+                        deemed Non-Conformant.<br />
+                        <strong>
+                        Note: If there is a possibility that the SCO may not
+                        call LMSInitialize("") in the first 20 seconds, this
+                        default value will need to be changed. No warning or
+                        error will be logged for changing this value.</strong>
+                        <br /><br />
+                     </li>
+                     <li>
+                        Optionally, you may enter initialization values for any of the following
+                        elements: Student ID, Student Name, credit/no-credit, Lesson Mode,
+                        or Launch Data.  (These values are typically defaults that are provided
+                        by the LMS or via a Manifest.)  Click the <em>"Continue"</em> button to
+                        continue
+                        <br />
+                        <br />
+                     </li>
+                     <li>
+                        Click the <em>"Launch SCO"</em> button to launch the
+                        first SCO for testing.
+                        <br /><br />
+                     </li>
+                     <li>
+                        After the first SCO has completed testing, click the
+                        <em>"Complete Test"</em> button to quit that SCOs
+                        test
+                        <br /><br />
+                     </li>
+                     <li>
+                        Any following SCOs will be launched and tested once the
+                        <em>"OK"</em> button is clicked on the pop-up window.
+                        <br /><br />
+                     </li>
+                     <li>
+                        The <em>"Abort Test"</em> button should be used if a
+                        call to LMSFinish("") is not received from the SCO being
+                        tested.  The tester should wait for a period of time to
+                        see if the call will be invoked.  If not, the
+                        <em>"Abort Test"</em> button will send a call to
+                        LMSFinish("") and end the testing, marking the SCO as
+                        being Non-Conformant
+                        <br /><br />
+                     </li>
+                   </ul>
+                </li>
+                <li>
+                    <strong>Please Note:</strong>&nbsp;&nbsp;Summary information about the
+                    actions being performed and their outcomes will be written to the Summary Log.
+                    The details of the test will be written to the Detail Log, which can be viewed
+                    by clicking on the link presented in the Summary Log. You will be
+                    able to view any errors that may be encountered, as well as the step-
+                    by-step progression of the test through the Summary and Detailed Logs.
+                    <br /><br />
+                </li>
+                <li>
+                    <strong>Print Log:</STRONG> &nbsp;This link has been removed from
+                    the log frame. &nbsp;Note: Printing can be accomplished by right-clicking
+                    in the log frame and choosing print. This will only print the summary log.
+                    If you want to print the detailed log, each link will need to be
+                    explored and printed using the browsers print feature.
+                    <br /><br />
+                </li>
+                <li>
+                    <strong>Save Log:</strong> &nbsp;Clicking on this link will cause a
+                    <em>"Save As"</em> dialog
+                    box to appear.  This allows the Tester to save the ADL SCORM Conformance
+                    Test Suite Log.  &nbsp;Please, only provide a filename; &nbsp;The extension is
+                    fixed as ".htm".
+                    &nbsp;Note: The "Save Log" functionality saves the summary log only.
+                    The Detailed Log Folder is automatically saved in following directory:
+                    <strong>&lt;drive&gt;:&lt;\install_dir&gt;\testsuite\contentpackage\tempdir\Log_&lt;timestamp&gt;</strong>
+                    <br /><br />
+                </li>
+                <li>
+                    <strong>Add Comments.</strong> &nbsp Clicking on this link will cause a window
+                    to pop up to allow the tester to add comments to the Test Suite Log <br />
+                    <br />
+                </li>
+                <li>
+                    <strong>Log Legend.</strong> Clicking on this link will cause a window to pop up
+                    describing the logs colors and icons
+                </li>
+            </ul>
+   </body>
+</html>

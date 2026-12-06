@@ -36,6 +36,18 @@ const DROP = new Set(["SCRIPT", "STYLE", "IFRAME", "FRAME", "OBJECT", "EMBED", "
 const KEEP = new Set(["A", "IMG", "FONT", "STRONG", "B", "I", "EM", "U", "BR", "P", "SPAN", "SUB", "SUP", "CENTER"]);
 const IMAGE_SRCS = new Set(Object.values(CLASSIC_IMAGES).filter((v): v is string => v !== null));
 
+/**
+ * Opens a log file the run wrote (an MD_Log.htm, CP_Log.htm or MD_<n>_Log.htm) in a new tab: the original
+ * linked to it on the tester's disk. Its icons point at this site's; ADL's trademark image is left out.
+ */
+export function openLogFile(text: string): void {
+  const base = new URL("images/", location.href).href;
+  const html = text.split("../../../images/").join(base).split('<img src="../../../../images/adl_tm_24x16.jpg">').join("");
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /** What a link in the log does: the original linked to log files on the tester's disk. */
 export type LinkAction = (anchor: HTMLAnchorElement) => void;
 
@@ -95,17 +107,21 @@ export class LogPane {
     this.logText.lastElementChild?.scrollIntoView?.({ block: "end" });
   }
 
-  /** a message the applet logged (LogWriterLocal.writeMsg): through the eval transport, then writeLogEntry */
-  appletMessage(type: number | string, raw: string): void {
+  /**
+   * a message the applet logged (LogWriterLocal.writeMsg): through the eval transport, then writeLogEntry.
+   * Returns the text writeLogEntry received, or null when the eval failed and the page never saw the message.
+   */
+  appletMessage(type: number | string, raw: string): string | null {
     const text = screenText(raw);
     if (text === null) {
       const p = this.doc.createElement("div");
       p.className = "not-shown";
       p.textContent = "Not shown by the original: its page could not read this message as a script string. The message was: " + raw;
       this.logText.append(p);
-      return;
+      return null;
     }
     this.writeLogEntry(String(type), text);
+    return text;
   }
 
   private sanitize(html: string): DocumentFragment {
