@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, rmSync, renameSync, copyFileSync, readdirS
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
+import { CLASSIC_DOCS, classicDoc } from "./classic-docs.ts";
 
 const port = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(port, "site");
@@ -48,6 +49,13 @@ for (const name of readdirSync(join(port, "web", "classic"))) {
     writeFileSync(join(site, "classic", name), page);
     classicPages.push(["classic/" + name, page]);
   } else if (name.endsWith(".css")) copyFileSync(join(port, "web", "classic", name), join(site, "classic", name));
+}
+// ADL's About pages and Conformance Matrix (scripts/classic-docs.ts), and their stylesheet, unchanged
+copyFileSync(join(port, "..", "legacy", "TestSuite", "css", "About.css"), join(site, "classic", "about.css"));
+for (const doc of CLASSIC_DOCS) {
+  const page = classicDoc(doc, join(port, "..", "legacy", "TestSuite"), version);
+  writeFileSync(join(site, "classic", doc.out), page);
+  classicPages.push(["classic/" + doc.out, page]);
 }
 for (const g of ["smallcheck", "smallinfo", "smallstop", "smallwarning", "smallxuser"]) {
   copyFileSync(join(port, "..", "legacy", "TestSuite", "images", g + ".gif"), join(site, "classic", "images", g + ".gif"));

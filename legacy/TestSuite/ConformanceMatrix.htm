@@ -1,0 +1,657 @@
+<html>
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=windows-1252" />
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+      <meta http-equiv="Pragma" content="no-cache" />
+      <title>SCORM Conformance Matrix</title>
+   <script type="text/javascript">
+   /*******************************************************************************
+   **
+   ** Filename:  ConformanceMatrix.htm
+   **
+   ** File Description: The Conformance Matrix describes which aspects of the SCORM
+   **                   Version 1.2 specification the Test Suite tests.
+   **
+   ** Author:  ADLI Project
+   **
+   ** Company Name: Concurrent Technologies Corporation (CTC)
+   **
+   ** Module/Package Name:
+   ** Module/Package Description:
+   **
+   ** Design Issues:
+   **
+   ** Implementation Issues:
+   ** Known Problems:
+   ** Side Effects:
+   **
+   ** References:  SCORM Version
+   **
+   ***************************************************************************
+   **
+   ** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+   ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+   ** redistribute this software in source and binary code form, provided that
+   ** i) this copyright notice and license appear on all copies of the software;
+   ** and ii) Licensee does not utilize the software in a manner which is
+   ** disparaging to ADL Co-Lab.
+   **
+   ** This software is provided "AS IS," without a warranty of any kind.  ALL
+   ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+   ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+   ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+   ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+   ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+   ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+   ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+   ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+   ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+   ** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+   ** DAMAGES.
+   **
+   ***************************************************************************
+   **
+   ** Date Changed   Author of Change  Reason for Changes
+   ** ------------   ----------------  -------------------------------------------
+   ** 03/06/01       Allison T         Updated for SCORM 1.1 Conformance
+   **
+   ** 01/24/02       L. Morealli      PT 1476 - Updated prior to release of 1.2
+   **                                 to read as Conformance Req doc reads
+   **
+   *******************************************************************************/
+   </script>
+      <script type="text/javascript" src="css/About.js"></script>
+     <link rel="stylesheet" href="css/About.css" type="text/css" />
+   </head>
+
+   <body link="#0000ff" vlink="#800080">
+
+      <center>
+      <table border="0" cellspacing="1" cellpadding="10">
+         <tr>
+            <td class="adlLogo">
+               <img alt="ADL Logo" src="../images/adl_tm_140x90.jpg" />
+            </td>
+            <td class="adlTitle">
+               <strong>
+                  <em>ADL SCORM&reg; <script type="text/javascript">displayScormVersion();</script>
+                Conformance Matrix</em>
+               </strong>
+            </td>
+         </tr>
+      </table>
+      </center>
+      <br />
+      <div align="center">
+
+      <!-- **************************** -->
+      <!-- LMS Conformance Requirements -->
+      <!-- **************************** -->
+      <table class="matrixTable" summary="Conformance Matrix excerpt"
+                border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" align="center" colspan="4"
+                      bgcolor="yellow">
+                     <strong>Learning Management System (LMS)</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center"><strong>Conformance Category</strong></td>
+                 <td style="width=75px" class="matrixBodyHeader" align="center"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <p>
+                        <strong>
+                           SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum
+                        </strong>
+                     <p>
+                  </td>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE1</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     </p>
+                     <ul>
+                        <li>
+                            Is able to import and process a known conformant Content
+                            Aggregation Content Package as defined in Section 2.3
+                            of the SCORM Content Aggregation Model, and
+                        </li>
+                        <li>
+                           Is able to launch a known conformant Sharable Content
+                           Object (SCO) as defined in Section 2.1 of the SCORM
+                           Content Aggregation Model, and
+                        </li>
+                        <li>
+                          Is able to launch an Asset as defined in Section 2.1
+                          of the Content Aggregation Model, and
+                        </li>
+                        <li>
+                           Provides and exposes an API Adapter as a Document
+                           Object Model (DOM) object and correctly implements all
+                           of the API functions as described in Section 3.3 of the
+                           SCORM Run-Time Environment, and
+                        </li>
+                        <li>
+                           Correctly implements support for all required SCORM
+                           <script type="text/javascript">
+                              displayScormVersion();
+                           </script>
+                           Run-time Environment Data Model Mandatory Elements
+                           as described in Section 3.4 of the SCORM Run-time
+                           Environment.
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the LMS <strong>incorrectly</strong> implements
+                        one or more SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                        Optional Elements, and does not implement any other optional
+                        data model elements correctly, then the LMS is
+                        still considered to be LMS-RTE1 conformant as long as
+                        the criteria above are met.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Some Optional Data Model Elements
+                     </strong>
+                  </td>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE2</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     <ul>
+                        <li>
+                           Is "SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>&nbsp;Run-Time Environment Conformant -
+                           Minimum" and
+                        </li>
+                        <li>
+                           Correctly implements <strong>one or more
+                           <em>(not all)</em></strong> of the optional
+                           SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-time Environment Data Model
+                           Optional Elements.
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the LMS <strong>incorrectly</strong> implements
+                        one or more SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                        Optional Elements, the LMS can still be considered
+                        LMS-RTE2 conformant as long as one or more other optional data
+                        model elements are implemented correctly.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with All Optional Data Model Elements
+                     </strong>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE3</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     <ul>
+                        <li>
+                           Is "SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>&nbsp;Run-Time Environment Conformant -
+                           Minimum", and
+                        </li>
+                        <li>
+                           Correctly implements <strong>all</strong> of the
+                           optional SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                           Optional Elements
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+               <tr>
+                  <td colspan="3" bgcolor="gray" height="10" />
+               </tr>
+            </tbody>
+         </table>
+
+      <br /><br />
+      <!-- **************************** -->
+      <!-- SCO Conformance Requirements -->
+      <!-- **************************** -->
+      <table class="matrixTable" border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" colspan="4" align="center"
+                      bgcolor="yellow">
+                     <strong>Sharable Content Object (SCO)</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center"><strong>Conformance Category</strong></td>
+                 <td style="width=150px" class="matrixBodyHeader" align="center"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                        <strong>
+                           SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum
+                        </strong>
+                   </td>
+                   <td style="width=150px" class="matrixBodyComponent">
+                        <strong>SCO-RTE1</strong>
+                   </td>
+                   <td class="matrixBodyComponent">
+                        The SCO:
+                     <ul>
+                        <li>
+                            Can be launched by a known conformant LMS as defined
+                            in Section 3.2 of the SCORM Run-Time Environment, and
+                        </li>
+                        <li>
+                           Searches for and finds an API Adapter as a Document
+                           Object Model (DOM) object, and
+                        </li>
+                        <li>
+                           Invokes, at a minimum, the LMSInitialize() and
+                           LMSFinish() API functions as described in Section 3.3 of
+                           the SCORM Run-Time Environment, and
+                        </li>
+                        <li>
+                           Any additional API functions that are invoked are
+                           called correctly.
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Run-Time Environment Conformant - <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Some Mandatory Data Model Elements
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>SCO-RTE1+Mandatory</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The SCO:
+                     <ul>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant -
+                           Minimum", and
+                        </li>
+                        <li>
+                           Implements support for correctly getting and/or
+                           setting one or more LMS <strong>mandatory</strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Data Model
+                           Elements.&nbsp; (Note LMS mandatory is defined as
+                           those data model elements that are required to be
+                           implemented by an LMS.)
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the SCO <strong>incorrectly</strong> implements
+                        one or more mandatory SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Run-Time
+                        Environment Data Model Elements, the SCO is non-conformant.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td sytle="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Run-Time Environment Conformant - <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Some Optional Data Model Elements
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>SCO-RTE1+Optional</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The SCO:
+                     </p>
+                     <ul>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant -
+                           Minimum", and
+                        </li>
+                        <li>
+                           Implements support for correctly getting and/or
+                           setting one or more LMS <B>optional</B> SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Data Model Elements.&nbsp; (Note
+                           LMS optional is defined as those data model elements
+                           that are optional for implementation by an LMS.)
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the SCO <strong>incorrectly</strong> implements
+                        one or more optional SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Run-Time environment Date Model Elements, the SCO is non-conformant.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td sytle="width=1950px" class="matrixbodycomponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Run-Time Environment Conformant - <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Some Optional and Some Mandatory Data Model
+                        Elements
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixbodycomponent">
+                     <strong>SCO-RTE1+Mandatory+Optional</strong>
+                  </td>
+                  <td class="matrixbodycomponent">
+                     The SCO:
+                     </p>
+                     <ul>
+                        <li>
+                           "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - Minimum
+                           with Some Mandatory Data Model Elements", and
+                        </li>
+                        <li>
+                           "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - Minimum
+                           with Some Optional Data Model Elements".
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+
+               <tr>
+                  <td bgcolor="gray" height="10" colspan="3" />
+               </tr>
+            </tbody>
+         </table>
+
+       <br /><br />
+
+      <!-- ********************************** -->
+      <!-- Meta-data Conformance Requirements -->
+      <!-- ********************************** -->
+      <table class="matrixTable" border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" colspan="4" align="center"
+                      bgcolor="yellow">
+                     <strong>Content Aggregation, Sharable Content Object (SCO)
+                             and Asset Meta-data</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Category</strong></td>
+                 <td style="width=150px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Meta-Data XML Conformant - <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>MD-XML1</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The Content Aggregation, Sharable Content Object (SCO)
+                             or Asset Meta-data XML instance:
+                     <ul>
+                        <li>Is a well formed XML Document, and</li>
+                        <li>
+                           Is valid against the IMS Learning Resource Metadata Version 1.2.1
+                           XML Schema Definition (XSD), and
+                        </li>
+                        <li>
+                           Contains elements that conform to their corresponding
+                           specified data types, and
+                         </li>
+                         <li>
+                           Contains all mandatory document elements for the
+                           corresponding meta-data application profile (Content Aggregation,
+                           SCO or Asset)
+                           as described in Section 2.2 of
+                           the Content Aggregation Model, and
+                        </li>
+                        <li>
+                           Elements defined as having restricted vocabularies
+                           adhere to all defined vocabularies as defined in
+                           Section 2.2 of
+                           the Content Aggregation Model.
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>.
+                           Meta-Data XML Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Optional Elements
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>MD-XML1+Optional</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                        The Content Aggregation, SCO or Asset Meta-data XML instance:
+                     <ul>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Meta-Data XML Conformant -
+                           Minimum", and
+                        </li>
+                        <li>
+                           Contains one or more elements that are designated as
+                           optional meta-data elements for the corresponding
+                           meta-data application profile (Content Aggregation,
+                           SCO or Asset) as described in Section 2.2
+                           of the Content Aggregation Model,
+                           except for extensions.
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the meta-data instance
+                        <strong>incorrectly</strong> implements one or more
+                        elements that are designated as optional document
+                        elements for the corresponding meta-data application profile (Content
+                        Aggregation, SCO or Asset) as
+                        described in Section 2.2 of the Content Aggregation Model,
+                        the meta-data Instance is non-conformant.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>.
+                           Meta-Data XML Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Extensions
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>MD-XML1+Extensions</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The Content Aggregation, SCO or Asset Meta-data XML instance:
+                     <ul>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Meta-Data XML Conformant - Minimum", and
+                        </li>
+                        <li>
+                           Contains one or more extensions.&nbsp;
+                           The extensions used must be well-formed and valid according to the
+                           corresponding vendor provided XML Schema Definition (XSD).
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Meta-Data XML Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Optional Elements and Extensions
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>MD-XML1+Optional+Extensions</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The Content Aggregation, SCO or Asset Meta-data XML instance:
+                     <ul>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Meta-Data XML Conformant - Minimum with
+                           Optional Elements", and
+                        </li>
+                        <li>
+                           Is "SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Meta-Data XML Conformant - Minimum with
+                           Extensions"
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+         <br /><br />
+
+      <!-- ****************************************** -->
+      <!-- Content Packaging Conformance Requirements -->
+      <!-- ****************************************** -->
+      <table class="matrixTable" border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" colspan="4" align="center"
+                      bgcolor="yellow">
+                     <strong>Content Package (Resource Package and Content Aggregation Package)</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Category</strong></td>
+                 <td style="width=150px" class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center" bgcolor="lavender"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                        SCORM
+                        <script type="text/javascript">displayScormVersion();</script>
+                        Content Packaging XML Conformant<br />
+                     </strong>
+                  </td>
+                  <td style="width=150px" class="matrixBodyComponent">
+                     <strong>ADLCP-PIF1</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The Content Package:
+                     <ul>
+                        <li>
+                           If the Content Package is contained in a Package
+                           Interchange File (PIF), the PIF shall be compatible
+                           with PKZIP Version 2.04g, and
+                        </li>
+                        <li>
+                            The Manifest shall be placed at the root of the Package
+                            (e.g.  ZIP archive or CD-ROM), and
+                        </li>
+                        <li>
+                            The Manifest shall be named "imsmanifest.xml", and
+                        </li>
+                        <li>
+                            All supporting control documents shall be placed at
+                            the root of the PIF or root directory, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall be well-formed XML, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall validate against the IMS
+                           Content Packaging XML Schema Definition (XSD) Version
+                           1.1.2, and
+                        </li>
+                        <li>
+                           The "imsmanifest.xml" shall validate against the ADL
+                           Content Packaging XML Schema Definition (XSD) Version
+                           1.2, and
+                        </li>
+                        <li>
+                            The Content Package shall contain at least on Sharable
+                            Content Object or Asset as defined in the SCORM
+                            Content Aggregation Model, and
+                        </li>
+                        <li>
+                           All Sharable Content Object (SCO) learning resources
+                           identified in the "imsmanifest.xml" shall be at a minimum:
+                           SCO-RTE1, and
+                        </li>
+                        <li>
+                           All Meta-data used with the "imsmanifest.xml" shall
+                           adhere to the appropriate SCORM Meta-data Application
+                           Profile requirements.
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </div>
+   </body>
+</html>

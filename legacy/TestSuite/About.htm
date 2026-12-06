@@ -1,0 +1,171 @@
+<html>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT">
+      <meta http-equiv="Pragma" content="no-cache">
+      <title>
+         About the ADL SCORM&reg; Conformance Test Suite
+      </title>
+      <script type="text/javascript">
+   /*************************************************************************
+      **
+      ** Filename:  About.htm
+      **
+      ** File Description:
+      **
+      ** Author: ADLI Project
+      **
+      ** Company Name: Concurrent Technologies Corporation
+      **
+      ** Module/Package Name:  none
+      ** Module/Package Description: none
+      **
+      ** Design Issues:
+      **
+      ** Implementation Issues:
+      ** Known Problems:
+      ** Side Effects:
+      **
+      ** References: ADL SCORM
+      **
+      **************************************************************************
+      **
+      ** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+      ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+      ** redistribute this software in source and binary code form, provided that
+      ** i) this copyright notice and license appear on all copies of the software;
+      ** and ii) Licensee does not utilize the software in a manner which is
+      ** disparaging to ADL Co-Lab.
+      **
+      ** This software is provided "AS IS," without a warranty of any kind.  ALL
+      ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+      ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+      ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+      ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+      ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+      ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+      ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+      ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+      ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+      ** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+      ** DAMAGES.
+      **
+      **************************************************************************
+      **
+      ** Date Changed   Author      Reason for Changes
+      ** ------------   ----------  --------------------------------------------
+      **
+      ** 06/11/2001     Jeff Falls  PT - 756. Added version info thru a js file
+      **                            for the auditor version.
+      **
+      ** 10/03/2001     Jeff Falls  Changed SCORM version reference calls
+      **                            from displayVersion() to
+      **                            displayScormVersion().
+      **
+      ** 11/15/2001     S. Thropp   Changed the title of the About page, clean
+      **                            up of the word Runtime, added the Packaging
+      **                            about, removed the CSF about and blurb
+      **                            about no Certification on CSF and changed the
+      **                            iframe for the certification to decrease
+      **                            spacing.
+      **
+      *************************************************************************/
+
+   //This implements a portion of ADL Test Suite Requirements - Use case A.2.1
+      </script>
+
+      <script type="text/javascript" src="css/About.js"></script>
+
+     <link rel="stylesheet" href="css/About.css" type="text/css" />
+
+   </head>
+
+   <body>
+      <table border="0" cellspacing="1" cellpadding="10">
+         <tr>
+            <td class="adlLogo" rowspan="2">
+               <img alt="ADL Logo" src="../images/adl_tm_140x90.jpg" />
+            </td>
+            <td class="adlTitle">
+               <strong>
+                  <em>
+                     About the ADL SCORM&reg; Conformance Test Suite
+                  </em>
+               </strong>
+            </td>
+         </tr>
+         <tr>
+            <td class="adlVersionTitle" colspan="2" align="right">
+               <script type="text/javascript">
+                  displayTestsuiteVersion();
+               </script>
+            </td>
+         </tr>
+      </table>
+
+      <center>
+         <iframe src="Certification.htm" scrolling="no" noresize="resize"
+            frameborder="0" align="center" width="600" border="0" height="80">
+         </iframe>
+      </center>
+
+      <p>
+         The ADL SCORM Conformance Test Suite provides the capability to assess
+         conformance of Learning Management Systems (LMS),
+         Sharable Content Objects (SCOs), Meta-data XML documents and
+         Content Packages with the SCORM
+         <script type="text/javascript">displayScormVersion();</script>
+         <br /> <br />
+         More information on the specific details of each individual test module is
+         available by selecting any of the following links:
+         <ul>
+            <li>
+               <a href="lmsrte\lmsrteabout.htm">
+                  About the Learning Management System (LMS) Run-Time Environment Conformance Test
+               </a>
+            </li>
+            <li>
+               <a href="scorte\scorteabout.htm">
+                  About the Sharable Content Object (SCO) Run-Time Environment Conformance Test
+               </a>
+            </li>
+            <li>
+               <a href="metadata\MetaDataAbout.htm">
+                  About the Meta-data Conformance Test
+               </a>
+            </li>
+            <li>
+               <a href="contentpackage\ContentPackageAbout.htm">
+                  About the Content Packaging Conformance Test
+               </a>
+            </li>
+         </ul>
+
+         <hr />
+         <br />
+
+         For information regarding SCORM&reg;
+         <script type="text/javascript">displayScormVersion();</script>,
+         please visit&nbsp;
+         <a target=_blank HREF="http://www.adlnet.org">http://www.adlnet.org</a>.
+
+         <br /><br />
+
+         For a summary of the SCORM&reg;
+         <script type="text/javascript">displayScormVersion();</script>
+         conformance requirements,
+         please view the
+         <a target=_blank href="ConformanceMatrix.htm">
+         SCORM&reg;&nbsp;<script type="text/javascript">displayScormVersion();</script>
+         Conformance Matrix.
+         </a>
+
+         <br /><br />
+
+         Each testing module has a common interface and will prompt you through a
+         series of step-by-step instructions.&nbsp; In addition a log of the
+         testing activity is updated as the test progresses.&nbsp;
+         The test tool provides the ability to print the log, save the log, or
+         add textual comments to the log.
+      </p>
+   </body>
+</html>
