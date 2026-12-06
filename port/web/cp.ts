@@ -87,6 +87,8 @@ export interface PifRunOptions {
   tsDir?: string;
   /** yyyyMMddHHmmss for log names; default now */
   time?: string;
+  /** as ManifestTestInput.rawPaths: the folders and log time as the original wrote them */
+  rawPaths?: boolean;
 }
 
 function timestamp(d = new Date()): string {
@@ -150,6 +152,7 @@ export async function runPifInBrowser(zip: Uint8Array, o: PifRunOptions): Promis
       rootDir: o.rootDir ?? STAND_IN_FOLDER,
       tsDir: o.tsDir ?? CP_TEMPDIR,
       time: o.time ?? timestamp(),
+      rawPaths: o.rawPaths ?? false,
     });
     return { r };
   } catch (e) {

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<title>Content Package Conformance Test (classic view)</title>
+<meta name="description" content="The Content Package test of the SCORM 1.2 Conformance Test Suite 1.2.7, ported to run in your browser, in the layout of the original.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="classic.css">
+</head>
+<body class="frameset">
+<header class="topframe">
+  <table>
+    <tr>
+      <td class="left"><span class="portmark">ported to the browser<br>(not ADL's product)</span></td>
+      <td class="center">
+        <strong class="scorm">Sharable Content Object Reference Model (SCORM&reg;)</strong>
+        <br>
+        <strong class="tsuite">Conformance Test Suite<br>Content Package Test</strong>
+      </td>
+      <td class="right">
+        <a class="scorm" target="_blank" rel="noopener" href="https://github.com/actyra/scorm12-conformance-port#readme">About this test&nbsp;&nbsp;</a><br>
+        <a class="scorm" href="./">Test Suite home</a>&nbsp;&nbsp;<br>
+        <a class="scorm" href="../">Current view</a>&nbsp;&nbsp;
+      </td>
+    </tr>
+  </table>
+</header>
+<div class="frames">
+<main class="frame" id="instructions">
+<form id="inst" onsubmit="return false">
+   <div id="topOfForm"></div>
+   <h2>Instructions</h2>
+   <p>Before beginning this test, verify that you have access to the
+      Content Package manifest or package interchange file that is to be
+      tested.
+      <br><br>
+      Complete the test using the step by step instructions below. As the
+      test runs, summary messages to indicate the test progress and
+      status will be displayed in the page located to the right.
+      &nbsp;You may click the link below each summary section to see the
+      detailed messages of the test.
+      <br><br>
+      <font color="red"><strong>NOTE: The XML control document (XSD) files are supplied by this page: the four
+        the original installed on the Windows Desktop.</strong></font>
+      <br><br>
+      <b>Please provide the following information to identify the
+         Content Package being tested:</b>
+   </p>
+   <center>
+   <table width="100%" border="0" cellspacing="0" cellpadding="2">
+      <tr>
+         <td class="cell"><label class="products" for="pname">Content Package Name:</label></td>
+         <td class="cell"><input id="pname" name="pname"></td>
+      </tr>
+      <tr>
+         <td class="cell"><label class="products" for="pversion">Content Package Version/Release Number:</label></td>
+         <td class="cell"><input id="pversion" name="pversion"></td>
+      </tr>
+      <tr>
+         <td class="cell"><label class="products" for="pvname">Content Package Vendor/Developer:</label></td>
+         <td class="cell"><input id="pvname" name="pvname"></td>
+      </tr>
+   </table>
+   </center>
+   <p>
+      <br>
+      <input type="button" value="Continue" id="continue0" name="continue0">
+      <br><br>
+   </p>
+   <table class="steps" cellspacing="0" cellpadding="6">
+      <thead>
+         <tr>
+            <td class="cell"><strong>&nbsp;Step&nbsp;</strong></td>
+            <td class="cell"><strong>Instructions</strong></td>
+         </tr>
+      </thead>
+      <tbody>
+         <tr id="row_step_1" style="visibility: hidden">
+            <td class="cell">
+               <p>1 of 6</p>
+               <div id="status_ok_1" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_1" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_1">
+               <p>The options below will describe what type of test you
+                  would like to run.  The options and their
+                  characteristics are:</p>
+                  <ul>
+                     <li>
+                        <strong>Package (non PIF - Manifest only):</strong>
+                        &nbsp;This option will test a Package that is not in Package
+                        Interchange Format.  This option will only test the manifest of the
+                        package.  The manifest will be tested for
+                        well-formedness, validity against the
+                        proper controlling documents, ADL Mandatory rules,
+                        extensions, and unidentified resources (referenced files
+                        will be tested for their existence).
+                        &nbsp;<strong>This option does not test for SCO or
+                        Meta-data conformance.  Therefore, package conformance cannot
+                        be achieved if this option is used.</strong>
+                     </li><br><br>
+                     <li>
+                        <strong>Package (non PIF):</strong>
+                        &nbsp;This option will test a Package that is not in Package
+                        Interchange Format. The entire package
+                        will be tested which includes, the manifest, Meta-data
+                        files, and SCOs.  The manifest will be tested for
+                        well-formedness, validity against the proper controlling
+                        documents, ADL mandatory rules, extensions and unidentified
+                        resources (referenced files will be tested for their
+                        existence).  In addition, Meta-data and SCOs will be
+                        tested for conformance.
+                        <strong>Package Conformance can be achieved if this option is
+                        used.</strong>
+                     </li><br><br>
+                     <li>
+                        <strong>Package (PIF):</strong>
+                        &nbsp;This option will test a Package Interchange File
+                        (only supports PKZIP 2.04g format).  The entire package
+                        will be tested which includes, the manifest, Meta-data
+                        files, and SCOs.  The manifest will be tested for
+                        well-formedness, validity against the proper controlling
+                        documents, ADL mandatory rules, extensions and unidentified
+                        resources (referenced files will be tested for their
+                        existence).  In addition, Meta-data and SCOs will be
+                        tested for conformance.
+                        <strong>Package Conformance can be achieved if this option is
+                        used.</strong>
+                     </li><br><br>
+                  </ul>
+                  <p>
+                  <label><input type="radio" name="testTypeChoice" value="manifest"> Package (non PIF - Manifest only)</label>
+                  <br>
+                  <label><input type="radio" name="testTypeChoice" value="media"> Package (non PIF)</label>
+                  <br>
+                  <label><input type="radio" name="testTypeChoice" value="pif"> Package (PIF)</label>
+                  <br><br>
+                  <input type="button" name="Continue1" id="Continue1" value="Continue">
+               </p>
+               </div>
+            </td>
+         </tr>
+         <tr id="row_step_2" style="visibility: hidden">
+            <td class="cell">
+               <p>2 of 6</p>
+               <div id="status_ok_2" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_2" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_2">
+               <p>The options below will indicate to the Test Suite
+                  what type of package you would like to test.</p>
+                  <ul>
+                     <li>
+                        <strong>Content Aggregation Package:</strong>
+                        &nbsp;A content package that uses the SCORM
+                        Content Aggregation Package Profile having a
+                        particular organization.
+                        <br><br>
+                     </li>
+                     <li>
+                        <strong>Resource Package:</strong> &nbsp;A
+                        content package that uses the SCORM Resource
+                        Package Profile not having a particular
+                        organization.
+                     </li>
+                  </ul>
+                  <p>
+                  <label><input type="radio" name="pifTypeChoice" value="aggregation"> Content Aggregation Package</label>
+                  <br>
+                  <label><input type="radio" name="pifTypeChoice" value="resource"> Resource Package</label>
+                  <br><br>
+                  <input type="button" name="Continue2" id="Continue2" value="Continue">
+               </p>
+               </div>
+            </td>
+         </tr>
+         <tr id="row_step_3" style="visibility: hidden">
+            <td class="cell">
+               <p>3 of 6</p>
+               <div id="status_ok_3" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_3" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_3" style="visibility: hidden">
+               <p><label for="xmlfile">Enter the Content Package or Manifest to be tested:</label>
+                  <br><br>
+                  <input id="xmlfile" name="xmlfile" type="file">
+                  <br><span class="port-note" id="pick-note"></span>
+                  <span id="manifest-row" hidden><br><label for="manifestfile">Manifest in that folder:</label>
+                  <select id="manifestfile" name="manifestfile"></select></span>
+                  <br><br>
+                  <input id="Continue3" name="Continue3" type="button" value="Begin Test">
+               </p>
+               </div>
+            </td>
+         </tr>
+         <tr id="filler" style="visibility: hidden">
+            <td colspan="2" class="scotestcell">
+               <p class="scotestbegin">Entering the SCO Test Suite Portion of the test.</p>
+            </td>
+         </tr>
+         <tr id="row_step_4" style="visibility: hidden">
+            <td class="cell">
+               <p>4 of 6</p>
+               <div id="status_ok_4" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_4" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_4" style="visibility: hidden">
+               <p><strong><label for="inittimeout">Enter the LMSInitialize Timeout Period:</label></strong>
+                  <input type="text" id="inittimeout" name="inittimeout" size="5" maxlength="3" value="20">
+                  <br><span class="port-note" id="timeout-note"></span>
+                  <br><br>
+                  <input id="Continue4" name="Continue4" type="button" value="Continue">
+               </p>
+               </div>
+            </td>
+         </tr>
+         <tr id="row_step_5" style="visibility: hidden">
+            <td class="cell">
+               <p>5 of 6</p>
+               <div id="status_ok_5" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_5" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_5" style="visibility: hidden">
+               <p><strong>Please provide the following information that might
+                  be used for the individual SCO being tested:</strong></p>
+               <center>
+               <table width="90%" border="0" cellspacing="0" cellpadding="2">
+                  <tr>
+                     <td><label class="scodata" for="f_studentid">Student ID</label>
+                        <div class="scodefault"><strong>(default - User01)</strong></div></td>
+                     <td><input type="text" id="f_studentid" name="f_studentid" size="20" maxlength="255"></td>
+                  </tr>
+                  <tr>
+                     <td><label class="scodata" for="f_studentname">Student Name </label>
+                        <div class="scodefault"><strong>(default - Student, Joe)</strong></div></td>
+                     <td><input type="text" id="f_studentname" name="f_studentname" size="20" maxlength="255"></td>
+                  </tr>
+                  <tr>
+                     <td><label class="scodata" for="f_creditflag">Is SCO being taken for</label>
+                        <div class="scodefault"><strong>(default - credit)</strong></div></td>
+                     <td><select id="f_creditflag" name="f_creditflag">
+                           <option value="credit" selected>credit</option>
+                           <option value="no-credit">no-credit</option>
+                        </select></td>
+                  </tr>
+                  <tr>
+                     <td><label class="scodata" for="f_lessonmodeflag">Lesson Mode</label>
+                        <div class="scodefault"><strong>(default - normal)</strong></div></td>
+                     <td><select id="f_lessonmodeflag" name="f_lessonmodeflag">
+                           <option value="normal" selected>normal</option>
+                           <option value="browse">browse</option>
+                           <option value="review">review</option>
+                        </select></td>
+                  </tr>
+                  <tr>
+                     <td><label class="scodata" for="f_launchdata">Launch Data</label>
+                        <div class="scodefault"><strong>(default - blank)</strong></div></td>
+                     <td><input type="text" id="f_launchdata" name="f_launchdata" size="30" maxlength="4096"></td>
+                  </tr>
+               </table>
+               </center>
+               <br><br>
+               <input id="Continue5" name="Continue5" type="button" value="Continue">
+               </div>
+            </td>
+         </tr>
+         <tr id="row_step_6" style="visibility: hidden">
+            <td class="cell">
+               <p>6 of 6</p>
+               <div id="status_ok_6" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_6" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <center>
+               <div id="step_6" style="visibility: hidden">
+                  <br><br>
+                  <input type="button" value="Launch SCO" id="launchsco" name="launchsco">
+                  <input type="button" value="Complete Test" id="end" name="end">
+                  <input type="button" value="Abort Test" id="abort" name="abort">
+               </div>
+               </center>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+</form>
+<p class="port-note">Ported from ADL's SCORM 1.2 Conformance Test Suite 1.2.7 (Self Test). The package stays in this
+  browser: it is not uploaded. The original read the package from a folder on the tester's computer; this page names
+  that folder <code>C:\pkg</code>, and the log shows that name. Each SCO opens in a new window, as in the original:
+  allow pop-ups for this site.</p>
+</main>
+<section class="frame" id="log" aria-label="Test log"></section>
+</div>
+<div id="version">v__VERSION__</div>
+<script type="module" src="../web/classic/cp.js"></script>
+</body>
+</html>

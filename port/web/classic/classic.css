@@ -40,6 +40,10 @@ a.scorm { font-size: x-small; font-family: Arial, Helvetica, sans-serif; }
 /* ---- instructions frame (CPTS_Styles.css) ------------------------------------------------------------ */
 label.products { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; font-weight: bold; color: purple; }
 td.cell { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; background-color: lavender; }
+label.scodata { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; font-weight: bold; color: purple; }
+td.scotestcell { background-color: purple; }
+p.scotestbegin { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: white; }
+div.scodefault { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: purple; }
 table.steps { width: 100%; border-collapse: collapse; }
 table.steps td { border: 1px solid #808080; }
 input[type="button"], input[type="file"] { font: 13.33px Arial, sans-serif; }

@@ -114,17 +114,21 @@ export class LogPane {
     this.logText.lastElementChild?.scrollIntoView?.({ block: "end" });
   }
 
-  /** a message the applet logged (LogWriterLocal.writeMsg): through the eval transport, then writeLogEntry */
-  appletMessage(type: number | string, raw: string): void {
+  /**
+   * a message the applet logged (LogWriterLocal.writeMsg): through the eval transport, then writeLogEntry.
+   * Returns the text writeLogEntry received, or null when the eval failed and the page never saw the message.
+   */
+  appletMessage(type: number | string, raw: string): string | null {
     const text = screenText(raw);
     if (text === null) {
       const p = this.doc.createElement("div");
       p.className = "not-shown";
       p.textContent = "Not shown by the original: its page could not read this message as a script string. The message was: " + raw;
       this.logText.append(p);
-      return;
+      return null;
     }
     this.writeLogEntry(String(type), text);
+    return text;
   }
 
   private sanitize(html: string): DocumentFragment {
