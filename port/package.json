@@ -1,6 +1,6 @@
 {
   "name": "scorm12-conformance",
-  "version": "0.46.1",
+  "version": "0.46.2",
   "private": true,
   "description": "Modern TypeScript/ES-module port of the ADL SCORM Version 1.2 Conformance Test Suite 1.2.7 (Self Test)",
   "type": "module",
