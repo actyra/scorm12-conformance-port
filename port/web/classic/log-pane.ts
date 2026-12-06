@@ -36,6 +36,25 @@ const DROP = new Set(["SCRIPT", "STYLE", "IFRAME", "FRAME", "OBJECT", "EMBED", "
 const KEEP = new Set(["A", "IMG", "FONT", "STRONG", "B", "I", "EM", "U", "BR", "P", "SPAN", "SUB", "SUP", "CENTER"]);
 const IMAGE_SRCS = new Set(Object.values(CLASSIC_IMAGES).filter((v): v is string => v !== null));
 
+/**
+ * A log file the run wrote (an MD_Log.htm, CP_Log.htm or MD_<n>_Log.htm) as the new tab gets it. A tested
+ * file's text reaches these logs as HTML, and the tab is a blob: URL in this site's origin, so a
+ * Content-Security-Policy comes first: no scripts, no frames, no requests but this site's images. The icons
+ * point at this site's (imagesBase); ADL's trademark image is left out.
+ */
+export function logFileHtml(text: string, imagesBase: string): string {
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${new URL(imagesBase).origin}; style-src 'unsafe-inline'">\n`;
+  return csp + text.split("../../../images/").join(imagesBase).split('<img src="../../../../images/adl_tm_24x16.jpg">').join("");
+}
+
+/** Opens a log file the run wrote in a new tab: the original linked to it on the tester's disk. */
+export function openLogFile(text: string): void {
+  const html = logFileHtml(text, new URL("images/", location.href).href);
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /** What a link in the log does: the original linked to log files on the tester's disk. */
 export type LinkAction = (anchor: HTMLAnchorElement) => void;
 
