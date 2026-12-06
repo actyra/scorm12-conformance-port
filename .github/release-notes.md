@@ -1,7 +1,7 @@
 Two ways to check a SCORM 1.2 course with the ported SCO Run-Time Environment test of the ADL SCORM 1.2
 Conformance Test Suite 1.2.7. Both give the same verdicts and messages as the original.
 
-**No install: the web page.** Open https://actyra.github.io/scorm12-conformance-port/, choose the course's .zip,
+**No install: the web page.** Open https://actyra.github.io/scorm12-conformance-port/modern/, choose the course's .zip,
 click Start test, go through the course, then click End course and show results. The course runs inside your
 browser tab and is not uploaded.
 

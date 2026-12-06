@@ -49,7 +49,7 @@ export function logFileHtml(text: string, imagesBase: string): string {
 
 /** Opens a log file the run wrote in a new tab: the original linked to it on the tester's disk. */
 export function openLogFile(text: string): void {
-  const html = logFileHtml(text, new URL("images/", location.href).href);
+  const html = logFileHtml(text, new URL("../../images/", import.meta.url).href); // the classic images/ folder, at the site root (this module is web/classic/log-pane.js)
   const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
   window.open(url, "_blank", "noopener");
   setTimeout(() => URL.revokeObjectURL(url), 60_000);

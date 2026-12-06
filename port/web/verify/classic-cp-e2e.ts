@@ -1,5 +1,5 @@
 /**
- * The classic view's Content Package test (site/classic/cp.html), driven in Chrome the way a tester uses it:
+ * The classic view's Content Package test (site/cp.html), driven in Chrome the way a tester uses it:
  * the three identification fields, Continue, the test type, the package type, the package (a zip, or a
  * folder and the manifest in it), Begin Test; then, for a package with SCOs, the timeout, the learner
  * values, Launch SCO, Complete Test or Abort Test, each SCO in its own window.
@@ -54,8 +54,8 @@ const PAGE_REFUSAL: Record<string, string> = { "px-deflate-truncated": BROWSER_R
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith("--only="))?.slice(7) ?? null;
 const limit = Number(args.find((a) => a.startsWith("--limit="))?.slice(8) ?? "0");
-if (!existsSync(join(site, "classic", "cp.html")) || !existsSync(join(site, "web", "classic", "cp.js"))) {
-  console.error("site/ not built (or built without classic/cp.html): run scripts/build-web.ts first");
+if (!existsSync(join(site, "cp.html")) || !existsSync(join(site, "web", "classic", "cp.js"))) {
+  console.error("site/ not built (or built without cp.html): run scripts/build-web.ts first");
   process.exit(2);
 }
 setJavaProfile("8");
@@ -86,7 +86,7 @@ await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
 const addr = server.address();
 const origin = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
 const base = origin + PREFIX;
-const CP_PAGE = base + "classic/cp.html";
+const CP_PAGE = base + "cp.html";
 
 // ------------------------------------------------------------------ the port's own run, in Node
 
@@ -477,7 +477,7 @@ window.onload = function () { var api = findAPI(window); if (api === null) { doc
       for (const u of urls) out.push(await (await fetch(u)).text());
       return out;
     })()`);
-    const imagesAt = base + "classic/images/";
+    const imagesAt = base + "images/";
     const asOpened = (t: string): string => logFileHtml(t, imagesAt);
     const wantFiles = [renderCpLog(nr.r.log!, nr.r.logFinished ?? true), ...nr.r.mdLogs.map((f) => (f.log === null ? f.logRaw ?? "" : renderCpLog(f.log, f.logFinished ?? true, MD_LOG_HEAD)))].map(asOpened);
     const linkOrder = nr.r.applet.filter(([, m]) => /Click here to view complete (manifest|meta-data) test log/.test(m)).map(([, m]) => (m.includes("CP_Log.htm") ? 0 : 1 + nr.r.mdLogs.findIndex((f) => m.includes("/" + f.name))));
@@ -486,7 +486,7 @@ window.onload = function () { var api = findAPI(window); if (api === null) { doc
   }
 
   // ---------------------------------------------------------------- the front page, the version, foreign requests
-  await b.cdp("Page.navigate", { url: base + "classic/" });
+  await b.cdp("Page.navigate", { url: base });
   await b.until<boolean>("document.readyState === 'complete'", "the classic front page");
   const cpLink = await b.js<number | null>(`(async () => { const a = document.querySelector('a[href="cp.html"]'); return a ? (await fetch(a.href)).status : null; })()`);
   check(cpLink === 200, `the front page links to the Content Package page (${cpLink})`);

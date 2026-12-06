@@ -210,7 +210,7 @@ let first = true;
 async function openZip(zip: string): Promise<string | null> {
   // "Test another course" (a reload) from the results page, as a person would; from anywhere else a fresh load
   if (!first && (await js<boolean>(`document.getElementById("again").offsetParent !== null`))) await js(`document.getElementById("again").click()`);
-  else await cdp("Page.navigate", { url: base });
+  else await cdp("Page.navigate", { url: base + "modern/" });
   first = false;
   await new Promise((r) => setTimeout(r, 300));
   await until(`document.readyState === "complete" && window.scormChecker && scormChecker.state().phase === "choose"`, "checker page");

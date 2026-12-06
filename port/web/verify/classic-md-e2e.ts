@@ -1,5 +1,5 @@
 /**
- * The classic view's Meta-data test (site/classic/md.html), driven in Chrome the way a tester uses it:
+ * The classic view's Meta-data test (site/md.html), driven in Chrome the way a tester uses it:
  * type the three identification fields, Continue, pick the document type, Continue, pick the file, Begin
  * Test. Run on every case of the Meta-data corpus that is one file picked by name (382 of 408; the others
  * need a folder of files or a path the original was given by hand, which a file picker cannot give).
@@ -32,8 +32,8 @@ const port = join(here, "..", "..");
 const site = join(port, "site");
 const PREFIX = "/scorm12-conformance-port/";
 const GOLDEN_TIME = "20030101000000";
-if (!existsSync(join(site, "classic", "md.html"))) {
-  console.error("site/ not built (or built without classic/md.html): run scripts/build-web.ts first");
+if (!existsSync(join(site, "md.html"))) {
+  console.error("site/ not built (or built without md.html): run scripts/build-web.ts first");
   process.exit(2);
 }
 
@@ -63,7 +63,7 @@ await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
 const addr = server.address();
 const origin = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
 const base = origin + PREFIX;
-const MD_PAGE = base + "classic/md.html";
+const MD_PAGE = base + "md.html";
 
 // ------------------------------------------------------------------ the corpus
 
@@ -245,13 +245,13 @@ try {
     return { html, mdLog: window.classicMd.lastRun().run.mdLog, comment, legendRows };
   })()`);
   check(r0.last !== null && "run" in r0.last && r0.last.run.ret === "true", "base@asset passes in the page");
-  const imagesAt = base + "classic/images/";
+  const imagesAt = base + "images/";
   check(opened.html.length > 0 && opened.html === logFileHtml(opened.mdLog, imagesAt),
     "the log link opens the MD log the run wrote, its icons pointed at this site, under a policy that allows no script");
 
   // a tested file's text reaches the log files as HTML: in the opened file, it must not run as script
   const hostile = await b.js<{ ran: boolean; loaded: boolean }>(`(async () => {
-    const m = await import(new URL("../web/classic/log-pane.js", location.href).href);
+    const m = await import(new URL("web/classic/log-pane.js", location.href).href);
     let url = null;
     window.open = (u) => { url = u; return null; };
     window.__logScriptRan = false;
@@ -267,7 +267,7 @@ try {
   check(opened.legendRows === 8, `Log Legend lists the header and seven kinds of line (${opened.legendRows} rows)`);
 
   // ---------------------------------------------------------------- the front page
-  await b.cdp("Page.navigate", { url: base + "classic/" });
+  await b.cdp("Page.navigate", { url: base });
   await b.until<boolean>("document.readyState === 'complete'", "the classic front page");
   const links = await b.js<[string, number][]>(`(async () => {
     const out = [];
