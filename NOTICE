@@ -13,7 +13,8 @@ This repository contains three kinds of material under different terms.
    from the original software.
 
 2. The original ADL software in legacy/: the installer CTS1_2_7STSetup.exe, testsuite.jar and
-   SCORM1_2_TestSuite1_2_7ST_ReadMe.htm. These are unmodified copies, redistributed under the ADL
+   SCORM1_2_TestSuite1_2_7ST_ReadMe.htm, and the suite's own pages, stylesheets, scripts and icons
+   under legacy/TestSuite/ (listed in legacy/README.md). These are unmodified copies, redistributed under the ADL
    license reproduced below (its redistribution condition requires this notice and license to appear on
    all copies). testsuite.jar also contains Apache Xerces, under the Apache Software License 1.1, also
    reproduced below. Both texts are copied verbatim from the original ReadMe, section VI.

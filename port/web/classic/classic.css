@@ -1,0 +1,65 @@
+/*
+ * The classic view: the look of ADL's SCORM 1.2 Conformance Test Suite 1.2.7 pages, from their own
+ * stylesheets (legacy/TestSuite/css/About.css, Topframe.css, CPTS_Styles.css and the styles inside Log.htm
+ * and LogLegend.htm). The original was a frameset; here one page holds the top frame, the instructions
+ * frame (55%) and the log frame, each scrolling on its own. White page, no dark scheme: the original had none.
+ * System fonts only: no request to any other site.
+ */
+html, body { margin: 0; background-color: white; color: black; color-scheme: light; }
+body { font-family: "Times New Roman", Times, serif; font-size: 16px; }
+a:link { color: #0000ff; background-color: transparent; }
+a:visited { color: maroon; background-color: transparent; }
+
+/* ---- front page (About.css) ------------------------------------------------------------------------- */
+body.front { margin: 8px; }
+td.adlTitle { font-size: x-large; font-family: "Times New Roman", Times, serif; color: purple; background-color: white; text-align: center; }
+td.adlVersionTitle { font-size: large; font-family: "Times New Roman", Times, serif; color: purple; background-color: white; text-align: right; }
+.front .links { font-size: small; }
+.certification { margin: 0 auto; width: 552px; border: 2px inset #aaa; padding: 1px; }
+.certification div { background-color: lavender; border: 1px solid #888; padding: 2px; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; font-weight: bold; }
+.port-note { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #444; max-width: 46rem; }
+
+/* ---- the frameset ------------------------------------------------------------------------------------ */
+body.frameset { height: 100vh; display: grid; grid-template-rows: 88px minmax(0, 1fr); overflow: hidden; }
+.frames { display: grid; grid-template-columns: 55% minmax(0, 1fr); min-height: 0; }
+.topframe, .frame { overflow: auto; border: 2px inset #c8c8c8; }
+.topframe { border-bottom-width: 3px; padding: 0 8px; overflow: hidden; }
+.frame { padding: 8px; min-height: 0; }
+.frames .frame + .frame { border-left-width: 3px; }
+
+/* ---- top frame (Topframe.css) ------------------------------------------------------------------------ */
+.topframe table { width: 100%; border: 0; }
+td.left { text-align: left; width: 96px; height: 72px; }
+td.center { text-align: center; }
+td.right { text-align: right; vertical-align: bottom; width: 96px; }
+strong.scorm { font-size: x-small; font-family: Arial, Helvetica, sans-serif; }
+strong.tsuite { font-size: small; font-family: Arial, Helvetica, sans-serif; color: purple; background-color: transparent; }
+a.scorm { font-size: x-small; font-family: Arial, Helvetica, sans-serif; }
+.portmark { font-family: Arial, Helvetica, sans-serif; font-size: 9px; color: #666; }
+
+/* ---- instructions frame (CPTS_Styles.css) ------------------------------------------------------------ */
+label.products { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; font-weight: bold; color: purple; }
+td.cell { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; background-color: lavender; }
+table.steps { width: 100%; border-collapse: collapse; }
+table.steps td { border: 1px solid #808080; }
+input[type="button"], input[type="file"] { font: 13.33px Arial, sans-serif; }
+
+/* ---- log frame (Log.htm, LogLegend.htm) -------------------------------------------------------------- */
+table.logTitle { font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: purple; text-align: center; }
+table.loglinks td { padding: 0; }
+#logText img { vertical-align: baseline; }
+.not-shown, .port-note-log { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #7a4b00; background: #fff4e5; border: 1px solid #d9a441; padding: 2px 4px; margin: 2px 0; }
+dialog { border: 2px outset #c8c8c8; padding: 10px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; }
+dialog textarea { width: 32rem; max-width: 80vw; height: 9rem; }
+dialog .row { text-align: right; margin-top: 8px; }
+dialog table.legend tr.trSubTitle { background-color: purple; color: white; font-size: small; font-weight: bold; }
+dialog table.legend td { padding: 5px; }
+.tdInfo { color: blue; } .tdWarning { color: darkorange; } .tdPassed { color: green; } .tdFailed { color: red; } .tdConformance { color: purple; } .tdOther { color: black; }
+
+#version { position: fixed; right: 6px; bottom: 3px; font: 11px Arial, sans-serif; color: #777; background: rgba(255, 255, 255, 0.85); padding: 0 3px; }
+@media print {
+  body.frameset { display: block; height: auto; overflow: visible; }
+  .topframe, #instructions, table.loglinks, #version, dialog { display: none !important; }
+  .frames { display: block; }
+  .frame { border: 0; overflow: visible; }
+}

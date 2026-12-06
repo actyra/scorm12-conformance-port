@@ -1,0 +1,507 @@
+<html>
+   <head>
+      <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+      <meta http-equiv="Pragma" content="no-cache" />
+
+      <title>Instructions for the Meta-data Conformance Test Suite</title>
+
+      <!--Includes the emulation code for netscape 6-->
+      <script type="text/javascript" src="../scripts/EmulationCode.js"></script>
+
+
+      <script type="text/javascript">
+      /*************************************************************************
+      **
+      ** Filename:  MetaDataInstructions.htm
+      **
+      ** File Description: MetaDataInstructions guides the user through the
+      **    Meta-data conformance testing process.
+      **
+      ** Author:  ADLI Project
+      **
+      ** Company Name: Concurrent Technologies Corporation (CTC)
+      **
+      ** Module/Package Name:
+      ** Module/Package Description:
+      **
+      ** Design Issues:
+      **
+      ** Implementation Issues:
+      ** Known Problems:
+      ** Side Effects:
+      **
+      ** References:  SCORM
+      **
+      **************************************************************************
+      **
+      ** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+      ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+      ** redistribute this software in source and binary code form, provided that
+      ** i) this copyright notice and license appear on all copies of the software;
+      ** and ii) Licensee does not utilize the software in a manner which is
+      ** disparaging to ADL Co-Lab.
+      **
+      ** This software is provided "AS IS," without a warranty of any kind.  ALL
+      ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+      ** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+      ** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+      ** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+      ** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+      ** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+      ** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+      ** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+      ** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+      ** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+      ** DAMAGES.
+      **
+      **************************************************************************
+      **
+      ** Date Changed   Author of Change  Reason for Changes
+      ** ------------   ----------------  --------------------------------------
+      ** 09/21/2000     Jeff Falls        PT - 173. Changed all references to Test
+      **                                  Suite 1.0 to Test Suite 1.0.1
+      **
+      ** 11/08/2000     Jeff Falls        PT - 263. Cosmetic changes to fix all
+      **                                  occurances of 1.0 or 1.0.1.  Changed
+      **                                  these to 1.1
+      **
+      ** 12/14/2000     Jeff Falls        Changed the DTD from IMS 1.0 to IMS
+      **                                                                     1.1
+      **
+      ** 06/12/2001     Jeff Falls        Fixed consistancy issues at the
+      **                                  begining of the log messages.
+      **
+      ** 10/20/2001     Lori Morealli     Enhancements made for Test Suite
+      **                                  Version 1.2.  Basic verbage changes
+      **                                  made.
+      **
+      *************************************************************************/
+
+      <!--
+      // declare some global vars
+      var logWindow = top.frames[2]; //parent.frames.item("Log");
+      var testComplete;
+      var metadataType;
+
+      /*************************************************************************
+      **
+      ** Method:  initializeTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Set up intitial values and view for this test.
+      **
+      *************************************************************************/
+      function initializeTest()
+      {
+         document.getElementById("topOfForm").scrollIntoView();
+         document.getElementById("inst").pname.value = "";
+         document.getElementById("inst").pversion.value = "";
+         document.getElementById("inst").pvname.value = "";
+         testComplete = false;
+
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  step1(form)
+      ** Input:   form - name of the form.
+      ** Output:  none
+      **
+      ** Description:
+      **    Handles the interaction of the user for the first step of this test.
+      **
+      *************************************************************************/
+      function step1(form)
+      {
+         var type = "";
+
+         for ( i = 0; i < document.getElementById("inst").testType.length; i++ )
+         {
+            if ( document.getElementById("inst").testType[i].checked )
+            {
+               type = document.getElementById("inst").testType[i].value;
+            }
+
+         }
+         if ( type != "" )
+         {
+            metadataType = type;
+
+            document.getElementById("status_ok_1").style.visibility = "visible";
+            document.getElementById("row_step_2").style.visibility = "visible";
+            document.getElementById("row_step_2").scrollIntoView();
+            document.getElementById("inst").Continue1.disabled = true;
+         }
+         else
+         {
+            document.getElementById("status_fail_1").style.visibility = "visible";
+            alert( "The type of Meta-data being tested must be selected." );
+            document.getElementById("status_fail_1").style.visibility = "hidden";
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  startTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Set up the view for the first step of this test
+      **
+      *************************************************************************/
+      function startTest()
+      {
+         var cDate = new Date;
+         //var jarVersion = metadataDriver.getJarVersion();
+         //var scormVersion = metadataDriver.getSCORMVersion();
+         //var testsuiteVersion = metadataDriver.getTestsuiteVersion();
+
+         var logMsg = "Test Identification Information:<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date: " +
+                   cDate.toLocaleString() + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meta-data Product: "
+               + document.getElementById("inst").pname.value + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meta-data Version: "
+               + document.getElementById("inst").pversion.value + "<br />";
+         logMsg += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meta-data " +
+            "Vendor/Developer: " + document.getElementById("inst").pvname.value;
+         logMsg += "<br />";
+         writeLogEntry(0, logMsg );
+
+         //logMsg = "This test is being performed as a/an " + jarVersion + ".";
+         //writeLogEntry(0, logMsg);
+
+
+         document.getElementById("row_step_1").style.visibility = "visible";
+         document.getElementById("row_step_1").scrollIntoView();
+         document.getElementById("inst").continue0.disabled = true;
+         document.getElementById("inst").pname.readOnly = true;
+         document.getElementById("inst").pversion.readOnly = true;
+         document.getElementById("inst").pvname.readOnly = true;
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  terminateTest()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    This function is called when the test is either completed or an
+      **    unrecoverable condition has been met.  Unrecoverable conditions
+      **    may include fatal test software errors, test step failure, or test
+      **    subject errors.
+      **
+      *************************************************************************/
+      function terminateTest()
+      {
+         // disable all the controls
+         testComplete = true;
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  writeLogEntry(type, msg)
+      ** Input:   type - category of message
+      **          msg - actual message text
+      ** Output:
+      **
+      ** Description:
+      **    Interface function to write messages to the log based on the type.
+      **
+      *************************************************************************/
+      function writeLogEntry(type, msg)
+      {
+         logWindow.writeLogEntry(type, msg);
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  clearLog()
+      ** Input:   none
+      ** Output:
+      **
+      ** Description:
+      **    Interface function to clear the log.
+      **
+      *************************************************************************/
+      function clearLog()
+      {
+         logWindow.logText.innerHTML = "";
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  confirmQuit()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Provides an option to cancel a quit.
+      **
+      *************************************************************************/
+      function confirmQuit()
+      {
+         if (testComplete == false)
+         {
+            var msg = "The test is not complete.  If you leave this page, \n" +
+                  "the test will be terminated and you will lose the test log.";
+            return msg;
+         }
+      }
+
+      /*************************************************************************
+      **
+      ** Method:  validateMD()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Use the applet's public method, passing the name of the file entered
+      **    by the user.
+      **
+      *************************************************************************/
+      function validateMD()
+      {
+         var MDxmlFile = document.getElementById("inst").xmlfile.value;
+         if (MDxmlFile == "")
+         {
+            alert("Please enter a valid Meta-data XML document filename");
+            return;
+         }
+
+         document.getElementById("inst").xmlfile.disabled = true;
+         document.getElementById("inst").Continue2.disabled = true;
+
+         //formatting the datetimestamp to be passed into the driver for saving
+         //for saving log purposes
+         var cDate = new Date;
+         var theYear = "";
+         var theMonth = "";
+         var theDay = "";
+         var theHour = "";
+         var theMinute = "";
+         var theSecond = "";
+         var myTimeStamp = "";
+
+         theYear = String( cDate.getYear() );
+         theMonth = String( cDate.getMonth() + 1 );
+         theDay = String ( cDate.getDate() );
+
+         theHour = String( cDate.getHours() );
+         theMinute = String ( cDate.getMinutes() );
+         theSecond = String ( cDate.getSeconds() );
+
+         myTimeStamp = (theYear + theMonth + theDay + theHour + theMinute + theSecond)
+
+         // call the applet here
+         var isValid;
+         isValid = document.getElementById("metadataDriver").startValidateTest( metadataType, MDxmlFile, myTimeStamp );
+
+         if ( isValid == "true" )
+         {
+            document.getElementById("status_ok_2").style.visibility = "visible";
+         }
+         else
+         {
+            document.getElementById("status_fail_2").style.visibility = "visible";
+         }
+
+         testComplete = true;
+
+         return;
+      }
+
+
+
+      /*************************************************************************
+      **
+      ** Method:  confirmQuit()
+      ** Input:   none
+      ** Output:  none
+      **
+      ** Description:
+      **    Provides an option to cancel a quit.
+      **
+      *************************************************************************/
+      function formatToString()
+      {
+
+
+      }
+
+      -->
+
+      </script>
+      <link rel="stylesheet" href="../css/CPTS_Styles.css" type="text/css" />
+
+  </head>
+
+   <body onload="initializeTest();" onunload="return confirmQuit();">
+
+<!--         <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" codebase=
+       "http://java.sun.com/products/plugin/1.3/jinstall-13-win32.cab#Version=1,3,0,0"
+       height="4" id="metadataDriver" width="4">
+          <param name="code" value="org/adl/testsuite/metadata/MetaDataDriver.class" />
+          <param name="type" value="application/x-java-applet;version=1.3" />
+          <param name="codebase" value="../" />
+          <param name="mayscript" value="true" />
+          <param name="scriptable" value="true" />
+          <param name="archive" value="testsuite.jar" />
+      </object>
+  -->
+
+ <!--for netscape  -->
+          <applet code = "org/adl/testsuite/metadata/MetaDataDriver.class"
+                  archive = "testsuite.jar"
+                  name = "metadataDriver"
+                  id = "metadataDriver"
+                  width = "1"
+                  height = "1"
+                  mayscript = "true">
+               <param name="codebase" value="../" />
+            </applet>
+
+
+      <form id="inst">
+         <div id="topOfForm" />
+
+         <h2>Instructions</h2>
+
+         <p>Before beginning this test, verify that you have access to the
+            Meta-data XML document that is to be tested.
+            <br /><br />
+            Complete the test using the step-by-step instructions below. As the
+            test runs, messages to indicate the test progress and status will be
+            displayed in the page located to the right. You may print the log at
+            any time during or at the conclusion of the test.
+            <br /><br />
+            <font color="red">
+               <strong>
+                  NOTE:  Please ensure all XML control document (XSD)
+                  files are located on the Windows Desktop.</strong>
+            </font>
+            <br /><br />
+            <b>Please provide the following information to identify the Meta-data
+               being tested:
+            </b>
+         </p>
+
+         <center>
+         <table width="75%" border="0" cellspacing="0" cellpadding="2">
+            <tr>
+               <td class="cell">
+                  <label class="products">Meta-data Document Name:</label>
+               </td>
+               <td class="cell">
+                  <input id="pname" name="pname" />
+               </td>
+            </tr>
+
+            <tr>
+               <td class="cell">
+                  <label class="products">Meta-data Document Version/Release Number:</label>
+               </td>
+               <td class="cell">
+                  <input id="pversion" name="pversion" />
+               </td>
+            </tr>
+
+            <tr>
+               <td class="cell">
+                  <label class="products">Meta-data Vendor/Developer:</label>
+               </td>
+               <td class="cell">
+                  <input id="pvname" name="pvname" />
+               </td>
+            </tr>
+         </table>
+         </center>
+
+         <p>
+            <br />
+            <input type="button" value="Continue" id="continue0" name="continue0"
+               onclick="startTest();" />
+            <br /><br />
+         </p>
+
+         <table width="100%" border="1" cellspacing="0" cellpadding="12">
+            <thead>
+               <tr>
+                  <td class="cell">&nbsp;Step&nbsp;</td>
+                  <td class="cell">Instructions</td>
+               </tr>
+            </thead>
+
+            <tbody>
+               <tr id="row_step_1" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>1 of 2</p>
+
+                     <div id="status_ok_1" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_1" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <div id="step_1">
+                     <p>Enter the type of the Meta-data XML document to be tested:
+                        <br /><br />
+                        <input type="radio" name="testType" value="asset" />
+                           Asset
+                           <br />
+                        <input type="radio" name="testType" value="sco" />
+                           Sharable Content Object (SCO)
+                           <br />
+                        <input type="radio" name="testType"
+                                                   value="contentaggregation" />
+                           Content Aggregation
+                           <br />
+                        <input type="radio" name="testType"
+                                                   value="package" />
+                           Package
+                           <br /><br />
+                        <input type="button" name="Continue1" id="Continue1"
+                           value="Continue" onclick="step1();" />
+                     </p>
+                     </div>
+                  </td>
+               </tr>
+
+               <tr id="row_step_2" style="VISIBILITY: hidden">
+                  <td class="cell">
+                     <p>2 of 2</p>
+
+                     <div id="status_ok_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallcheck.gif" alt="small check" />
+                     </div>
+
+                     <div id="status_fail_2" style="VISIBILITY: hidden">
+                        <img src="../images/smallstop.gif" alt="small stop" />
+                     </div>
+                  </td>
+                  <td class="cell">
+                     <div id="step_2">
+                        <p>Enter the name of the Meta-data XML Document is to be
+                           tested:
+                           <br /><br />
+                           <input id="xmlfile" name="xmlfile" type="file" />
+                           <br /><br />
+                           <input id="Continue2" name="Continue2"
+                              onclick="validateMD();" type="button"
+                              value="Begin Test" />
+                        </p>
+                     </div>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </form>
+   </body>
+</html>

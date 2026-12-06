@@ -1,0 +1,194 @@
+/******************************************************************************
+**
+** Filename:  About.css
+**
+** File Description: The About Cascading Style Sheet provides style properties
+**    for all About HTML pages of the Conformance Test Suite
+**
+** Author:  ADLI Project
+**
+** Company Name: Concurrent Technologies Corporation (CTC)
+**
+** Module/Package Name:
+** Module/Package Description:
+**
+** Design Issues:
+**
+** Implementation Issues:
+** Known Problems:
+** Side Effects: Changes style settings on HTML tags.
+**
+*******************************************************************************
+**
+** Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+** redistribute this software in source and binary code form, provided that
+** i) this copyright notice and license appear on all copies of the software;
+** and ii) Licensee does not utilize the software in a manner which is
+** disparaging to ADL Co-Lab.
+**
+** This software is provided "AS IS," without a warranty of any kind.  ALL
+** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING
+** ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+** OR NON-INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS
+** SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+** USING, MODIFYING OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO
+** EVENT WILL ADL Co-Lab OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE,
+** PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL,
+** INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND REGARDLESS OF THE
+** THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR INABILITY TO USE
+** SOFTWARE, EVEN IF ADL Co-Lab HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+** DAMAGES.
+**
+*******************************************************************************
+**
+** Date Changed   Author of Change  Reason for Changes
+** ------------   ----------------  -------------------------------------------
+**
+** 05/08/2001     J. Falls          PT #753 - Netscape conformance.  Changed
+**                                  td.adlTitle.
+**
+** 11/15/2001     S. Thropp         Added td.adlVersionTitle, td.matrixBodyHeader
+**                                  
+******************************************************************************/
+
+body
+{
+   background-color : White;
+}
+
+iframe
+{
+   text-align: center;
+}
+
+p.adlText
+{
+   font-size : small;
+   color : Purple;
+   background-color : transparent;
+}
+
+p.ctrAlign
+{
+   text-align: center;
+}
+
+table td strong
+{
+   text-align: center;
+}
+
+tbody.matrixBody
+{
+   color: black;
+   background-color: Yellow;
+}
+
+thead.matrixTitle
+{
+   font-family : Arial, Helvetica, sans-serif;
+   font-size: 8pt;
+   color: Purple;
+   background-color : Yellow;
+   text-align : center;
+}
+
+tr
+{
+}
+
+tr.matrixFont
+{
+   font-family : Arial, Helvetica, sans-serif;
+   font-size: 8pt;
+   vertical-align : top;
+}
+
+td.adlLogo
+{
+   text-align : left;
+}
+
+td.adlTitle
+{
+   font-size: x-large;
+   font-family : "Times New Roman", Times, serif;
+   color: purple;
+   background-color : white;
+   text-align: center;
+}
+
+td.adlVersionTitle
+{
+   font-size: large;
+   font-family : "Times New Roman", Times, serif;
+   color: purple;
+   background-color : white;
+   text-align: right;
+}
+
+td.matrixBodyComponent
+{
+   width: 211pc;
+   background-color: white;
+   text-align: top;
+}
+
+td.matrixBodyHeader
+{
+   width: 211pc;
+   background-color: lavender;
+   text-align: center;
+   font-family : Arial, Helvetica, sans-serif;
+   font-size: 8pt;
+   vertical-align : top;
+}
+
+td.matrixBodyTopType
+{
+   width: 20pc;
+   height: 101px;
+}
+
+td.matrixBodyTopReq
+{
+   width: 59pc;
+   height: 101px;
+}
+
+td.matrixBodyBottomType
+{
+   width: 20pc;
+   height: 68px;
+}
+
+td.matrixBodyBottomReq
+{
+   width: 59pc;
+   height: 68px;
+}
+
+td.version
+{
+   font-family: Arial;
+   font-size: 10pt;
+   color: navy;
+   text-align : right;
+}
+
+a:link
+{
+   color: #0000ff;
+   background-color : transparent;
+}
+
+a:visited
+{
+   color: maroon;
+   background-color : transparent;
+}
+
+a:active
+{
+}
