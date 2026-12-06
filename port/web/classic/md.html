@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<title>Meta-data Conformance Test (classic view)</title>
+<meta name="description" content="The Meta-data test of the SCORM 1.2 Conformance Test Suite 1.2.7, ported to run in your browser, in the layout of the original.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="classic.css">
+</head>
+<body class="frameset">
+<header class="topframe">
+  <table>
+    <tr>
+      <td class="left"><span class="portmark">ported to the browser<br>(not ADL's product)</span></td>
+      <td class="center">
+        <strong class="scorm">Sharable Content Object Reference Model (SCORM&reg;)</strong>
+        <br>
+        <strong class="tsuite">Conformance Test Suite<br>Meta-data Test</strong>
+      </td>
+      <td class="right">
+        <a class="scorm" target="_blank" rel="noopener" href="https://github.com/actyra/scorm12-conformance-port#readme">About this test&nbsp;&nbsp;</a><br>
+        <a class="scorm" href="./">Test Suite home</a>&nbsp;&nbsp;<br>
+        <a class="scorm" href="../">Current view</a>&nbsp;&nbsp;
+      </td>
+    </tr>
+  </table>
+</header>
+<div class="frames">
+<main class="frame" id="instructions">
+<form id="inst" onsubmit="return false">
+   <div id="topOfForm"></div>
+   <h2>Instructions</h2>
+   <p>Before beginning this test, verify that you have access to the
+      Meta-data XML document that is to be tested.
+      <br><br>
+      Complete the test using the step-by-step instructions below. As the
+      test runs, messages to indicate the test progress and status will be
+      displayed in the page located to the right. You may print the log at
+      any time during or at the conclusion of the test.
+      <br><br>
+      <font color="red"><strong>NOTE: The XML control document (XSD) files are supplied by this page: the four
+        the original installed on the Windows Desktop.</strong></font>
+      <br><br>
+      <b>Please provide the following information to identify the Meta-data
+         being tested:
+      </b>
+   </p>
+   <center>
+   <table width="75%" border="0" cellspacing="0" cellpadding="2">
+      <tr>
+         <td class="cell"><label class="products" for="pname">Meta-data Document Name:</label></td>
+         <td class="cell"><input id="pname" name="pname"></td>
+      </tr>
+      <tr>
+         <td class="cell"><label class="products" for="pversion">Meta-data Document Version/Release Number:</label></td>
+         <td class="cell"><input id="pversion" name="pversion"></td>
+      </tr>
+      <tr>
+         <td class="cell"><label class="products" for="pvname">Meta-data Vendor/Developer:</label></td>
+         <td class="cell"><input id="pvname" name="pvname"></td>
+      </tr>
+   </table>
+   </center>
+   <p>
+      <br>
+      <input type="button" value="Continue" id="continue0" name="continue0">
+      <br><br>
+   </p>
+   <table class="steps" cellspacing="0" cellpadding="12">
+      <thead>
+         <tr>
+            <td class="cell">&nbsp;Step&nbsp;</td>
+            <td class="cell">Instructions</td>
+         </tr>
+      </thead>
+      <tbody>
+         <tr id="row_step_1" style="visibility: hidden">
+            <td class="cell">
+               <p>1 of 2</p>
+               <div id="status_ok_1" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_1" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_1">
+               <p>Enter the type of the Meta-data XML document to be tested:
+                  <br><br>
+                  <label><input type="radio" name="testType" value="asset"> Asset</label>
+                  <br>
+                  <label><input type="radio" name="testType" value="sco"> Sharable Content Object (SCO)</label>
+                  <br>
+                  <label><input type="radio" name="testType" value="contentaggregation"> Content Aggregation</label>
+                  <br>
+                  <label><input type="radio" name="testType" value="package"> Package</label>
+                  <br><br>
+                  <input type="button" name="Continue1" id="Continue1" value="Continue">
+               </p>
+               </div>
+            </td>
+         </tr>
+         <tr id="row_step_2" style="visibility: hidden">
+            <td class="cell">
+               <p>2 of 2</p>
+               <div id="status_ok_2" style="visibility: hidden"><img src="images/smallcheck.gif" alt="small check"></div>
+               <div id="status_fail_2" style="visibility: hidden"><img src="images/smallstop.gif" alt="small stop"></div>
+            </td>
+            <td class="cell">
+               <div id="step_2">
+                  <p><label for="xmlfile">Enter the name of the Meta-data XML Document is to be tested:</label>
+                     <br><br>
+                     <input id="xmlfile" name="xmlfile" type="file" accept=".xml,text/xml,application/xml">
+                     <br><br>
+                     <input id="Continue2" name="Continue2" type="button" value="Begin Test">
+                  </p>
+               </div>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+</form>
+<p class="port-note">Ported from ADL's SCORM 1.2 Conformance Test Suite 1.2.7 (Self Test). The file stays in this
+  browser: it is not uploaded. The original read the file from a folder on the tester's computer; this page names it
+  <code>C:\pkg\</code> followed by the file's name, and the log shows that name.</p>
+</main>
+<section class="frame" id="log" aria-label="Test log"></section>
+</div>
+<div id="version">v__VERSION__</div>
+<script type="module" src="../web/classic/md.js"></script>
+</body>
+</html>
