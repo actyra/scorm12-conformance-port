@@ -1,13 +1,18 @@
 /**
  * Builds the static in-browser checker into port/site/ (what GitHub Pages serves).
  *
- *   site/index.html        web/index.html with the package version filled in
+ *   site/index.html, md.html, cp.html, sco.html, lms.html, ...   the classic view (web/classic/), which lays
+ *                          the tests out as ADL's Test Suite 1.2.7 did, with ADL's About pages and the log icons
+ *   site/modern/index.html, modern/lms.html   the modern view (web/index.html, web/lms.html): the Course
+ *                          Checker and the LMS test page, with the package version filled in
  *   site/sw.js             the course-serving service worker, at the site root so its scope covers course/
+ *   site/lms/              ADL's LMS test courses and the extra checks course
  *   site/web, site/mcp, site/src   the compiled checker and the ported suite (tsc -p tsconfig.web.json)
  *   site/favicon.ico, icon-192.png, icon-512.png, .nojekyll
  *
- * Fails if any emitted module still imports a .ts file or anything from node:, or if the page would
- * load anything from another site. Usage: node --experimental-strip-types --no-warnings scripts/build-web.ts
+ * Fails if any emitted module still imports a .ts file or anything from node:, if a page would load anything
+ * from another site, or if a page links to a file of this site that is not there (or to a path outside the
+ * site). Usage: node --experimental-strip-types --no-warnings scripts/build-web.ts
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, rmSync, renameSync, copyFileSync, readdirSync, statSync, existsSync, mkdirSync } from "node:fs";
@@ -29,10 +34,12 @@ execFileSync(process.execPath, [existsSync(tsc) ? tsc : join(port, "node_modules
 renameSync(join(site, "web", "sw.js"), join(site, "sw.js"));
 const sw = readFileSync(join(site, "sw.js"), "utf8").replace(/\nexport \{\};\s*$/, "\n");
 writeFileSync(join(site, "sw.js"), sw);
+// the modern view, in its own folder (the classic view is the site's front page)
+mkdirSync(join(site, "modern"));
 const html = readFileSync(join(port, "web", "index.html"), "utf8").replaceAll("__VERSION__", version);
-writeFileSync(join(site, "index.html"), html);
+writeFileSync(join(site, "modern", "index.html"), html);
 const lmsHtml = readFileSync(join(port, "web", "lms.html"), "utf8").replaceAll("__VERSION__", version);
-writeFileSync(join(site, "lms.html"), lmsHtml);
+writeFileSync(join(site, "modern", "lms.html"), lmsHtml);
 // ADL's LMS test courses, rebuilt for today's browsers (scripts/build-lms-courses.ts)
 const { buildCourses } = await import("./build-lms-courses.ts");
 await buildCourses(join(site, "lms"));
@@ -40,25 +47,30 @@ await buildCourses(join(site, "lms"));
 const { writeExtraCourse } = await import("./build-lms-extra.ts");
 writeExtraCourse(join(site, "lms"));
 for (const icon of ["favicon.ico", "icon-192.png", "icon-512.png"]) copyFileSync(join(port, "web", "icons", icon), join(site, icon));
-// the classic view: the pages, their stylesheet, and the original's five log icons (legacy/TestSuite/images)
-mkdirSync(join(site, "classic", "images"), { recursive: true });
+// the classic view, at the site root: the pages, their stylesheets, and the original's five log icons
+// (legacy/TestSuite/images). Nothing it writes may take the place of a file already built.
+function writeNew(path: string, data: string | Buffer): void {
+  if (existsSync(path)) throw new Error(`build-web: the classic view's ${relative(site, path)} would replace a file already built`);
+  writeFileSync(path, data);
+}
+mkdirSync(join(site, "images"));
 const classicPages: [string, string][] = [];
 for (const name of readdirSync(join(port, "web", "classic"))) {
   if (name.endsWith(".html")) {
     const page = readFileSync(join(port, "web", "classic", name), "utf8").replaceAll("__VERSION__", version);
-    writeFileSync(join(site, "classic", name), page);
-    classicPages.push(["classic/" + name, page]);
-  } else if (name.endsWith(".css")) copyFileSync(join(port, "web", "classic", name), join(site, "classic", name));
+    writeNew(join(site, name), page);
+    classicPages.push([name, page]);
+  } else if (name.endsWith(".css")) writeNew(join(site, name), readFileSync(join(port, "web", "classic", name)));
 }
 // ADL's About pages and Conformance Matrix (scripts/classic-docs.ts), and their stylesheet, unchanged
-copyFileSync(join(port, "..", "legacy", "TestSuite", "css", "About.css"), join(site, "classic", "about.css"));
+writeNew(join(site, "about.css"), readFileSync(join(port, "..", "legacy", "TestSuite", "css", "About.css")));
 for (const doc of CLASSIC_DOCS) {
   const page = classicDoc(doc, join(port, "..", "legacy", "TestSuite"), version);
-  writeFileSync(join(site, "classic", doc.out), page);
-  classicPages.push(["classic/" + doc.out, page]);
+  writeNew(join(site, doc.out), page);
+  classicPages.push([doc.out, page]);
 }
 for (const g of ["smallcheck", "smallinfo", "smallstop", "smallwarning", "smallxuser"]) {
-  copyFileSync(join(port, "..", "legacy", "TestSuite", "images", g + ".gif"), join(site, "classic", "images", g + ".gif"));
+  writeNew(join(site, "images", g + ".gif"), readFileSync(join(port, "..", "legacy", "TestSuite", "images", g + ".gif")));
 }
 writeFileSync(join(site, ".nojekyll"), "");
 
@@ -79,10 +91,19 @@ for (const f of files.filter((x) => x.endsWith(".js"))) {
     if (spec.startsWith("node:")) problems.push(`${relative(site, f)} imports ${spec} (Node module in browser code)`);
   }
 }
-for (const [name, page] of [["index.html", html], ["lms.html", lmsHtml], ...classicPages] as const) {
-  for (const m of page.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)) {
+// Every link of a page to this site must reach a file that is there, resolved as a browser does from the page's
+// own place under the site's path on GitHub Pages: a "../" too many leaves the site, and a page moved without
+// its links fixed points at nothing.
+const SITE_PATH = "/scorm12-conformance-port/";
+for (const [name, page] of [["modern/index.html", html], ["modern/lms.html", lmsHtml], ...classicPages] as const) {
+  for (const m of page.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/gi)) {
     const u = m[1];
     if (/^https?:\/\//.test(u) && !u.startsWith("https://github.com/actyra/") && !u.startsWith("https://actyra.com")) problems.push(`${name} loads ${u}`);
+    if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(u)) continue; // another scheme (https:, mailto:, about:, data:), or an anchor on the page
+    const to = new URL(u, "https://pages.invalid" + SITE_PATH + name).pathname;
+    if (!to.startsWith(SITE_PATH)) { problems.push(`${name} links to ${u}, which is outside the site (${to})`); continue; }
+    const file = join(site, decodeURIComponent(to.slice(SITE_PATH.length)), to.endsWith("/") ? "index.html" : "");
+    if (!existsSync(file) || statSync(file).isDirectory()) problems.push(`${name} links to ${u}, which the site does not have (${to})`);
   }
   if (/<(?:script|link|img)[^>]+(?:src|href)="https?:/.test(page)) problems.push(`${name} loads a resource from another site`);
   if (page.includes("__VERSION__")) problems.push(`version placeholder left in ${name}`);

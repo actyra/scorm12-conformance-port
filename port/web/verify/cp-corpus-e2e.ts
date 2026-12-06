@@ -78,7 +78,7 @@ const base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 
 type PageRun = { r: PifComparable; rows: TreeRow[] } | { refusal: string };
 
 const b = await launchChrome();
-await b.cdp("Page.navigate", { url: base });
+await b.cdp("Page.navigate", { url: base + "modern/" });
 await b.until<boolean>("document.readyState === 'complete' && !!window.scormChecker", "the checker page");
 await b.js(`import(${JSON.stringify(base + "web/cp.js")}).then((m) => { window.__cp = m; return true; })`);
 

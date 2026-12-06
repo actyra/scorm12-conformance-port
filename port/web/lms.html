@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test an LMS: SCORM 1.2 Run-Time Environment</title>
 <meta name="description" content="Test whether a learning management system runs SCORM 1.2 courses correctly, with ADL's two LMS test courses rebuilt for today's browsers.">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <style>
   /* System fonts only: this page makes no request to any other site. */
   :root {
@@ -43,7 +43,7 @@
 </head>
 <body>
 <main>
-  <p><a href="./">SCORM 1.2 Course Checker</a> · Test an LMS · <a href="classic/">Classic view</a></p>
+  <p><a href="./">SCORM 1.2 Course Checker</a> · Test an LMS · <a href="../">Classic view</a></p>
   <h1>Test an LMS: SCORM 1.2 Run-Time Environment</h1>
   <p class="lead">Checks that a learning management system (LMS) runs SCORM 1.2 courses as the specification requires: that it
     imports a course, offers the run-time API to it, and keeps and returns what the course stores. It uses the two test courses of
@@ -62,10 +62,10 @@
   <section class="panel" aria-labelledby="dl-title">
     <h2 id="dl-title">The test courses</h2>
     <div class="downloads">
-      <a href="lms/LMSTestCourse01.zip" download>ADL SCORM Test Course I (.zip)</a>
-      <a href="lms/LMSTestCourse02.zip" download>ADL SCORM Test Course II (.zip)</a>
+      <a href="../lms/LMSTestCourse01.zip" download>ADL SCORM Test Course I (.zip)</a>
+      <a href="../lms/LMSTestCourse02.zip" download>ADL SCORM Test Course II (.zip)</a>
     </div>
-    <p>Each is ADL's original course with three changes, listed file by file in <a href="lms/lms-courses.json">lms-courses.json</a>:
+    <p>Each is ADL's original course with three changes, listed file by file in <a href="../lms/lms-courses.json">lms-courses.json</a>:
       every SCO page loads <code>lmsrte/standin.js</code> in place of the Java applet, and runs its checks only once a test has started;
       the applet's <code>.jar</code> file is removed; and the folder <code>lmsrte/</code> is added, holding the test console and ADL's
       step-by-step instructions page.</p>
@@ -102,7 +102,7 @@
       <code>cmi.core.lesson_status</code> is kept from one launch to the next. An LMS can fail both and still be rated conformant.
       This port's own one-page course checks both. It is not ADL's, and its results do not change ADL's verdict.</p>
     <div class="downloads">
-      <a href="lms/ExtraLMSChecks.zip" download>Extra LMS checks (.zip)</a>
+      <a href="../lms/ExtraLMSChecks.zip" download>Extra LMS checks (.zip)</a>
     </div>
     <ol class="steps">
       <li>Import <code>ExtraLMSChecks.zip</code> as a SCORM 1.2 course and enroll a learner who has never taken it, in normal mode

@@ -128,10 +128,12 @@ function unsupported(): string | null {
 
 // ---------------------------------------------------------------- course server (service worker)
 
+/** the site root (this module is web/checker.js): the worker and the course/ folder it serves live there, whatever folder the page is in */
+const SITE_ROOT = new URL("../", import.meta.url);
 let swReady: Promise<unknown> | null = null;
 
 function startServiceWorker(): void {
-  swReady = navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready);
+  swReady = navigator.serviceWorker.register(new URL("sw.js", SITE_ROOT).href).then(() => navigator.serviceWorker.ready);
   navigator.serviceWorker.onmessage = (ev: MessageEvent) => {
     const d = ev.data as { type?: string; id?: string; path?: string } | null;
     if (d && d.type === "scorm12-missing" && d.id === courseId && typeof d.path === "string") {
@@ -198,7 +200,7 @@ async function openPackage(file: File): Promise<void> {
   for (const key of await caches.keys()) if (key.startsWith("scorm12-course-")) await caches.delete(key);
   courseId = randomId();
   const cache = await caches.open("scorm12-course-" + courseId);
-  const base = new URL(`course/${courseId}/`, location.href);
+  const base = new URL(`course/${courseId}/`, SITE_ROOT);
   const entries = [...zip.files].filter(([p]) => p.startsWith(loc.root));
   for (let i = 0; i < entries.length; i += 64) {
     await Promise.all(

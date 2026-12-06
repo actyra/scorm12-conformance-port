@@ -1,5 +1,5 @@
 /**
- * The classic view's SCO Run-Time Environment test (site/classic/sco.html), driven in Chrome the way a tester
+ * The classic view's SCO Run-Time Environment test (site/sco.html), driven in Chrome the way a tester
  * uses it: the identification fields, the time-out, the SCO (its folder, then its file), the learner values,
  * Launch SCO(s); the SCO runs in its own window and calls the page's API.
  *
@@ -37,8 +37,8 @@ const port = join(here, "..", "..");
 const site = join(port, "site");
 const PREFIX = "/scorm12-conformance-port/";
 const limit = Number(process.argv.slice(2).find((a) => a.startsWith("--limit="))?.slice(8) ?? "0");
-if (!existsSync(join(site, "classic", "sco.html")) || !existsSync(join(site, "web", "classic", "sco.js"))) {
-  console.error("site/ not built (or built without classic/sco.html): run scripts/build-web.ts first");
+if (!existsSync(join(site, "sco.html")) || !existsSync(join(site, "web", "classic", "sco.js"))) {
+  console.error("site/ not built (or built without sco.html): run scripts/build-web.ts first");
   process.exit(2);
 }
 
@@ -68,7 +68,7 @@ await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
 const addr = server.address();
 const origin = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
 const base = origin + PREFIX;
-const SCO_PAGE = base + "classic/sco.html";
+const SCO_PAGE = base + "sco.html";
 
 // ------------------------------------------------------------------ driving the page
 
@@ -312,7 +312,7 @@ window.onload = function () { var api = findAPI(window); api.LMSInitialize(""); 
   check(alerts.early === 1 && !alerts.started, "Complete Test before any launch: only the port's note, and no test started");
 
   // ---------------------------------------------------------------- the front page, the version, foreign requests
-  await b.cdp("Page.navigate", { url: base + "classic/" });
+  await b.cdp("Page.navigate", { url: base });
   await b.until<boolean>("document.readyState === 'complete'", "the classic front page");
   const scoLink = await b.js<number | null>(`(async () => { const a = document.querySelector('a[href="sco.html"]'); return a ? (await fetch(a.href)).status : null; })()`);
   check(scoLink === 200, `the front page links to the SCO page (${scoLink})`);

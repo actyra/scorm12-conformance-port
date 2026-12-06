@@ -28,13 +28,18 @@ The supporting code the SCO test needs (the SCORM 1.2 data model, its validators
 
 ## Quick start
 
-**To check a course, no install:** open **https://actyra.github.io/scorm12-conformance-port/**, choose your course's
+**To check a course, no install:** open the Course Checker, **https://actyra.github.io/scorm12-conformance-port/modern/**, choose your course's
 .zip, click Start test, go through the course, then click End course and show results. The page also runs the
 original's Content Package test on the zip and shows what the original prints; that part is verified in Chrome
 only (in another browser the page first checks its decompressor, and refuses if it does not behave as Chrome's
 does). The course is unpacked and
 run inside your browser tab; it is not uploaded anywhere. Works in current Chrome, Edge, Firefox and Safari (not in
 Firefox private windows, which turn off the service workers the checker needs).
+
+**To use the suite as ADL laid it out:** open **https://actyra.github.io/scorm12-conformance-port/**. The site's
+front page is the classic view: the four tests (Meta-data, Content Package, SCO and LMS Run-Time Environment) in
+the original's layout and words, with ADL's About pages and Conformance Matrix. Each page links to its counterpart
+in the modern view (`modern/`), which holds the Course Checker and the LMS test page.
 
 **To let Claude check a course (Claude Desktop):** download `scorm12-conformance-<version>.mcpb` from the
 [latest release](https://github.com/actyra/scorm12-conformance-port/releases/latest) and double-click it; Claude Desktop asks to install the extension. Then ask Claude to

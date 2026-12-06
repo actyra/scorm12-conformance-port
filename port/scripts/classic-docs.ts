@@ -114,7 +114,7 @@ export function classicDoc(page: DocPage, legacyTestSuite: string, version: stri
   // head: the page's character set, the stylesheets, the icon
   html = html.replace(/<meta http-equiv="Content-Type" content="text\/html; charset=windows-1252" \/>\s*/, "");
   html = html.replace(/<link rel="stylesheet" href="(?:\.\.\/)?css\/About\.css" type="text\/css" \/>/, () =>
-    '<link rel="stylesheet" href="about.css" type="text/css" />\n      <link rel="stylesheet" href="classic.css" type="text/css" />\n      <link rel="icon" href="../favicon.ico" sizes="any" />');
+    '<link rel="stylesheet" href="about.css" type="text/css" />\n      <link rel="stylesheet" href="classic.css" type="text/css" />\n      <link rel="icon" href="favicon.ico" sizes="any" />');
   if ((html.match(/<link\b/gi) ?? []).length !== 3) fail("a stylesheet other than About.css");
   if (!/<head>/.test(html)) fail("no <head>");
   html = html.replace("<head>", '<head>\n      <meta charset="utf-8" />');
@@ -127,7 +127,7 @@ export function classicDoc(page: DocPage, legacyTestSuite: string, version: stri
     return `<a${before} href="${to}"${after}>${text}</a>`;
   });
   for (const m of html.matchAll(/\b(?:href|src|data)="([^"]*)"/gi)) {
-    const ok = ["about.css", "classic.css", "../favicon.ico"].includes(m[1]!) || Object.values(LINKS).includes(m[1]!);
+    const ok = ["about.css", "classic.css", "favicon.ico"].includes(m[1]!) || Object.values(LINKS).includes(m[1]!);
     if (!ok) fail(`a reference to ${m[1]} the transform did not map`);
   }
 

@@ -1,11 +1,11 @@
 /**
- * The classic view's LMS Run-Time Environment page (site/classic/lms.html), opened in Chrome. The test itself runs
+ * The classic view's LMS Run-Time Environment page (site/lms.html), opened in Chrome. The test itself runs
  * in the test console the test courses carry (verified by verify:web-lms-console and the LMS tests); this page is
  * where a tester starts. Checked against the original's own files:
  *   - the top frame's titles are LMSRTETopframe.htm's (legacy/TestSuite/LMSRTE)
  *   - the Instructions, and step 1's text on importing Course I, are LMSRTEInstructions.htm's words
  * and against the built site: each course download is the file the site serves at lms/, byte for byte, and the
- * changes list is lms-courses.json; the front page links here; the links to the current view work; the version;
+ * changes list is lms-courses.json; the front page links here; the two links to the modern view open its LMS page; the version;
  * the page runs no script; no request to another site.
  *
  * Usage: node --experimental-strip-types --no-warnings web/verify/classic-lms-e2e.ts   (after build-web)
@@ -22,8 +22,8 @@ const port = join(here, "..", "..");
 const site = join(port, "site");
 const legacy = join(port, "..", "legacy", "TestSuite", "LMSRTE");
 const PREFIX = "/scorm12-conformance-port/";
-if (!existsSync(join(site, "classic", "lms.html"))) {
-  console.error("site/ not built (or built without classic/lms.html): run scripts/build-web.ts first");
+if (!existsSync(join(site, "lms.html"))) {
+  console.error("site/ not built (or built without lms.html): run scripts/build-web.ts first");
   process.exit(2);
 }
 
@@ -81,14 +81,14 @@ try {
   console.log(`Chrome: ${await b.js<string>("navigator.userAgent")}`);
 
   // the front page's link
-  await b.cdp("Page.navigate", { url: base + "classic/" });
+  await b.cdp("Page.navigate", { url: base });
   await b.until<boolean>("document.readyState === 'complete'", "the classic front page");
   const link = await b.js<string | null>(`document.querySelector('a[href="lms.html"]')?.textContent.replace(/\\s+/g, " ").trim() ?? null`);
   check(link === "Learning Management System (LMS) Run-Time Environment Conformance Test", `the front page links to the LMS page (${link})`);
   const leftover = await b.js<number>(`[...document.querySelectorAll(".port-note")].filter((n) => n.textContent.includes("classic view to come")).length`);
   check(leftover === 0, "the front page has no test left without its classic view");
 
-  await b.cdp("Page.navigate", { url: base + "classic/lms.html" });
+  await b.cdp("Page.navigate", { url: base + "lms.html" });
   await b.until<boolean>("document.readyState === 'complete'", "the classic LMS page");
   const text = await b.js<{ top: string; main: string }>(`({
     top: document.querySelector(".topframe .center").innerText.replace(/\\s+/g, " ").trim(),
@@ -111,8 +111,8 @@ try {
   }
   const json = await b.js<{ status: number; ok: boolean }>(`(async () => { const r = await fetch(document.getElementById("courses-json").href); try { JSON.parse(await r.text()); return { status: r.status, ok: true }; } catch { return { status: r.status, ok: false }; } })()`);
   check(json.status === 200 && json.ok, `the list of changes is the site's lms-courses.json (${json.status})`);
-  const current = await b.js<number[]>(`Promise.all([...document.querySelectorAll('a[href="../lms.html"]')].map(async (a) => (await fetch(a.href)).status))`);
-  check(current.length === 2 && current.every((s) => s === 200), `the links to the current view work (${current.join(",")})`);
+  const current = await b.js<number[]>(`Promise.all([...document.querySelectorAll('a[href="modern/lms.html"]')].map(async (a) => { const r = await fetch(a.href); return (await r.text()).includes(">SCORM 1.2 Course Checker</a> · Test an LMS") ? r.status : -r.status; }))`);
+  check(current.length === 2 && current.every((s) => s === 200), `the two links to the modern view open its LMS page (${current.join(",")})`);
   const home = await b.js<number>(`(async () => (await fetch(document.querySelector('.topframe a[href="./"]').href)).status)()`);
   check(home === 200, `Test Suite home works (${home})`);
 

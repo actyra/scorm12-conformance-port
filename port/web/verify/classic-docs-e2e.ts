@@ -1,5 +1,5 @@
 /**
- * The classic view's documentation pages (site/classic/about.html, conformance-matrix.html and the four tests'
+ * The classic view's documentation pages (site/about.html, conformance-matrix.html and the four tests'
  * <test>-about.html), made by scripts/classic-docs.ts from ADL's pages in legacy/TestSuite.
  *
  * The oracle is ADL's page itself: Chrome opens each original from legacy/ with ADL's own About.js running (so the
@@ -25,7 +25,7 @@ const site = join(port, "site");
 const legacy = join(port, "..", "legacy", "TestSuite");
 const PREFIX = "/scorm12-conformance-port/";
 const LEGACY = "/legacy/";
-if (!CLASSIC_DOCS.every((d) => existsSync(join(site, "classic", d.out)))) {
+if (!CLASSIC_DOCS.every((d) => existsSync(join(site, d.out)))) {
   console.error("site/ not built (or built without the classic documentation pages): run scripts/build-web.ts first");
   process.exit(2);
 }
@@ -86,7 +86,7 @@ try {
     })`);
     const wantLinks = origLinks.map((l) => (l.startsWith("legacy:") ? CLASSIC_DOCS.find((d) => d.source.toLowerCase() === l.slice(7))?.out ?? `(no ported page for ${l})` : l));
     const versionLines = await b.js<number>(`(document.body.innerText.match(/Version 1\\.2/g) ?? []).length`);
-    await open(base + "classic/" + doc.out);
+    await open(base + doc.out);
     const got = await b.js<{ text: string; note: boolean; cert: string[]; version: string; scripts: number; imgs: number; frames: number; dead: number }>(`(() => {
       const cert = [...document.querySelectorAll(".certification")].map((c) => (${norm})(c.innerText));
       const note = !!document.getElementById("port-doc-note");
@@ -107,7 +107,7 @@ try {
     check(got.dead === DEAD_LINKS[doc.out], `${doc.out}: ${DEAD_LINKS[doc.out]} links to pages that no longer exist kept as text (${got.dead})`);
 
     // every link on the page: a page of this site that loads, or an anchor on the page
-    await open(base + "classic/" + doc.out);
+    await open(base + doc.out);
     const portLinks = await b.js<string[]>(`[...document.querySelectorAll("#port-doc-note ~ * a[href], #port-doc-note ~ * span.was-link, body > a[href], body > span.was-link")]
       .map((n) => (n.tagName === "SPAN" ? "(no longer exists)" : n.getAttribute("href")))`);
     check(JSON.stringify(portLinks) === JSON.stringify(wantLinks), `${doc.out}: each link leads where the original's led (${JSON.stringify(wantLinks)})${JSON.stringify(portLinks) === JSON.stringify(wantLinks) ? "" : `; port ${JSON.stringify(portLinks)}`}`);
@@ -122,20 +122,34 @@ try {
   }
 
   // the front page and the test pages
-  await open(base + "classic/");
+  await open(base);
   const front = await b.js<Record<string, string | null>>(`({
     about: document.querySelector('a[href="about.html"]')?.textContent.replace(/\\s+/g, " ").trim() ?? null,
     matrix: document.querySelector('a[href="conformance-matrix.html"]')?.textContent.replace(/\\s+/g, " ").trim() ?? null })`);
   check(front.about === "About the ADL SCORM Conformance Test Suite" && front.matrix === "View the ADL SCORM Conformance Matrix",
     `the front page links to About and the Conformance Matrix with main.htm's words (${JSON.stringify(front)})`);
   for (const t of ["md", "cp", "sco", "lms"]) {
-    await b.cdp("Page.navigate", { url: base + `classic/${t}.html` });
-    await b.until<boolean>("document.readyState === 'complete'", `classic/${t}.html`);
+    await b.cdp("Page.navigate", { url: base + `${t}.html` });
+    await b.until<boolean>("document.readyState === 'complete'", `${t}.html`);
     const about = await b.js<{ href: string | null; target: string | null; status: number }>(`(async () => {
       const a = [...document.querySelectorAll(".topframe a")].find((x) => x.textContent.includes("About this test"));
       return { href: a?.getAttribute("href") ?? null, target: a?.getAttribute("target") ?? null, status: a && new URL(a.href).origin === location.origin ? (await fetch(a.href)).status : 0 };
     })()`);
-    check(about.href === `${t}-about.html` && about.target === "_blank" && about.status === 200, `classic/${t}.html: "About this test" opens ${t}-about.html in a new window (${JSON.stringify(about)})`);
+    check(about.href === `${t}-about.html` && about.target === "_blank" && about.status === 200, `${t}.html: "About this test" opens ${t}-about.html in a new window (${JSON.stringify(about)})`);
+    // "Modern view": the same test in the modern view (the Course Checker, or its LMS page for the LMS test)
+    const want = t === "lms" ? "modern/lms.html" : "modern/";
+    await b.js(`[...document.querySelectorAll(".topframe a")].find((x) => x.textContent.trim() === "Modern view")?.click()`);
+    await b.until<boolean>(`location.pathname.endsWith(${JSON.stringify(PREFIX + want)}) && document.readyState === "complete"`, `${t}.html's "Modern view" link`);
+    const modern = await b.js<{ title: string; version: string }>(`({ title: document.title, version: document.getElementById("version")?.textContent ?? "" })`);
+    check(/Course Checker|LMS/.test(modern.title) && modern.version.includes(pkg), `${t}.html: "Modern view" opens ${want} (${JSON.stringify(modern)})`);
+  }
+  // the modern view's way back: its pages link to the classic front page
+  for (const page of ["modern/", "modern/lms.html"]) {
+    await open(base + page);
+    await b.js(`[...document.querySelectorAll("a")].find((x) => /classic view/i.test(x.textContent))?.click()`);
+    await b.until<boolean>(`location.pathname === ${JSON.stringify(PREFIX)} && document.readyState === "complete"`, `${page}'s link to the classic view`);
+    const title = await b.js<string>("document.title");
+    check(title === "SCORM 1.2 Conformance Test Suite (classic view)", `${page} links back to the classic front page (${title})`);
   }
   const foreign = b.requests.filter((u) => !u.startsWith(origin) && !u.startsWith("blob:") && !u.startsWith("data:"));
   check(foreign.length === 0, `no request left this site (${foreign.slice(0, 3).join(", ")})`);
