@@ -1,0 +1,685 @@
+<html>
+   <!--
+   /*************************************************************************
+   **
+   ** Filename:  LMSRTEAbout.htm
+   **
+   ** File Description:  The about web page for the LMS Runtime Environment
+   **                    Conformance Test Suite.  The page describes in detail
+   **                    the LMS RTE Test Suite.
+   **
+   ** Author: ADLI Project
+   **
+   ** Company Name: Concurrent Technologies Corporation
+   **
+   ** Module/Package Name:  none
+   ** Module/Package Description: none
+   **
+   ** Design Issues:
+   **
+   ** Implementation Issues:
+   ** Known Problems:
+   ** Side Effects:
+   **
+   ** References: ADL SCORM Version 1.0
+   **
+   /*************************************************************************
+   **
+   ** The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you
+   ** ("Licensee") a non-exclusive, royalty free, license to use, modify and
+   ** redistribute this software in source and binary code form, provided that
+   ** i) this copyright notice and license appear on all copies of the software;
+   ** and ii) Licensee does not utilize the software in a manner which is
+   ** disparaging to ADL Co-Lab.
+   **
+   ** This software is provided "AS IS," without a warranty of any kind.  ALL
+   ** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING ANY
+   ** IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-
+   ** INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS SHALL NOT BE
+   ** LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF USING, MODIFYING
+   ** OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO EVENT WILL ADL Co-Lab
+   ** OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR DATA, OR FOR
+   ** DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES,
+   ** HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE
+   ** USE OF OR INABILITY TO USE SOFTWARE, EVEN IF ADL Co-Lab  HAS BEEN ADVISED OF
+   ** THE POSSIBILITY OF SUCH DAMAGES.
+   **
+   *************************************************************************
+   **
+   ** Date Changed   Author      Reason for Changes
+   ** ------------   ----------  -------------------------------------------
+   ** 09/21/00       ADLI Team   PT - 173. Changed all references to Test
+   **                            Suite 1.0 to Test Suite 1.0.1
+   **
+   ** 09/21/2000     ADLI Team   Fixed invalid links to adl.gif and
+   **                            Certification.htm
+   **
+   ** 09/21/2000     ADLI Team   Fixed broken link to About.css style sheet
+   **
+   ** 06/11/2001     Jeff Falls  PT - 756. Added version info thru a js file
+   **                            for the auditor version.
+   **
+   ** 10/03/2001     Jeff Falls  Changed SCORM version reference calls
+   **                            from displayVersion() to
+   **                            displayScormVersion().
+   **
+   ** 11/15/2001     S. Thropp   Made the title of the About page consistent with
+   **                            the rest of the test suite, Conformance Reqts
+   **                            excerpt was taken from ConformanceRequirements.htm,
+   **                            made sure the title of the test suite was update
+   **                            to reflect a consistent name and various other
+   **                            grammar and word-smithing changes.
+   **
+   ** 01/24/02       L. Morealli      PT 1476 - Updated prior to release of 1.2
+   **                                 to read as Conformance Req doc reads
+   **
+   *************************************************************************/
+   -->
+   <head>
+   <meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+   <meta http-equiv="Pragma" content="no-cache" />
+
+   <title>About the LMS Run-Time Environment Conformance Test</title>
+
+   <script type="text/javascript" src="../css/About.js"></script>
+
+   <link rel="stylesheet" href="../css/About.css" type="text/css" />
+
+   </head>
+
+   <body>
+   <center>
+      <table border="0" cellspacing="1" cellpadding="10">
+         <tr>
+            <td class="adlLogo">
+               <img alt="ADL Logo" src="../../images/adl_tm_140x90.jpg" />
+            </td>
+            <td class="adlTitle">
+               <strong>
+                  <em>About the ADL Learning Management System (LMS) Run-Time Environment Conformance Test</em>
+               </strong>
+            </td>
+         </tr>
+         <tr>
+            <td class="adlVersionTitle" colspan="2" align="right">
+               <script type="text/javascript">
+                  displayTestsuiteVersion();
+               </script>
+            </td>
+         </tr>
+      </table>
+    </center>
+
+      <center>
+         <iframe src="../Certification.htm" scrolling="no" noresize="resize"
+            frameborder="0" align="center" width="600" border="0" height="80">
+         </iframe>
+      </center>
+
+      <p class="adlText">
+         <em>
+            The following is an excerpt from the ADL SCORM&reg;
+            <script type="text/javascript">
+               displayScormVersion();
+            </script>
+            Conformance Matrix that is covered by the LMS Run-Time Environment
+            Conformance Test:
+         </em>
+      </p>
+<!-- ************************** -->
+<!-- CONFORMANCE MATRIX Excerpt -->
+<!-- ************************** -->
+      <div align="CENTER">
+      <table class="matrixTable" summary="Conformance Matrix excerpt"
+                border="1" cellspacing="1" cellpadding="4">
+            <thead class="matrixTitle">
+               <tr>
+                  <td class="matrixBody" align="center" colspan="4"
+                      bgcolor="yellow">
+                     <strong>Learning Management System (LMS)</strong>
+                  </td>
+               </tr>
+            </thead>
+            <tr class="matrixFont">
+                 <td style="width=1950px" class="matrixBodyHeader" align="center"><strong>Conformance Category</strong></td>
+                 <td style="width=75px" class="matrixBodyHeader" align="center"><strong>Conformance Label</strong></td>
+                 <td class="matrixBodyHeader" align="center"><strong>Requirements Summary</strong></td>
+            </tr>
+            <tbody class="matrixBody">
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <p>
+                        <strong>
+                           SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum
+                        </strong>
+                     <p>
+                  </td>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE1</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     </p>
+                     <ul>
+                        <li>
+                            Is able to import and process a known conformant Content
+                            Aggregation Content Package as defined in Section 2.3
+                            of the SCORM Content Aggregation Model, and
+                        </li>
+                        <li>
+                           Is able to launch a known conformant Sharable Content
+                           Object (SCO) as defined in Section 2.1 of the SCORM
+                           Content Aggregation Model, and
+                        </li>
+                        <li>
+                          Is able to launch an Asset as defined in Section 2.1
+                          of the Content Aggregation Model, and
+                        </li>
+                        <li>
+                           Provides and exposes an API Adapter as a Document
+                           Object Model (DOM) object and correctly implements all
+                           of the API functions as described in Section 3.3 of the
+                           SCORM Run-Time Environment, and
+                        </li>
+                        <li>
+                           Correctly implements support for all required SCORM
+                           <script type="text/javascript">
+                              displayScormVersion();
+                           </script>
+                           Run-time Environment Data Model Mandatory Elements
+                           as described in Section 3.4 of the SCORM Run-time
+                           Environment.
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the LMS <strong>incorrectly</strong> implements
+                        one or more SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                        Optional Elements, and does not implement any other optional
+                        data model elements correctly, then the LMS is
+                        still considered to be LMS-RTE1 conformant as long as
+                        the criteria above are met.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM
+                           <script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with Some Optional Data Model Elements
+                     </strong>
+                  </td>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE2</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     <ul>
+                        <li>
+                           Is "SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>&nbsp;Run-Time Environment Conformant -
+                           Minimum" and
+                        </li>
+                        <li>
+                           Correctly implements <strong>one or more
+                           <em>(not all)</em></strong> of the optional
+                           SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-time Environment Data Model
+                           Optional Elements.
+                        </li>
+                     </ul>
+                     <em>
+                        Note: If the LMS <strong>incorrectly</strong> implements
+                        one or more SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                        Optional Elements, the LMS can still be considered
+                        LMS-RTE2 conformant as long as one or more other optional data
+                        model elements are implemented correctly.
+                     </em>
+                  </td>
+               </tr>
+               <tr class="matrixFont">
+                  <td style="width=1950px" class="matrixBodyComponent">
+                     <strong>
+                           SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>
+                           Run-Time Environment Conformant - <br />
+                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Minimum with All Optional Data Model Elements
+                     </strong>
+                  <td style="width=75px" class="matrixBodyComponent">
+                     <strong>LMS-RTE3</strong>
+                  </td>
+                  <td class="matrixBodyComponent">
+                     The LMS:
+                     <ul>
+                        <li>
+                           Is "SCORM&nbsp;<script type="text/javascript">displayScormVersion();</script>&nbsp;Run-Time Environment Conformant -
+                           Minimum", and
+                        </li>
+                        <li>
+                           Correctly implements <strong>all</strong> of the
+                           optional SCORM <script type="text/javascript">
+                              displayScormVersion();
+                           </script> Run-Time Environment Data Model
+                           Optional Elements
+                        </li>
+                     </ul>
+                  </td>
+               </tr>
+               <tr>
+                  <td colspan="3" bgcolor="gray" height="10" />
+               </tr>
+            </tbody>
+         </table>      </div>
+
+      <p>
+         <a target="_blank" href="..\ConformanceMatrix.htm">
+            Complete Conformance Matrix
+         </a>
+         <br /><br /><br />
+<!-- ************************** -->
+<!-- Test Suite Information     -->
+<!-- ************************** -->
+         The purpose of this test is to verify that the test subject LMS is able to:
+         </p>
+      <ul>
+         <li>Import a known SCORM conformant Content Package (With the
+         introduction of the IMS Content Packaging Specification into the SCORM
+         Version 1.2, this is now a requirement of Learning Management
+         Systems).<br /> <br />
+         </li>
+         <li>
+            Launch known SCORM conformant Sharable Content Objects (SCOs)
+            <br /><br />
+         </li>
+         <li>
+            <a name="APIFunctions">
+               Support the Run-Time Environment Application Program Interface (API) functions
+               defined in the SCORM:
+            </a>
+            <br />
+            <ul>
+               <li>LMSInitialize</li>
+               <li>LMSFinish</li>
+               <li>LMSCommit</li>
+               <li>LMSGetValue</li>
+               <li>LMSSetValue</li>
+               <li>LMSGetLastError</li>
+               <li>LMSGetErrorString</li>
+               <li>LMSGetDiagnostic
+                  <br /><br />
+               </li>
+            </ul>
+         </li>
+         <li>
+            Support all mandatory data model elements defined in the SCORM
+            Run-Time Environment Data Model.
+         <li>
+            Optionally, support the optional data model elements defined in the
+            SCORM Run-Time Environment Data Model.
+         </li>
+      </ul>
+
+      <hr />
+
+      <h2>Test Notes</h2>
+
+      <p>
+         The ADL SCORM LMS Conformance Test module will prompt you through a series of step-by-step
+         instructions as follows:
+      </p>
+
+      <ul>
+         <li>
+            The first series of prompts ask for information about the product
+            being tested. &nbsp;You may click continue without entering any
+            information at this prompt if you wish.
+            <br /><br />
+         </li>
+
+         <li>
+            <strong>Step 1 - Import ADL SCORM Test Course I</strong>
+            <p>
+               The Test Content Package located at: <br />
+               &nbsp;&nbsp;&nbsp;&lt;<strong>drive&gt;:&lt;install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\LMSTestCourse01.zip</strong>
+               <br />should be imported into the test subject LMS.
+            </p>
+            <p>
+               Understanding the hierarchy and order of the SCOs as described in
+               the provided &lt;organization&gt; of the Manifest found in the
+               Content Package is critical for correctly configuring the test
+               course within the test subject LMS.  The Manifest (imsmanifest.xml)
+               document can be viewed using an XML editor or a general-purpose
+               text editor, such as Windows Notepad.
+            </p>
+            <p>
+               The contents of this course are located in:
+               <strong>
+               &lt;drive&gt;:&lt;install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\Lesson01\Resources
+               </strong>
+               and includes the following:
+            </p>
+
+            <ul>
+               <li>sco01.htm&nbsp; (Sharable Content Object 01)</li>
+               <li>sco02.htm&nbsp; (Sharable Content Object 02)</li>
+               <li>sco03.htm&nbsp; (Sharable Content Object 03)</li>
+               <li>sco04.htm&nbsp; (Sharable Content Object 04)</li>
+               <li>sco05.htm&nbsp; (Sharable Content Object 05)</li>
+               <li>sco06.htm&nbsp; (Sharable Content Object 06)</li>
+               <li>sco07.htm&nbsp; (Sharable Content Object 07)</li>
+               <li>sco08.htm&nbsp; (Sharable Content Object 08)</li>
+               <li>sco09.htm&nbsp; (Sharable Content Object 09)</li>
+               <li>
+                  lmsrtefunctions.js&nbsp; - A file containing several JavaScript
+                  functions that are used in all of the SCO htm files.
+               </li>
+               <li>
+                  testsuite.jar&nbsp; - (Java archive) file containing several
+                  Java classes that are used by the test SCOs.
+               </li>
+               <li>sco*.xml&nbsp; (SCO Meta-data documents for each SCO) are located at:
+                 <strong>
+                 &lt;drive&gt;:&lt;install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\Lesson01\Meta-data</li>
+                 </strong>
+            </ul>
+            <br />
+
+            <p>
+               <strong>NOTE: &nbsp;The sco*.htm files expect the testsuite.jar file and
+               the lmsrtefunctions.js file to be in the same location as the htm
+               files at run-time. &nbsp;<em>Please make sure that you
+               upload these files to the appropriate location when importing
+               your course! It is critical for Run-Time API execution that the
+               SCOs be launched from the same URL domain as the LMS.
+               &nbsp;The test SCOs use JavaScript to locate the LMS's API Adapter
+               , which requires the use of cross frame and/or cross window
+               scripting. &nbsp;For security reasons Microsoft Internet Explorer
+               requires that content that performs cross frame or cross window
+               scripting be loaded from the same domain. &nbsp;See
+               &nbsp;<a href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+               http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp</a>
+               &nbsp;for more information.</strong></em>
+            <p>
+            <br /><br />
+         </li>
+
+         <li>
+            <strong>Step 2 - Import ADL SCORM Test Course II</strong>
+            <p>
+               This step is similar to Step 1.
+            </p>
+            <p>
+               The Test Content Package located at: <br />
+               &nbsp;&nbsp;&nbsp;<strong>&lt;drive&gt;:&lt;install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\LMSTestCourse02.zip</strong>
+               <br />should be imported into the test subject LMS.
+            </p>
+            <p>
+               Understanding the hierarchy and order of the SCOs as described in
+               the provided &lt;organization&gt; of the Manifest found in the
+               Content Package is critical for correctly configuring the test
+               course within the test subject LMS.  The Manifest (imsmanifest.xml)
+               document can be viewed using an XML editor or a general-purpose
+               text editor, such as Windows Notepad.
+            </p>
+            <p>
+               The contents of this course are located in:
+               <strong>&lt;drive&gt;:&lt;install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\Lesson01\Resources</strong>
+               and includes the following:
+            </p>
+            <ul>
+               <li>sco01.htm&nbsp; (Sharable Content Object 01)</li>
+               <li>sco02.htm&nbsp; (Sharable Content Object 02)</li>
+               <li>sco03.htm&nbsp; (Sharable Content Object 03)</li>
+               <li>
+                  lmsrtefunctions.js&nbsp; - A file containing several JavaScript
+                  functions that are used in all of the SCO htm files.
+               </li>
+               <li>
+                  testsuite.jar&nbsp; - (Java archive) file containing several
+                  Java classes that are used by the test SCOs.
+               </li>
+               <li>sco*.xml&nbsp; (SCO Meta-data documents for each SCO) are located at:
+               <strong>
+                   &lt;drive&gt;:&lt;\install_dir&gt;\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\Lesson01\Meta-data</strong></li>
+                  <br />
+               </li>
+            </ul>
+
+            <p>
+               <strong>NOTE: &nbsp;The sco*.htm files expect the testsuite.jar file and
+               the lmsrtefunctions.js file to be in the same location as the htm
+               files at run-time. &nbsp;<em>Please make sure that you
+               upload these files to the appropriate location when importing
+               your course! &nbsp;It is critical for Run-Time API execution that
+               the SCOs be launched from the same URL domain as the LMS.
+               &nbsp;The test SCOs use JavaScript to locate the LMS's API Adatper
+               , which requires the use of cross frame and/or cross window
+               scripting. &nbsp;For security reasons Microsoft Internet Explorer
+               requires that content that performs cross frame or cross window
+               scripting be loaded from the same domain. &nbsp;See
+               &nbsp;<a href="http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp">
+               http://msdn.microsoft.com/workshop/Author/om/xframe_scripting_security.asp</a>
+               &nbsp;for more information.</em></strong>
+            </p>
+            <br /><br />
+         </li>
+
+         <li>
+            <strong>Step 3 - Enroll a student in ADL SCORM Test Course I</strong>
+            <p>
+               The purpose of this step is to enroll or register a fictitious
+               student for ADL SCORM Test Course I. The student's name must
+               be registered as "Joe Student" (first name: Joe, last name:
+               Student).
+            </p>
+            <p>
+               The SCORM
+               <script type="text/javascript">
+                  displayScormVersion();
+               </script>
+               Run-Time Environment Data Model supports a "credit/no-credit"
+               feature in the form of the cmi.core.credit data model element.
+               How the value of cmi.core.credit is determined by an LMS's implementation
+               is outside the scope of the SCORM
+               <script type="text/javascript">displayScormVersion();</script>
+               specification and LMS Conformance Test.
+               &nbsp;Assure that this test student is registered for the course
+               (and all of its SCOs) for credit (i.e. a value of "credit" will be
+               returned for the cmi.core.credit data model element).
+            </p>
+            <p>
+               The SCORM
+               <script type="text/javascript">
+                  displayScormVersion();
+               </script>
+               Run-Time Environment Data Model also supports the ability for
+               LMSs to operate in "browse", "review", and/or "normal" modes in
+               the form of the cmi.core.lesson_mode optional data model element.
+               Whether an LMS implements this optional element and how an LMS
+               determines the value of this element are outside the scope of the SCORM
+               <script type="text/javascript">displayScormVersion();</script>
+               specification and the LMS Conformance Test.
+               &nbsp;If the test subject LMS supports the "Mode" feature, assure
+               that this student is registered for this course such that the
+               student experiences all SCOs in "normal" mode (i.e. a value of
+               "normal" is returned by the LMS for the cmi.core.lesson_mode
+               data model element).
+            </p>
+            <p>
+               <strong>Note: It is permissible to create a "class", "session" or other
+               type of student grouping if required by the LMS for the
+               registration of the student for this course.</strong>
+            </p>
+            <br /><br />
+         </li>
+
+         <li>
+            <strong>
+               Step 4 - Enroll a student in ADL SCORM Test Course II
+            </strong>
+            <p>
+               The purpose of this step is to enroll or register a fictitious
+               student for ADL SCORM Test Course II. &nbsp;The student's
+               name must be registered as "Mary Learner " (first name: Mary,
+               last name: Learner).
+            </p>
+            <p>
+               The SCORM
+               <script type="text/javascript">
+                  displayScormVersion();
+               </script>
+               Run-Time Environment Data Model supports a "credit/no-credit"
+               feature in the form of the cmi.core.credit data model element.
+               &nbsp;If the LMS supports the ability to register the student for
+               a course (or SCOs) for "no-credit", assure that this test student
+               is registered for the course and all of its SCOs for no-credit
+               (i.e. a value of "no-credit" will be returned for the
+               cmi.core.credit data model element).
+            </p>
+            <p>
+               The SCORM
+               <script type="text/javascript">
+                  displayScormVersion();
+               </script>
+               Run-Time Environment Data Model also supports the ability for
+               LMSs to operate in "browse", "review", and/or "normal" modes in
+               the form of the cmi.core.lesson_mode optional data model element.
+               &nbsp;If the test subject LMS supports the "Mode" feature, assure
+               that this student is registered for this course such that the
+               student experiences all SCOs in "browse" mode (i.e. a value of
+               "browse" is returned by the LMS for the cmi.core.lesson_mode
+               data model element).
+            </p>
+            <p>
+               <strong>Note: It is permissible to create a "class", "session" or other
+               type of student grouping if required by the LMS for the
+               registration of the student for this course.</strong>
+            </p>
+            <br /><br />
+         </li>
+
+         <li>
+            <strong>Step 5 - Take the ADL SCORM Test Course I</strong>
+            <p>
+               Launch the LMS and log in as Joe Student. &nbsp;After
+               successfully logging in to the LMS as Joe Student, begin taking
+               ADL SCORM Test Course I.
+            </p>
+            <p>
+               If the LMS supports automatic sequencing of SCOs, the first SCO
+               in the LMS Test Course should be launched when you begin the
+               course. &nbsp;If the LMS does NOT support automatic sequencing of
+               SCOs, then manually select or navigate through each SCO in the
+               sequence in which they are displayed using whatever mechanism is
+               provided by the LMS (e.g. menu, back/next buttons, etc.).
+            </p>
+            <p>
+               Each SCO contained in the LMS Test Course will perform a specific
+               testing function. &nbsp;Certain SCOs will prompt you for input at
+               various stages of execution. &nbsp;The final SCO in the course
+               will provide an opportunity for "ad-hoc" LMS API testing.
+               &nbsp;This will allow you to issue API calls to the LMS in any
+               order or manner you desire for the purpose of assessing the LMS's
+               API implementation beyond the tests performed automatically by
+               the preceeding SCOs.
+            </p>
+            <p>
+               As the test progresses through each SCO, summary information about the
+               actions being performed and their outcomes will be written to the
+               Summary Log. &nbsp;  The details of the test will be written to the
+               Detail Log, which can be viewed by clicking on the link presented
+               in the Summary Log.  You will be able to view any errors that may be
+               encountered, as well as the step-by-step progression of the test
+               through the Summary and Detailed Logs.
+            </p>
+            <p>
+               If a SCO encounters a problem communicating with the LMS, or an
+               unexpected fatal error occurs and the testing software is not
+               able to continue, the test will be stopped. &nbsp;Whenever
+               possible the test software will attempt to continue when
+               conformance errors are encountered.
+            </p>
+            <br /><br />
+         </li>
+         <li>
+            <strong>Step 6 - Take the ADL SCORM Test Course II</strong>
+            <p>
+               Launch the LMS and log in as Mary Learner. &nbsp;After
+               successfully logging in to the LMS as Mary Learner, begin taking
+               ADL SCORM Test Course II.
+            </p>
+            <p>
+               If the LMS supports automatic sequencing of SCOs, the first SCO
+               in the LMS Test Course should be launched when you begin the
+               course. &nbsp;If the LMS does NOT support automatic sequencing of
+               SCOs, then manually select or navigate through each SCO in the
+               sequence in which they are displayed using whatever mechanism is
+               provided by the LMS (e.g. menu, back/next buttons, etc.).
+            </p>
+            <p>
+               Each SCO contained in the LMS Test Course will perform a specific
+               testing function. &nbsp;Certain SCOs will prompt you for input at
+               various stages of execution. &nbsp;The final SCO in the course
+               will provide an opportunity for "ad-hoc" LMS API testing.
+               &nbsp;This will allow you to issue API calls to the LMS in any
+               order or manner you desire for the purpose of assessing the LMS's
+               API implementation beyond the tests performed automatically by
+               the preceeding SCOs.
+            </p>
+            <p>
+               As the test progresses through each SCO, summary information
+               about the actions being performed and their outcomes will be
+               written to the Summary Log.   The details of the test will be
+               written to the Detailed Log, which can be viewed by clicking on the
+               link presented in the Summary Log. You will be able to view any
+               errors that may be encountered, as well as the step-by-step
+               progression of the test through the Summary and Detailed Logs.
+            </p>
+            <p>
+               If a SCO encounters a problem communicating with the LMS, or an
+               unexpected fatal error occurs and the testing software is not
+               able to continue, the test will be stopped. &nbsp;Whenever
+               possible the test software will attempt to continue when
+               conformance errors are encountered.
+            </p>
+            <p>
+               Upon completion of this step, an indication of the conformance
+               category achieved by the test subject LMS, as determined by the
+               test, will be written to the Summary and Detailed Log.
+            </p>
+            <br />
+         </li>
+         <li>
+            <strong>Print Log:</strong> &nbsp;This link has been removed from the
+            log frame.  Note: Printing can be accomplished by right-clicking in
+            the log frame and choosing print. This will only print the Summary
+            Log. If you want to print the Detailed Log, the link will need to be
+            explored and printed using the browsers print feature.
+            <br /><br />
+         </li>
+         <li>
+            <strong>Save Log:</strong> &nbsp;Clicking on this link will cause a
+            <em>"Save As"</em> dialog
+            box to appear.  This allows the Tester to save the ADL SCORM Conformance
+            Test Suite Log.
+            &nbsp;Note: Please, only provide a filename; &nbsp;The extension is
+            fixed as ".htm".&nbsp;&nbsp;Note:  The "Save Log" functionality saves the
+            Summary Log only. The Detailed Log is automatically saved in following
+            directory:
+            <strong>&nbsp;&lt;drive&gt;:&lt;\install_dir&gt;\testsuite\lmsrte\tempdir\LMSLogs\&lt;timestamp&gt;_LMSRTE_Log.htm</strong>
+            <br /><br />
+         </li>
+         <li>
+            <strong>Add Comments:</strong> &nbsp;Clicking on this link will
+            cause a window to appear to allow the Tester to add comments to the
+            ADL SCORM Conformance Test Suite Log.
+         </li>
+      </ul>
+   </body>
+</html>

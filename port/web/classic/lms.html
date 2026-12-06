@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<title>Learning Management System Run-Time Environment Conformance Test Suite (classic view)</title>
+<meta name="description" content="The LMS Run-Time Environment test of the SCORM 1.2 Conformance Test Suite 1.2.7, ported to run in your browser, in the layout of the original.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="classic.css">
+</head>
+<body class="frameset">
+<header class="topframe">
+  <table>
+    <tr>
+      <td class="left"><span class="portmark">ported to the browser<br>(not ADL's product)</span></td>
+      <td class="center">
+        <strong class="scorm">Sharable Content Object Reference Model (SCORM&reg;)</strong>
+        <br>
+        <strong class="tsuite">Conformance Test Suite<br>LMS Run-Time Environment Test</strong>
+      </td>
+      <td class="right">
+        <a class="scorm" target="_blank" rel="noopener" href="https://github.com/actyra/scorm12-conformance-port#readme">About this test&nbsp;&nbsp;</a><br>
+        <a class="scorm" href="./">Test Suite home</a>&nbsp;&nbsp;<br>
+        <a class="scorm" href="../lms.html">Current view</a>&nbsp;&nbsp;
+      </td>
+    </tr>
+  </table>
+</header>
+<div class="frames">
+<main class="frame" id="instructions">
+   <h2>Instructions</h2>
+   <ul>
+      <li>
+         Before beginning this test, verify that the test subject Learning
+         Management System (LMS) has been properly installed and configured
+         according to the vendor/developer's instructions.
+      </li>
+      <li>
+         Complete the test using the step-by-step instructions below.&nbsp; As
+         the test runs, messages to indicate the test progress and status
+         will be displayed in the Log page located to the right.&nbsp; You may
+         print the log at any time during or at the conclusion of the test.
+      </li>
+   </ul>
+
+   <p class="port-note">In the original, this frame held the test's step-by-step page and the frame to the right its log,
+     both run from the tester's disk; the test courses' pages reached them through Java applets. In this port, that
+     step-by-step page (ADL's own, with the applets replaced by a script) and the log open together in the <strong>test
+     console</strong>, which the test courses carry with them: the console and the courses' pages share the test through
+     the browser's storage for the site the LMS serves the courses from, which this site cannot reach. Start here, then
+     continue in the console.</p>
+
+   <table class="steps" id="procedureTable" cellpadding="12">
+      <tr>
+         <td class="scotestcell"><p class="scotestbegin">&nbsp;Step&nbsp;</p></td>
+         <td class="scotestcell"><p class="scotestbegin">Instructions</p></td>
+      </tr>
+      <tr>
+         <td><strong>1</strong></td>
+         <td>
+            <strong>Get the ADL SCORM Test Courses</strong>
+            <p>The original's step-by-step page named the test courses' Content Packages on the tester's disk
+               (<code>drive:\install_dir\TestSuite1_2_7ST\TestSuite\LMSRTE\Courses\</code>). Here they are:</p>
+            <ul>
+               <li><a id="course1" href="../lms/LMSTestCourse01.zip" download>LMSTestCourse01.zip</a> (ADL SCORM Test Course I)</li>
+               <li><a id="course2" href="../lms/LMSTestCourse02.zip" download>LMSTestCourse02.zip</a> (ADL SCORM Test Course II)</li>
+            </ul>
+            <p class="port-note">Each is ADL's original course with three changes, listed file by file in
+               <a id="courses-json" href="../lms/lms-courses.json">lms-courses.json</a>: every SCO page loads
+               <code>lmsrte/standin.js</code> in place of the Java applet, the applet's <code>.jar</code> file is removed, and
+               the folder <code>lmsrte/</code> holds the test console and ADL's step-by-step page.</p>
+         </td>
+      </tr>
+      <tr>
+         <td><strong>2</strong></td>
+         <td>
+            <strong>Import ADL SCORM Test Course I</strong>
+            <p>Assure that the ADL test courses do not exist in the LMS. Manually inspect the LMS course catalog, or list
+               of available courses to assure that the ADL SCORM Test Course I, and/or ADL SCORM Test Course II have not
+               been previously loaded or imported. If either one or both of the ADL SCORM Test Courses are present within
+               the LMS, they must be deleted prior to continuing this step.</p>
+            <p>Import the ADL SCORM Test Course I using the supplied Content Package now.</p>
+         </td>
+      </tr>
+      <tr>
+         <td><strong>3</strong></td>
+         <td>
+            <strong>Open the test console</strong>
+            <p>Launch Course I from your own account (not as one of the test's two learners). Its first page shows a bar
+               at the top reading <em>no test session</em>: no test has started yet, so the page's checks do not run.
+               Press <strong>Open test console</strong> in that bar. The console opens in its own window, in the layout of
+               this page: ADL's step-by-step instructions on the left, the log on the right. Keep it open until the test
+               ends, and follow its steps from the start (its first step asks whether Course I imported).</p>
+         </td>
+      </tr>
+   </table>
+
+   <p class="port-note">Use one browser, and one browser profile, for the whole test, and allow the LMS's site to open
+     pop-up windows and to keep site data. The <a href="../lms.html">current view</a> of this test also describes two
+     optional checks the original never made.</p>
+</main>
+<section class="frame" id="log" aria-label="Test log">
+   <table class="logTitle" width="100%">
+      <tr><td align="center"><strong>Sharable Content Object Reference Model (SCORM&reg;) Version 1.2<br>Test Suite Version 1.2.7<br>Self Test Log</strong></td></tr>
+   </table>
+   <hr>
+   <p class="port-note" id="log-note">The log of this test is shown in the test console, beside ADL's step-by-step
+     instructions, as the test runs: nothing is logged on this page.</p>
+</section>
+</div>
+<div id="version">v__VERSION__</div>
+</body>
+</html>
