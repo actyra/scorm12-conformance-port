@@ -41,7 +41,7 @@ import { MD_LOG_HEAD, renderCpLog, type LogLine } from "../../src/cp/log.ts";
 import { setJavaProfile } from "../../src/java/runtime.ts";
 import { logEntryHtml, screenText } from "../../src/log-page.ts";
 import { CP_TEMPDIR, STAND_IN_FOLDER } from "../../mcp/package-report.ts";
-import { CLASSIC_IMAGES } from "../classic/log-pane.ts";
+import { CLASSIC_IMAGES, logFileHtml } from "../classic/log-pane.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const port = join(here, "..", "..");
@@ -478,7 +478,7 @@ window.onload = function () { var api = findAPI(window); if (api === null) { doc
       return out;
     })()`);
     const imagesAt = base + "classic/images/";
-    const asOpened = (t: string): string => t.split("../../../images/").join(imagesAt).split('<img src="../../../../images/adl_tm_24x16.jpg">').join("");
+    const asOpened = (t: string): string => logFileHtml(t, imagesAt);
     const wantFiles = [renderCpLog(nr.r.log!, nr.r.logFinished ?? true), ...nr.r.mdLogs.map((f) => (f.log === null ? f.logRaw ?? "" : renderCpLog(f.log, f.logFinished ?? true, MD_LOG_HEAD)))].map(asOpened);
     const linkOrder = nr.r.applet.filter(([, m]) => /Click here to view complete (manifest|meta-data) test log/.test(m)).map(([, m]) => (m.includes("CP_Log.htm") ? 0 : 1 + nr.r.mdLogs.findIndex((f) => m.includes("/" + f.name))));
     check(opened.length === linkOrder.length && opened.every((t, i) => t === wantFiles[linkOrder[i]!]),

@@ -25,7 +25,7 @@ import { buildMdCorpus } from "../../oracle/md-corpus.ts";
 import type { MdCase, MdGolden } from "../../oracle/md-oracle-run.ts";
 import { logEntryHtml, screenText } from "../../src/log-page.ts";
 import { MD_TEMPDIR, STAND_IN_FOLDER } from "../../mcp/package-report.ts";
-import { CLASSIC_IMAGES } from "../classic/log-pane.ts";
+import { CLASSIC_IMAGES, logFileHtml } from "../classic/log-pane.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const port = join(here, "..", "..");
@@ -246,8 +246,23 @@ try {
   })()`);
   check(r0.last !== null && "run" in r0.last && r0.last.run.ret === "true", "base@asset passes in the page");
   const imagesAt = base + "classic/images/";
-  check(opened.html.length > 0 && opened.html === opened.mdLog.split("../../../images/").join(imagesAt).split('<img src="../../../../images/adl_tm_24x16.jpg">').join(""),
-    "the log link opens the MD log the run wrote, its icons pointed at this site");
+  check(opened.html.length > 0 && opened.html === logFileHtml(opened.mdLog, imagesAt),
+    "the log link opens the MD log the run wrote, its icons pointed at this site, under a policy that allows no script");
+
+  // a tested file's text reaches the log files as HTML: in the opened file, it must not run as script
+  const hostile = await b.js<{ ran: boolean; loaded: boolean }>(`(async () => {
+    const m = await import(new URL("../web/classic/log-pane.js", location.href).href);
+    let url = null;
+    window.open = (u) => { url = u; return null; };
+    window.__logScriptRan = false;
+    m.openLogFile('<p>log</p><script>top.__logScriptRan = true<\\/script><img src="nope.gif" onerror="top.__logScriptRan = true">');
+    const f = document.createElement("iframe");
+    const loaded = await new Promise((ok) => { f.onload = () => ok(true); f.src = url; document.body.append(f); setTimeout(() => ok(false), 5000); });
+    await new Promise((r) => setTimeout(r, 300));
+    f.remove();
+    return { ran: window.__logScriptRan === true, loaded };
+  })()`);
+  check(hostile.loaded && !hostile.ran, `a script or event handler inside an opened log file does not run (loaded ${hostile.loaded}, ran ${hostile.ran})`);
   check(opened.comment.includes("checked by hand bold") && opened.comment.includes("************************"), `Add Comments writes the comment between the two rules, as type 6 (${JSON.stringify(opened.comment.slice(0, 80))})`);
   check(opened.legendRows === 8, `Log Legend lists the header and seven kinds of line (${opened.legendRows} rows)`);
 

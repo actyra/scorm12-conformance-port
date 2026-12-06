@@ -11,7 +11,7 @@ import { TOOLS, callTool } from "./tools.ts";
 import { InputError } from "./engine.ts";
 import { SessionServer } from "./sessions.ts";
 
-const SERVER_INFO = { name: "scorm12-conformance", title: "SCORM 1.2 Conformance (ADL Test Suite 1.2.7 port)", version: "0.46.0" };
+const SERVER_INFO = { name: "scorm12-conformance", title: "SCORM 1.2 Conformance (ADL Test Suite 1.2.7 port)", version: "0.46.1" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST = SUPPORTED_VERSIONS[0];
 
