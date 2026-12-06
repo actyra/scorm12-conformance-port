@@ -21,6 +21,7 @@ td.adlVersionTitle { font-size: large; font-family: "Times New Roman", Times, se
 
 /* ---- the frameset ------------------------------------------------------------------------------------ */
 body.frameset { height: 100vh; display: grid; grid-template-rows: 88px minmax(0, 1fr); overflow: hidden; }
+body.frameset.sco { grid-template-rows: 90px minmax(0, 1fr); } /* SCORTEMain.htm: rows="90px, *" */
 .frames { display: grid; grid-template-columns: 55% minmax(0, 1fr); min-height: 0; }
 .topframe, .frame { overflow: auto; border: 2px inset #c8c8c8; }
 .topframe { border-bottom-width: 3px; padding: 0 8px; overflow: hidden; }

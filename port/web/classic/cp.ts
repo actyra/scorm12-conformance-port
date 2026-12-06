@@ -25,7 +25,7 @@ import { setJavaProfile } from "../../src/java/runtime.ts";
 import { SCORTEDriver } from "../../src/sco-rte/driver.ts";
 import { CP_TEMPDIR, STAND_IN_FOLDER, launchHandoff } from "../../mcp/package-report.ts";
 import { runPifInBrowser } from "../cp.ts";
-import { contentType, encodePath } from "../course.ts";
+import { CourseServer } from "./course-server.ts";
 import { showDialog } from "../lms/ui.ts";
 import { LogPane, openLogFile } from "./log-pane.ts";
 
@@ -84,7 +84,6 @@ let latest: AnyResult | null = null;
 
 /** the files the SCO windows are served from, and the launch lines' mapping onto them */
 let served: { base: URL; handOn: ReturnType<typeof launchHandoff>["handOn"] } | null = null;
-let servingProblem = "The package's files are not being served yet.";
 
 /** for anyone checking the page (web/verify/classic-cp-e2e.ts reads it); plain data only */
 interface LastRun {
@@ -160,48 +159,19 @@ const API = {
 (window as unknown as { API: typeof API }).API = API;
 
 // the course server: sw.js sits at the site's root, one folder up, and serves course/<id>/
-let swReady: Promise<unknown> | null = null;
-if (window.isSecureContext && "serviceWorker" in navigator && typeof caches !== "undefined") {
-  swReady = navigator.serviceWorker.register("../sw.js").then(() => navigator.serviceWorker.ready);
-  swReady.catch(() => { swReady = null; });
-} else {
-  servingProblem = "This browser cannot serve the package's files to the SCO window: it needs a secure (https) page with service workers turned on.";
-}
-
-function randomId(): string {
-  const b = new Uint8Array(16);
-  crypto.getRandomValues(b);
-  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
+const server = new CourseServer();
 
 /** puts the files the original's SCO test reads where sw.js serves them */
 async function serveFiles(tree: Map<string, Uint8Array>): Promise<void> {
   served = null;
-  if (swReady === null) return;
-  try {
-    await swReady;
-    for (const key of await caches.keys()) if (key.startsWith("scorm12-course-")) await caches.delete(key);
-    const id = randomId();
-    const cache = await caches.open("scorm12-course-" + id);
-    const base = new URL(`../course/${id}/`, location.href);
-    const entries = [...tree];
-    for (let i = 0; i < entries.length; i += 64) {
-      await Promise.all(
-        entries.slice(i, i + 64).map(([p, data]) =>
-          cache.put(new URL(encodePath(p), base).href, new Response(data as BodyInit, { headers: { "content-type": contentType(p) } })),
-        ),
-      );
-    }
-    served = { base, handOn: launchHandoff(tree.keys()).handOn };
-  } catch (e) {
-    servingProblem = "This browser could not store the package's files for the SCO window (" + (e instanceof Error ? e.message : String(e)) + ").";
-  }
+  await server.serve(tree);
+  if (server.base !== null) served = { base: server.base, handOn: launchHandoff(tree.keys()).handOn };
 }
 
 /** CP_SCOWrapper.htm's launchSCO reads opener.scoToTest; here the wrapper asks for the URL that opens it */
 function scoToOpen(): { url: string } | { note: string } | null {
   if (scoToTest === "") return null;
-  if (served === null || folders === null) return { note: `The original's window would open ${scoToTest} here. ${servingProblem}` };
+  if (served === null || folders === null) return { note: `The original's window would open ${scoToTest} here. ${server.problem}` };
   const h = served.handOn(normalizePaths(scoToTest, folders.tsDir, folders.rootDir));
   if (h.launch_href === null) return { note: `The original's window would open ${scoToTest} here, but ${h.launch_note}.` };
   return { url: new URL(h.launch_href, served.base).href };
