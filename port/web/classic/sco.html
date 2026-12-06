@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-version="__VERSION__">
+<head>
+<meta charset="utf-8">
+<title>Sharable Content Object Run-Time Environment Conformance Test Suite (classic view)</title>
+<meta name="description" content="The SCO Run-Time Environment test of the SCORM 1.2 Conformance Test Suite 1.2.7, ported to run in your browser, in the layout of the original.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="classic.css">
+</head>
+<body class="frameset sco">
+<header class="topframe">
+  <table>
+    <tr>
+      <td class="left"><span class="portmark">ported to the browser<br>(not ADL's product)</span></td>
+      <td class="center">
+        <strong class="scorm">Sharable Content Object Reference Model (SCORM&reg;)</strong>
+        <br>
+        <strong class="tsuite">Conformance Test Suite<br>Sharable Content Object (SCO) Run-Time Environment Test</strong>
+      </td>
+      <td class="right">
+        <a class="scorm" target="_blank" rel="noopener" href="https://github.com/actyra/scorm12-conformance-port#readme">About this test&nbsp;&nbsp;</a><br>
+        <a class="scorm" href="./">Test Suite home</a>&nbsp;&nbsp;<br>
+        <a class="scorm" href="../">Current view</a>&nbsp;&nbsp;
+      </td>
+    </tr>
+  </table>
+</header>
+<div class="frames">
+<main class="frame" id="instructions">
+   <form id="inst" name="inst" onsubmit="return false">
+      <hr>
+      The testing of SCOs may or may not exercise all possible paths through a SCO.
+      Instead, the testing will report only those API calls and tracking data elements
+      that were found through normal navigation through the SCO.
+      <hr>
+
+      <h2>Instructions</h2>
+
+      <ul>
+         <li>
+            Before beginning this test, verify that the test subject contents are installed
+            (or configured) and are accessible from the local file system on this machine.
+         </li>
+         <li>
+            Complete the test using the step-by-step instructions below.&nbsp; As the test
+            runs, messages to indicate the test progress and status will be displayed in the
+            page located to the right.&nbsp; You may print the log at any time during or at
+            the conclusion of the test.
+         </li>
+      </ul>
+
+      <strong>NOTE: If testing Multiple Sharable Content Objects, pick each SCO in turn and press
+      &quot;Add To List&quot;; the SCOs are launched in the order of the list.</strong>
+
+      <br>
+      <br>
+      <hr>
+   </form>
+
+   <div id="vendorInfolabel">
+      <p><strong>&nbsp;&nbsp;Please provide the following information:</strong></p>
+   </div>
+   <div id="vendorInfo">
+      <center>
+      <table width="75%" border="0" cellspacing="0" cellpadding="6" bgcolor="dedcec">
+         <tr>
+            <td class="cell"><label class="products" for="pname">SCO Product Name:</label></td>
+            <td class="cell"><input id="pname" name="pname"></td>
+         </tr>
+         <tr>
+            <td class="cell"><label class="products" for="pversion">SCO Version/Release Number:</label></td>
+            <td class="cell"><input id="pversion" name="pversion"></td>
+         </tr>
+         <tr>
+            <td class="cell"><label class="products" for="pvname">SCO Vendor/Developer:</label></td>
+            <td class="cell"><input id="pvname" name="pvname"></td>
+         </tr>
+      </table>
+      </center>
+      <br>
+      <hr>
+   </div>
+
+   <div id="testinfo">
+      <p><strong><font color="red">1.</font> &nbsp;&nbsp;Please provide the following
+      information that is required to start the test:</strong></p>
+      <center>
+      <table width="90%" border="0" cellspacing="0" cellpadding="2" bgcolor="dedcec">
+         <tr>
+            <td class="cell"><label for="inittimeout">LMSInitialize Timeout Value</label> <br><br></td>
+            <td class="cell">
+               <input type="text" id="inittimeout" name="inittimeout" size="5" maxlength="3" value="20">
+               &nbsp;Seconds <br><br>
+            </td>
+         </tr>
+         <tr>
+            <td class="cell">
+               <label><input type="radio" id="SingleSCO" name="TypeOfTest" value="SingleSCO" checked>
+               Single SCO Test</label> <br><br>
+            </td>
+            <td class="cell">
+               <label><input type="radio" id="MultSCO" name="TypeOfTest" value="MultSCO">
+               Multiple SCO Test</label> <br><br>
+            </td>
+         </tr>
+         <tr>
+            <td class="cell"><label for="scofolder">SCO Address or Filename</label></td>
+            <td class="cell">
+               <input type="file" id="scofolder" name="scofolder" webkitdirectory>
+               <br><select id="scoLoc" name="scoLoc" aria-label="The SCO in that folder"></select>
+               <br><span class="port-note">Pick the folder the SCO is in (the browser reads every file in it,
+               as the original's SCO read its files from disk), then the SCO's file.</span>
+            </td>
+         </tr>
+      </table>
+      </center>
+   </div>
+
+   <div id="mauinfoIE" style="visibility: hidden">
+      <table border="0">
+         <tr>
+            <td class="cell">
+               <input type="button" id="addToList" name="addToList" value="Add To List">
+            </td>
+            <td class="cell"><textarea id="ListOfSCOs" name="ListOfSCOs" rows="3" cols="45" wrap="off" aria-label="The SCOs to test"></textarea></td>
+         </tr>
+      </table>
+   </div>
+   <br>
+
+   <div id="testInitData">
+      <p><strong><font color="red">2.</font> &nbsp;&nbsp;Please provide the following
+      information that might be used for the individual SCO being tested:</strong></p>
+      <center>
+         <table width="90%" border="0" cellspacing="0" cellpadding="6" bgcolor="dedcec">
+            <tr>
+               <td class="scodata"><label for="f_studentid">Student ID</label>
+                   <font style="font-size:12px"><strong>(default - User01)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_studentid" name="f_studentid" size="20" maxlength="255"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_studentname">Student Name </label> <font style="font-size:12px"><strong>(default -
+               Student, Joe)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_studentname" name="f_studentname" size="20" maxlength="255"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_creditflag">Is SCO being taken for </label> <font style="font-size:12px"><strong>(default
+               - credit):</strong></font></td>
+               <td class="scodata">
+                  <select id="f_creditflag" name="f_creditflag">
+                     <option value="credit" selected>credit</option><option value="no-credit">no-credit</option>
+                  </select>
+               </td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_lessonmodeflag">Lesson Mode </label> <font style="font-size:12px"><strong>(default -
+               normal)</strong></font></td>
+               <td class="scodata">
+                  <select id="f_lessonmodeflag" name="f_lessonmodeflag">
+                     <option value="normal" selected>normal</option><option value="browse">browse</option><option value="review">review</option>
+                  </select>
+               </td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_launchdata">Launch Data </label> <font style="font-size:12px"><strong>(default -
+               blank)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_launchdata" name="f_launchdata" size="30" maxlength="4096"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_commentsfromlms">Comments From LMS </label> <font style="font-size:12px"><strong>(default
+               - blank)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_commentsfromlms" name="f_commentsfromlms" size="30" maxlength="4096"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_masteryscore">Mastery Score </label> <font style="font-size:12px"><strong>(default -
+               blank)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_masteryscore" name="f_masteryscore" size="5" maxlength="3"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_maxtimeallowed">Max Time Allowed in SCO </label> <font style="font-size:12px"><strong>(default
+               - blank)</strong></font></td>
+               <td class="scodata"><input type="text" id="f_maxtimeallowed" name="f_maxtimeallowed" size="13" maxlength="13"></td>
+            </tr>
+            <tr>
+               <td class="scodata"><label for="f_timelimitaction">Time Limit Action </label> <font style="font-size:12px"><strong>(default
+               - continue,no message)</strong></font></td>
+               <td class="scodata">
+                  <select id="f_timelimitaction" name="f_timelimitaction">
+                     <option value="continue,no message" selected>continue,no message</option>
+                     <option value="continue,message">continue,message</option>
+                     <option value="exit,no message">exit,no message</option>
+                     <option value="exit,message">exit,message</option>
+                  </select>
+               </td>
+            </tr>
+         </table>
+      </center>
+   </div>
+   <br>
+
+   <div id="testControls">
+      <hr>
+      <br>
+      <center>
+         <font color="red">3.</font> &nbsp;&nbsp;
+         <input type="button" value="Launch SCO(s)" id="begin" name="begin">
+         <input type="button" value="Complete Test" id="end" name="end">
+      </center>
+   </div>
+   <br>
+
+   <div id="stepsIE" style="visibility: hidden">
+      <p>
+      When testing has finished for the SCO press the &quot; Complete Test&quot;&nbsp;button
+      to end the test.<br>
+      The test suite will now attempt to complete the following actions:</p>
+      <ul>
+         <li>
+            This test tool will simulate a conformant LMS and attempt to launch the Sharable
+            Content Objects.
+         </li>
+         <li>
+            The test tool will then service and LMS API calls issued by the launched
+            Sharable Content Objects.
+         </li>
+      </ul>
+      <hr>
+      <center>
+         <label for="finish">If the Test SCO does not call LMSFinish(""), press this button to end the
+         test.</label> <br>
+         <br>
+         <input type="button" value="End Test" id="finish" name="finish">
+      </center>
+      <br>
+      <br>
+   </div>
+
+<p class="port-note">Ported from ADL's SCORM 1.2 Conformance Test Suite 1.2.7 (Self Test). The SCO's files stay in this
+  browser: they are not uploaded. The original opened the SCO from the tester's disk; this page names the picked folder
+  <code>C:\pkg</code>, and the log shows that name. Each SCO opens in a new window, as in the original: allow pop-ups
+  for this site.</p>
+</main>
+<section class="frame" id="log" aria-label="Test log"></section>
+</div>
+<div id="version">v__VERSION__</div>
+<script type="module" src="../web/classic/sco.js"></script>
+</body>
+</html>
