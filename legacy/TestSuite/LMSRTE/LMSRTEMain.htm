@@ -1,0 +1,82 @@
+<!doctype html public "-//W3C//DTD XHTML 1.0 Frameset//EN"
+   "DTD/xhtml1-frameset.dtd">
+
+<html>
+<!--
+/*******************************************************************************
+**
+** Filename:  LMSRTEMain.htm
+**
+** File Description:  This is the main html page for the LMS Runtime Envinronment
+**                    Conformance Test. It launches a frameset that contains the
+**                    top frame, a frame containing the instructions and the log
+**                    frame.
+**
+** Author: CTC ADLI Project Team
+**
+** Contract Number:
+** Company Name: CTC
+**
+** Module/Package Name:  
+** Module/Package Description: 
+**
+** Design Issues: 
+** Implementation Issues:  The instructions frame needs to be loaded last.  It
+** seems that since both the Log Frame and the Instructions frame load the
+** testsuite.jar java archive, there is a problem with the browser hanging if
+** both frames try to start loading at the same time.
+**
+** Known Problems:
+** Side Effects:
+**
+** References:  ADL SCORM
+**
+**
+/*******************************************************************************
+**
+** The Advanced Distributed Learning Co-Laboratory (ADL Co-Lab) grants you 
+** ("Licensee") a non-exclusive, royalty free, license to use, modify and 
+** redistribute this software in source and binary code form, provided that 
+** i) this copyright notice and license appear on all copies of the software;
+** and ii) Licensee does not utilize the software in a manner which is 
+** disparaging to ADL Co-Lab.
+**
+** This software is provided "AS IS," without a warranty of any kind.  ALL
+** EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING ANY
+** IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-
+** INFRINGEMENT, ARE HEREBY EXCLUDED.  ADL Co-Lab AND ITS LICENSORS SHALL NOT BE
+** LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF USING, MODIFYING
+** OR DISTRIBUTING THE SOFTWARE OR ITS DERIVATIVES.  IN NO EVENT WILL ADL Co-Lab
+** OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR DATA, OR FOR 
+** DIRECT, INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES, 
+** HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE
+** USE OF OR INABILITY TO USE SOFTWARE, EVEN IF ADL Co-Lab  HAS BEEN ADVISED OF 
+** THE POSSIBILITY OF SUCH DAMAGES.
+**
+**
+** Date Changed   Author            Reason for Changes
+** ------------   ----------------  -------------------------------------------
+**
+*******************************************************************************/
+-->
+<head>
+<meta http-equiv="expires" content="Tue, 20 Aug 1999 01:00:00 GMT" />
+<meta http-equiv="Pragma" content="no-cache" />
+<title>
+LMS Run-Time Environment Conformance Test Suite</title>
+</head>
+
+<frameset onload="parent.instructions.location.href='LMSRTEInstructions.htm'"
+      rows="88px, *">
+   <frame id="main" src="LMSRTETopframe.htm" />
+
+      <frameset cols="55%, *">
+         <frame id="instructions" name="instructions" src="about:blank" />
+            <frame id="log" name="log" src="../RemoteLog.htm" />
+      </frameset>
+      <noframes>
+         <body>
+         </body>
+      </noframes>
+</frameset>
+</html>

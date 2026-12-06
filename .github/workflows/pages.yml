@@ -43,6 +43,8 @@ jobs:
         run: npm run verify:web-classic-cp
       - name: The classic view of the SCO Run-Time Environment test, driven as a tester does, on every recorded SCO scenario, each SCO in its own window (headless Chrome)
         run: npm run verify:web-classic-sco
+      - name: The classic view of the LMS Run-Time Environment test, its words checked against the original's pages and its downloads against the site's (headless Chrome)
+        run: npm run verify:web-classic-lms
       - name: ADL's LMS test, both courses, against the stand-in LMS, clean, with each fault switch, content on another site, session lost mid-course (headless Chrome)
         run: npm run verify:lms-faults
       - name: The port's extra LMS checks course against the stand-in LMS, clean, with each fault switch, and each refusal (headless Chrome)
