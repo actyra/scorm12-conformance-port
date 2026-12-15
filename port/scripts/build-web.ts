@@ -24,6 +24,12 @@ import { CLASSIC_DOCS, classicDoc } from "./classic-docs.ts";
 const port = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(port, "site");
 const version: string = JSON.parse(readFileSync(join(port, "package.json"), "utf8")).version;
+// Actyra's notice is separate from preserved ADL materials.
+const disclaimer = readFileSync(join(port, "..", "DISCLAIMER.md"), "utf8");
+const escapeNotice = (text: string): string => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const disclaimerBody = disclaimer.trim().split(/\r?\n\r?\n/).slice(1).map(p => "<p>" + escapeNotice(p) + "</p>").join("\n");
+const disclaimerPage = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Independence, licensing and disclaimer</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem}a{color:inherit}</style></head><body><main><h1>Independence, licensing and disclaimer</h1>${disclaimerBody}<p><a href="NOTICE.txt">Notices and licenses</a> · <a href="./">Test suite home</a></p></main></body></html>`;
+
 
 rmSync(site, { recursive: true, force: true });
 const tsc = join(port, "node_modules", "typescript", "bin", "tsc");
@@ -36,9 +42,11 @@ const sw = readFileSync(join(site, "sw.js"), "utf8").replace(/\nexport \{\};\s*$
 writeFileSync(join(site, "sw.js"), sw);
 // the modern view, in its own folder (the classic view is the site's front page)
 mkdirSync(join(site, "modern"));
-const html = readFileSync(join(port, "web", "index.html"), "utf8").replaceAll("__VERSION__", version);
+const shortNotice = "<p class=\"port-note\" data-actyra-disclaimer><strong>Independent self-test.</strong> Not affiliated with, endorsed by or certified by ADL. Provided as is, without warranties; use at your own risk. Results are not official certification or a compatibility guarantee. <a href=\"disclaimer.html\">Full disclaimer and licensing</a>.</p>";
+const modernNotice = shortNotice.replace('href="disclaimer.html"', 'href="../disclaimer.html"');
+const html = readFileSync(join(port, "web", "index.html"), "utf8").replaceAll("__VERSION__", version).replace("<main>", "<main>" + modernNotice);
 writeFileSync(join(site, "modern", "index.html"), html);
-const lmsHtml = readFileSync(join(port, "web", "lms.html"), "utf8").replaceAll("__VERSION__", version);
+const lmsHtml = readFileSync(join(port, "web", "lms.html"), "utf8").replaceAll("__VERSION__", version).replace("<main>", "<main>" + modernNotice);
 writeFileSync(join(site, "modern", "lms.html"), lmsHtml);
 // ADL's LMS test courses, rebuilt for today's browsers (scripts/build-lms-courses.ts)
 const { buildCourses } = await import("./build-lms-courses.ts");
@@ -57,7 +65,10 @@ mkdirSync(join(site, "images"));
 const classicPages: [string, string][] = [];
 for (const name of readdirSync(join(port, "web", "classic"))) {
   if (name.endsWith(".html")) {
-    const page = readFileSync(join(port, "web", "classic", name), "utf8").replaceAll("__VERSION__", version);
+    let page = readFileSync(join(port, "web", "classic", name), "utf8").replaceAll("__VERSION__", version);
+    if (name === "index.html") page = page.replace("<p>Select the test", shortNotice + "<p>Select the test");
+    else if (["cp.html", "md.html", "sco.html", "lms.html"].includes(name)) page = page.replace('<main class="frame" id="instructions">', '<main class="frame" id="instructions">' + shortNotice);
+    if (name !== "sco-wrapper.html" && !page.includes("data-actyra-disclaimer")) throw new Error("Missing disclaimer in " + name);
     writeNew(join(site, name), page);
     classicPages.push([name, page]);
   } else if (name.endsWith(".css")) writeNew(join(site, name), readFileSync(join(port, "web", "classic", name)));
@@ -72,6 +83,10 @@ for (const doc of CLASSIC_DOCS) {
 for (const g of ["smallcheck", "smallinfo", "smallstop", "smallwarning", "smallxuser"]) {
   writeNew(join(site, "images", g + ".gif"), readFileSync(join(port, "..", "legacy", "TestSuite", "images", g + ".gif")));
 }
+writeNew(join(site, "disclaimer.html"), disclaimerPage);
+writeNew(join(site, "NOTICE.txt"), readFileSync(join(port, "..", "NOTICE")));
+writeNew(join(site, "LICENSE.txt"), readFileSync(join(port, "..", "LICENSE")));
+if (!html.includes("data-actyra-disclaimer") || !lmsHtml.includes("data-actyra-disclaimer")) throw new Error("Missing modern disclaimer");
 writeFileSync(join(site, ".nojekyll"), "");
 
 function walk(dir: string): string[] {
@@ -95,7 +110,7 @@ for (const f of files.filter((x) => x.endsWith(".js"))) {
 // own place under the site's path on GitHub Pages: a "../" too many leaves the site, and a page moved without
 // its links fixed points at nothing.
 const SITE_PATH = "/scorm12-conformance-port/";
-for (const [name, page] of [["modern/index.html", html], ["modern/lms.html", lmsHtml], ...classicPages] as const) {
+for (const [name, page] of [["modern/index.html", html], ["modern/lms.html", lmsHtml], ["disclaimer.html", disclaimerPage], ...classicPages] as const) {
   for (const m of page.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/gi)) {
     const u = m[1];
     if (/^https?:\/\//.test(u) && !u.startsWith("https://github.com/actyra/") && !u.startsWith("https://actyra.com")) problems.push(`${name} loads ${u}`);
